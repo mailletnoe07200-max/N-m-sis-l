@@ -419,4 +419,57 @@ $("br").onclick=function(){
   saveDB();renderLog();renderMem();turn("",false);
 };
 
-$("bk").onclick=function(){var v=prompt("Clé API Gemini :");if(v){localStorage.setItem(KK,v.trim());var m=prompt("Modèle :",localStorage.ge
+$("bk").onclick=function(){var v=prompt("Clé API Gemini :");if(v){localStorage.setItem(KK,v.trim());var m=prompt("Modèle :",localStorage.getItem(KM)||"gemini-3.5-flash-lite");if(m)localStorage.setItem(KM,m.trim())}};
+
+async function ask(p){
+  var k=localStorage.getItem(KK),m=localStorage.getItem(KM)||"gemini-3.5-flash-lite";
+  var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json",temperature:1}})});
+  if(!r.ok){var e=new Error("http");e.code=r.status;throw e}
+  var j=await r.json();
+  if(!j.candidates||!j.candidates[0]||!j.candidates[0].content){var e=new Error("empty");e.code="JSON_ERR";throw e}
+  var t=j.candidates[0].content.parts.map(function(x){return x.text||""}).join("");
+  var cleaned=t.replace(/```json\s*|```\s*/gi,"").trim();
+  var parsed;
+  try{
+    parsed=JSON.parse(cleaned);
+  }catch(err){
+    var e=new Error("json");e.code="JSON_ERR";throw e;
+  }
+  if(!parsed||typeof parsed.narration!=="string"||!parsed.narration.trim()){
+    var e=new Error("schema");e.code="JSON_ERR";throw e;
+  }
+  return parsed;
+}
+
+loadDB();
+try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem(KM)||"gemini-3.5-flash-lite"}catch(e){}
+if(S)start();
+else showView("setup");
+
+(function(){
+  var logoUrl="./IMG_20261204_221959.jpg";
+  var manifestObj={
+    name:"Némésis",
+    short_name:"Némésis",
+    start_url:".",
+    display:"standalone",
+    background_color:"#0e0e13",
+    theme_color:"#0e0e13",
+    icons:[{src:logoUrl,sizes:"512x512",type:"image/jpeg",purpose:"any"}]
+  };
+  try{
+    var mBlob=new Blob([JSON.stringify(manifestObj)],{type:"application/json"});
+    $("pwa-manifest").href=URL.createObjectURL(mBlob);
+  }catch(e){}
+
+  if("serviceWorker"in navigator&&(location.protocol==="http:"||location.protocol==="https:")){
+    var swCode="var C='nemesis-v1';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
+    try{
+      var swBlob=new Blob([swCode],{type:"application/javascript"});
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function(){});
+    }catch(e){}
+  }
+})();
+</script>
+</body>
+</html>
