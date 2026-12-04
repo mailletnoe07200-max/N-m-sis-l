@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Némésis</title>
 <link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22N%C3%A9m%C3%A9sis%22%2C%22short_name%22%3A%22N%C3%A9m%C3%A9sis%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230e0e13%22%2C%22theme_color%22%3A%22%230e0e13%22%7D">
-<link id="app-icon" rel="icon" type="image/jpeg" href="./logo.jpg">
+<link id="app-icon" rel="icon" type="image/jpeg" href="https://github.com/user-attachments/assets/5bf2e589-3a07-4f6a-af31-b6843b9b893f">
 <meta name="theme-color" content="#0e0e13">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -51,7 +51,7 @@ li{margin-bottom:4px;font-size:14px}
 <header><h1>NÉMÉ<span>SIS</span></h1><button id="bk">Clé</button><button id="bm" style="display:none">Mémoire</button><button id="br" style="display:none">Reset</button></header>
 
 <div id="setup">
-<img class="hero-logo" src="./logo.jpg" alt="Logo Némésis">
+<img class="hero-logo" src="https://github.com/user-attachments/assets/5bf2e589-3a07-4f6a-af31-b6843b9b893f" alt="Logo Némésis">
 <p>Choisis un univers, un moment, un rôle. Les personnages se souviendront de tout.</p>
 <label>Univers</label><input id="u" value="Dragon Ball">
 <label>Moment d'arrivée</label><input id="e" value="Juste avant l'arrivée de Raditz sur Terre">
@@ -194,7 +194,7 @@ try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem
 if(S)start();
 
 (function(){
-  var logoUrl=new URL("./logo.jpg",location.href).href;
+  var logoUrl="https://github.com/user-attachments/assets/5bf2e589-3a07-4f6a-af31-b6843b9b893f";
   var manifestObj={
     name:"Némésis",
     short_name:"Némésis",
