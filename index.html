@@ -17,11 +17,13 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 #app{height:100%;display:flex;flex-direction:column;max-width:720px;margin:0 auto}
-header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--me)}
-header h1{font-size:20px;margin:0;letter-spacing:3px;flex:1}
+header{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--me);flex-wrap:wrap}
+header h1{font-size:19px;margin:0;letter-spacing:2.5px;flex:1;min-width:110px}
 header h1 span{color:var(--ac)}
-button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--me);color:var(--tx);cursor:pointer}
+button{font:inherit;border:0;border-radius:10px;padding:9px 12px;background:var(--me);color:var(--tx);cursor:pointer;font-size:14px}
 button.p{background:var(--ac);color:#fff;font-weight:600}
+button.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+button.dg{background:rgba(224,51,76,.18);color:#ff7b8e}
 button:disabled{opacity:.5}
 input,textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--me);background:var(--card);color:var(--tx)}
 label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
@@ -36,24 +38,41 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 .t{color:var(--mu);font-style:italic}
 #bar{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--me)}
 #bar textarea{resize:none;height:46px}
-#mem{display:none;padding:14px 16px;overflow:auto;flex:1}
+#mem,#saves{display:none;padding:14px 16px;overflow:auto;flex:1}
 .r{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .r b{display:block}
 .r small{color:var(--mu)}
 .bar{height:6px;border-radius:3px;background:var(--me);margin:6px 0;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok)}
-h3{margin:16px 0 6px;font-size:15px;color:var(--mu)}
+h3{margin:16px 0 8px;font-size:15px;color:var(--mu)}
+.cat-title{margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--me);font-size:15px;font-weight:700;color:var(--tx);display:flex;justify-content:space-between;align-items:center}
+.cat-title span{font-size:12px;font-weight:500;color:var(--mu)}
+.save-card{background:var(--card);border:1px solid var(--me);border-radius:12px;padding:11px 13px;margin-bottom:10px;display:flex;flex-direction:column;gap:6px}
+.save-card.active{border-color:var(--ac)}
+.save-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.save-title{font-weight:600;font-size:15px}
+.save-meta{font-size:12px;color:var(--mu)}
+.save-actions{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
+.badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(62,194,143,.16);color:var(--ok);margin-left:6px}
 li{margin-bottom:4px;font-size:14px}
 </style>
 </head>
 <body>
 <div id="app">
-<header><h1>NÉMÉ<span>SIS</span></h1><button id="bk">Clé</button><button id="bm" style="display:none">Mémoire</button><button id="br" style="display:none">Reset</button></header>
+<header>
+  <h1>NÉMÉ<span>SIS</span></h1>
+  <button id="bs">Parties</button>
+  <button id="bn">+ Nouvelle</button>
+  <button id="bk">Clé</button>
+  <button id="bm" style="display:none">Mémoire</button>
+  <button id="br" style="display:none">Reset</button>
+</header>
 
 <div id="setup">
 <img class="hero-logo" src="./IMG_20261204_221959.jpg" alt="Logo Némésis">
 <p>Choisis un univers, un moment, un rôle. Les personnages se souviendront de tout.</p>
-<label>Univers</label><input id="u" value="Dragon Ball">
+<label>Titre de l'histoire (optionnel)</label><input id="tt" placeholder="Ex : Le pacte des Saiyans">
+<label>Univers / Anime</label><input id="u" value="Dragon Ball">
 <label>Moment d'arrivée</label><input id="e" value="Juste avant l'arrivée de Raditz sur Terre">
 <label>Ton rôle</label><input id="r" value="Un humain inconnu, sans pouvoir au départ">
 <label>Ton prénom</label><input id="nm" placeholder="Ex : Kaïto">
@@ -67,17 +86,107 @@ li{margin-bottom:4px;font-size:14px}
 <div id="mem"></div>
 <div id="bar"><textarea id="in" placeholder="Que fais-tu ? Que dis-tu ?"></textarea><button class="p" id="sd">Envoyer</button></div>
 </div>
+
+<div id="saves"></div>
 </div>
 
 <script>
-var KEY="nemesis_v1",KK="nemesis_key",KM="nemesis_model",S=null,busy=false,confirmReset=false;
+var STORE_KEY="nemesis_saves_v1",ACTIVE_KEY="nemesis_active_id_v1",LEGACY_KEY="nemesis_v1",KK="nemesis_key",KM="nemesis_model";
+var DB={saves:[]},S=null,busy=false,confirmReset=false,viewMode="game";
+
 function $(i){return document.getElementById(i)}
-function load(){try{var v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){return null}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
-function add(cls,txt){var d=document.createElement("div");d.className="m "+cls;d.textContent=txt;$("log").appendChild(d);$("log").scrollTop=1e9;return d}
-function renderLog(){$("log").innerHTML="";S.turns.forEach(function(t){add(t.w=="y"?"y":"n",t.t)})}
+
+function nowLabel(){
+  var d=new Date();
+  return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"})+" · "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+}
+
+function makeId(){
+  return "save_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
+}
+
+function normalizeSave(raw){
+  if(!raw||typeof raw!=="object")return null;
+  var uni=(raw.uni||"Sans univers").trim()||"Sans univers";
+  var entry=(raw.entry||"").trim();
+  var title=(raw.title||"").trim()||(entry?uni+" — "+entry.slice(0,36):uni);
+  return {
+    id:raw.id||makeId(),
+    title:title,
+    uni:uni,
+    entry:entry,
+    role:(raw.role||"").trim(),
+    name:(raw.name||"Inconnu").trim()||"Inconnu",
+    createdAt:raw.createdAt||nowLabel(),
+    updatedAt:raw.updatedAt||nowLabel(),
+    turns:Array.isArray(raw.turns)?raw.turns:[],
+    rel:(raw.rel&&typeof raw.rel==="object")?raw.rel:{},
+    journal:Array.isArray(raw.journal)?raw.journal:[],
+    world:raw.world||""
+  };
+}
+
+function loadDB(){
+  var list=[];
+  try{
+    var raw=localStorage.getItem(STORE_KEY);
+    if(raw){
+      var parsed=JSON.parse(raw);
+      if(Array.isArray(parsed)){
+        parsed.forEach(function(item){
+          var n=normalizeSave(item);
+          if(n)list.push(n);
+        });
+      }
+    }
+    var legacy=localStorage.getItem(LEGACY_KEY);
+    if(legacy){
+      var legObj=normalizeSave(JSON.parse(legacy));
+      if(legObj&&!list.some(function(x){return x.id===legObj.id})){
+        list.push(legObj);
+      }
+      localStorage.removeItem(LEGACY_KEY);
+    }
+  }catch(e){}
+  DB.saves=list;
+  var activeId=null;
+  try{activeId=localStorage.getItem(ACTIVE_KEY)}catch(e){}
+  if(activeId){
+    S=DB.saves.find(function(x){return x.id===activeId})||null;
+  }
+  if(!S&&DB.saves.length){
+    S=DB.saves[0];
+  }
+}
+
+function saveDB(){
+  if(S){
+    S.updatedAt=nowLabel();
+    var idx=DB.saves.findIndex(function(x){return x.id===S.id});
+    if(idx>=0)DB.saves[idx]=S;
+    else DB.saves.unshift(S);
+    try{localStorage.setItem(ACTIVE_KEY,S.id)}catch(e){}
+  }
+  try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e){
+    alert("Stockage saturé sur le téléphone : supprime quelques anciennes parties.");
+  }
+}
+
+function add(cls,txt){
+  var d=document.createElement("div");d.className="m "+cls;d.textContent=txt;
+  $("log").appendChild(d);$("log").scrollTop=1e9;return d;
+}
+
+function renderLog(){
+  $("log").innerHTML="";
+  if(!S)return;
+  S.turns.forEach(function(t){add(t.w=="y"?"y":"n",t.t)});
+}
+
 function renderMem(){
   var m=$("mem");m.innerHTML="";
+  if(!S)return;
+  var hTop=document.createElement("h3");hTop.textContent="Histoire : "+S.title+" ("+S.uni+")";m.appendChild(hTop);
   var h=document.createElement("h3");h.textContent="Relations";m.appendChild(h);
   var ks=Object.keys(S.rel);
   if(!ks.length){var p=document.createElement("p");p.className="t";p.textContent="Personne ne te connaît encore.";m.appendChild(p)}
@@ -86,12 +195,121 @@ function renderMem(){
     var b=document.createElement("b");b.textContent=k+"  ("+c+")";
     var bar=document.createElement("div");bar.className="bar";var i=document.createElement("i");i.style.width=((c+100)/2)+"%";i.style.background=c<0?"var(--ac)":"var(--ok)";bar.appendChild(i);
     var s=document.createElement("small");s.textContent=o.avis||"";
-    d.appendChild(b);d.appendChild(bar);d.appendChild(s);m.appendChild(d)});
+    d.appendChild(b);d.appendChild(bar);d.appendChild(s);m.appendChild(d);
+  });
   var h2=document.createElement("h3");h2.textContent="État du monde";m.appendChild(h2);
   var w=document.createElement("p");w.textContent=S.world||"Inchangé.";m.appendChild(w);
   var h3=document.createElement("h3");h3.textContent="Journal";m.appendChild(h3);
   var ul=document.createElement("ul");S.journal.forEach(function(j){var li=document.createElement("li");li.textContent=j;ul.appendChild(li)});m.appendChild(ul);
 }
+
+function renderSaves(){
+  var box=$("saves");box.innerHTML="";
+  var head=document.createElement("div");
+  head.style.display="flex";head.style.justifyContent="space-between";head.style.alignItems="center";head.style.gap="8px";head.style.marginBottom="10px";
+  var title=document.createElement("h3");title.style.margin="0";title.style.color="var(--tx)";
+  title.textContent="Bibliothèque des histoires ("+DB.saves.length+")";
+  var closeBtn=document.createElement("button");closeBtn.className="sm";closeBtn.textContent="Fermer";
+  closeBtn.onclick=function(){showView(S?"game":"setup")};
+  head.appendChild(title);head.appendChild(closeBtn);box.appendChild(head);
+
+  var info=document.createElement("p");info.className="t";info.style.marginTop="0";info.style.fontSize="13px";
+  info.textContent="Classées par ordre alphabétique d'univers (ex. Dragon Ball dans D, Onimai dans O).";
+  box.appendChild(info);
+
+  if(!DB.saves.length){
+    var empty=document.createElement("p");empty.className="t";
+    empty.textContent="Aucune histoire enregistrée pour le moment. Clique sur + Nouvelle pour commencer.";
+    box.appendChild(empty);return;
+  }
+
+  var groups={};
+  DB.saves.forEach(function(item){
+    var key=(item.uni||"Sans univers").trim()||"Sans univers";
+    if(!groups[key])groups[key]=[];
+    groups[key].push(item);
+  });
+
+  var sortedUnis=Object.keys(groups).sort(function(a,b){
+    return a.localeCompare(b,"fr",{sensitivity:"base"});
+  });
+
+  sortedUnis.forEach(function(uniName){
+    var cat=document.createElement("div");cat.className="cat-title";
+    var cName=document.createElement("span");cName.style.color="var(--tx)";cName.style.fontSize="15px";cName.style.fontWeight="700";cName.textContent=uniName;
+    var cCount=document.createElement("span");cCount.textContent=groups[uniName].length+(groups[uniName].length>1?" histoires":" histoire");
+    cat.appendChild(cName);cat.appendChild(cCount);box.appendChild(cat);
+
+    var items=groups[uniName].slice().sort(function(a,b){
+      return a.title.localeCompare(b.title,"fr",{sensitivity:"base"});
+    });
+
+    items.forEach(function(item){
+      var card=document.createElement("div");
+      card.className="save-card"+(S&&S.id===item.id?" active":"");
+
+      var top=document.createElement("div");top.className="save-top";
+      var tDiv=document.createElement("div");
+      var tEl=document.createElement("div");tEl.className="save-title";tEl.textContent=item.title;
+      if(S&&S.id===item.id){
+        var bdg=document.createElement("span");bdg.className="badge";bdg.textContent="Active";tEl.appendChild(bdg);
+      }
+      var mEl=document.createElement("div");mEl.className="save-meta";
+      mEl.textContent="Date : "+(item.updatedAt||item.createdAt)+" · "+item.turns.length+" messages · Rôle : "+item.name;
+      tDiv.appendChild(tEl);tDiv.appendChild(mEl);top.appendChild(tDiv);card.appendChild(top);
+
+      var acts=document.createElement("div");acts.className="save-actions";
+      var loadBtn=document.createElement("button");loadBtn.className="p sm";loadBtn.textContent="Charger";
+      loadBtn.onclick=function(){
+        S=item;
+        try{localStorage.setItem(ACTIVE_KEY,S.id)}catch(e){}
+        start();
+      };
+
+      var renBtn=document.createElement("button");renBtn.className="sm";renBtn.textContent="Renommer";
+      renBtn.onclick=function(){
+        var nextTitle=prompt("Nouveau titre de l'histoire :",item.title);
+        if(nextTitle&&nextTitle.trim()){
+          item.title=nextTitle.trim();
+          saveDB();
+          renderSaves();
+        }
+      };
+
+      var delBtn=document.createElement("button");delBtn.className="sm dg";delBtn.textContent="Supprimer";
+      delBtn.onclick=function(){
+        if(!confirm("Supprimer définitivement « "+item.title+" » ?"))return;
+        DB.saves=DB.saves.filter(function(x){return x.id!==item.id});
+        if(S&&S.id===item.id){
+          S=DB.saves[0]||null;
+          try{
+            if(S)localStorage.setItem(ACTIVE_KEY,S.id);
+            else localStorage.removeItem(ACTIVE_KEY);
+          }catch(e){}
+        }
+        try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e){}
+        renderSaves();
+        if(!S)showView("setup");
+      };
+
+      acts.appendChild(loadBtn);acts.appendChild(renBtn);acts.appendChild(delBtn);
+      card.appendChild(acts);box.appendChild(card);
+    });
+  });
+}
+
+function showView(mode){
+  viewMode=mode;
+  $("setup").style.display=(mode==="setup")?"block":"none";
+  $("game").style.display=(mode==="game")?"flex":"none";
+  $("saves").style.display=(mode==="saves")?"block":"none";
+  var inGame=(mode==="game"&&!!S);
+  $("bm").style.display=inGame?"":"none";
+  $("br").style.display=inGame?"":"none";
+  if(mode==="saves")renderSaves();
+  if(mode==="game"){$("mem").style.display="none";$("log").style.display="flex";$("bar").style.display="flex";$("bm").textContent="Mémoire";$("log").scrollTop=1e9}
+}
+
 function prompt_(action){
   return "Tu es NÉMÉSIS, maître du jeu d'un RPG immersif de réécriture d'histoire. Réponds en français.\n"+
   "UNIVERS: "+S.uni+"\nMOMENT D'ARRIVÉE: "+S.entry+"\nRÔLE DU JOUEUR: "+S.role+" (prénom: "+S.name+")\n\n"+
@@ -106,8 +324,9 @@ function prompt_(action){
   "ACTION DU JOUEUR: "+action+"\n\n"+
   "Réponds UNIQUEMENT avec un JSON valide de cette forme: {\"narration\":\"...\",\"relations\":{\"NomPersonnage\":{\"avis\":\"ce qu'il pense du joueur en une phrase\",\"confiance\":nombre de -100 à 100}},\"evenement\":\"résumé d'une phrase de ce qui vient de se passer, ou vide\",\"monde\":\"état du monde si changé par rapport au canon, sinon repris tel quel\"}. Ne mets dans relations que les personnages présents ou concernés.";
 }
+
 async function turn(action,show){
-  if(busy)return;
+  if(busy||!S)return;
   if(!localStorage.getItem(KK)){add("t","Ajoute ta clé avec le bouton Clé.");return}
   busy=true;$("sd").disabled=true;
   if(show){S.turns.push({w:"y",t:action});add("y",action)}
@@ -131,31 +350,58 @@ async function turn(action,show){
     }
     if(r.evenement)S.journal.push(r.evenement);
     if(r.monde)S.world=r.monde;
-    save();renderMem();
+    saveDB();renderMem();
   }catch(e){
     var msg="Erreur de réseau ou de réponse, réessaie.";
     if(e&&e.code==429)msg="Limite gratuite atteinte, patiente un peu (ou jusqu'à demain).";
     else if(e&&(e.code==400||e.code==403||e.code==404))msg="Clé ou modèle invalide. Touche le bouton Clé.";
     else if(e&&e.code=="JSON_ERR")msg="Réponse mal structurée du maître du jeu. Réessaie.";
     w.textContent=msg;
-    if(show){S.turns.pop();$("in").value=action;save()}
+    if(show){S.turns.pop();$("in").value=action;saveDB()}
   }
   busy=false;$("sd").disabled=false;
 }
+
 function start(){
-  $("setup").style.display="none";$("game").style.display="flex";
-  $("bm").style.display=$("br").style.display="";
+  if(!S){showView("setup");return}
+  showView("game");
   renderLog();renderMem();
   if(!S.turns.length)turn("",false);
 }
+
+$("bn").onclick=function(){
+  $("tt").value="";
+  showView("setup");
+};
+
+$("bs").onclick=function(){
+  showView(viewMode==="saves"?(S?"game":"setup"):"saves");
+};
+
 $("go").onclick=function(){
   var kv=$("k").value.trim();if(!kv){alert("Colle ta clé API Gemini.");return}
   try{localStorage.setItem(KK,kv);localStorage.setItem(KM,$("md").value.trim()||"gemini-3.5-flash-lite")}catch(e){}
-  S={uni:$("u").value.trim()||"Dragon Ball",entry:$("e").value.trim(),role:$("r").value.trim(),name:$("nm").value.trim()||"Inconnu",turns:[],rel:{},journal:[],world:""};
-  save();start();
+  var uni=$("u").value.trim()||"Dragon Ball";
+  var entry=$("e").value.trim();
+  var customTitle=$("tt").value.trim();
+  var stamp=nowLabel();
+  S=normalizeSave({
+    id:makeId(),
+    title:customTitle||(entry?uni+" — "+entry.slice(0,34):uni+" ("+stamp+")"),
+    uni:uni,
+    entry:entry,
+    role:$("r").value.trim(),
+    name:$("nm").value.trim()||"Inconnu",
+    createdAt:stamp,
+    updatedAt:stamp,
+    turns:[],rel:{},journal:[],world:""
+  });
+  saveDB();start();
 };
+
 $("sd").onclick=function(){var v=$("in").value.trim();if(!v)return;$("in").value="";turn(v,true)};
 $("in").addEventListener("keydown",function(e){if(e.key=="Enter"&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();$("sd").click()}});
+
 $("bm").onclick=function(){
   var open=$("mem").style.display=="block";
   $("mem").style.display=open?"none":"block";
@@ -164,59 +410,13 @@ $("bm").onclick=function(){
   $("bm").textContent=open?"Mémoire":"Retour";
   if(open)$("log").scrollTop=1e9;
 };
+
 $("br").onclick=function(){
+  if(!S)return;
   if(!confirmReset){confirmReset=true;$("br").textContent="Sûr ?";setTimeout(function(){confirmReset=false;$("br").textContent="Reset"},3000);return}
-  try{localStorage.removeItem(KEY)}catch(e){}
-  S=null;location.reload();
+  confirmReset=false;$("br").textContent="Reset";
+  S.turns=[];S.rel={};S.journal=[];S.world="";
+  saveDB();renderLog();renderMem();turn("",false);
 };
-$("bk").onclick=function(){var v=prompt("Clé API Gemini :");if(v){localStorage.setItem(KK,v.trim());var m=prompt("Modèle :",localStorage.getItem(KM)||"gemini-3.5-flash-lite");if(m)localStorage.setItem(KM,m.trim())}};
-async function ask(p){
-  var k=localStorage.getItem(KK),m=localStorage.getItem(KM)||"gemini-3.5-flash-lite";
-  var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json",temperature:1}})});
-  if(!r.ok){var e=new Error("http");e.code=r.status;throw e}
-  var j=await r.json();
-  if(!j.candidates||!j.candidates[0]||!j.candidates[0].content){var e=new Error("empty");e.code="JSON_ERR";throw e}
-  var t=j.candidates[0].content.parts.map(function(x){return x.text||""}).join("");
-  var cleaned=t.replace(/```json\s*|```\s*/gi,"").trim();
-  var parsed;
-  try{
-    parsed=JSON.parse(cleaned);
-  }catch(err){
-    var e=new Error("json");e.code="JSON_ERR";throw e;
-  }
-  if(!parsed||typeof parsed.narration!=="string"||!parsed.narration.trim()){
-    var e=new Error("schema");e.code="JSON_ERR";throw e;
-  }
-  return parsed;
-}
-S=load();
-try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem(KM)||"gemini-3.5-flash-lite"}catch(e){}
-if(S)start();
 
-(function(){
-  var logoUrl="./IMG_20261204_221959.jpg";
-  var manifestObj={
-    name:"Némésis",
-    short_name:"Némésis",
-    start_url:".",
-    display:"standalone",
-    background_color:"#0e0e13",
-    theme_color:"#0e0e13",
-    icons:[{src:logoUrl,sizes:"512x512",type:"image/jpeg",purpose:"any"}]
-  };
-  try{
-    var mBlob=new Blob([JSON.stringify(manifestObj)],{type:"application/json"});
-    $("pwa-manifest").href=URL.createObjectURL(mBlob);
-  }catch(e){}
-
-  if("serviceWorker"in navigator&&(location.protocol==="http:"||location.protocol==="https:")){
-    var swCode="var C='nemesis-v1';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
-    try{
-      var swBlob=new Blob([swCode],{type:"application/javascript"});
-      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function(){});
-    }catch(e){}
-  }
-})();
-</script>
-</body>
-</html>
+$("bk").onclick=function(){var v=prompt("Clé API Gemini :");if(v){localStorage.setItem(KK,v.trim());var m=prompt("Modèle :",localStorage.ge
