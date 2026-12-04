@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Némésis</title>
-<link rel="manifest" href="manifest.json">
-<link rel="icon" href="icon.svg">
+<link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22N%C3%A9m%C3%A9sis%22%2C%22short_name%22%3A%22N%C3%A9m%C3%A9sis%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230e0e13%22%2C%22theme_color%22%3A%22%230e0e13%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2527%2520viewBox%253D%25270%25200%2520512%2520512%2527%253E%253Crect%2520width%253D%2527512%2527%2520height%253D%2527512%2527%2520fill%253D%2527%25230e0e13%2527%252F%253E%253Cpath%2520d%253D%2527M150%2520380V132h55l102%2520153V132h55v248h-55L205%2520227v153z%2527%2520fill%253D%2527%2523e0334c%2527%252F%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230e0e13'/%3E%3Cpath d='M150 380V132h55l102 153V132h55v248h-55L205 227v153z' fill='%23e0334c'/%3E%3C/svg%3E">
 <meta name="theme-color" content="#0e0e13">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -156,7 +156,31 @@ async function ask(p){
 S=load();
 try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem(KM)||"gemini-3.5-flash-lite"}catch(e){}
 if(S)start();
-if("serviceWorker"in navigator)navigator.serviceWorker.register("sw.js").catch(function(){});
+
+(function(){
+  var iconSvg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='#0e0e13'/><path d='M150 380V132h55l102 153V132h55v248h-55L205 227v153z' fill='#e0334c'/></svg>";
+  var manifestObj={
+    name:"Némésis",
+    short_name:"Némésis",
+    start_url:".",
+    display:"standalone",
+    background_color:"#0e0e13",
+    theme_color:"#0e0e13",
+    icons:[{src:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(iconSvg),sizes:"any",type:"image/svg+xml",purpose:"any"}]
+  };
+  try{
+    var mBlob=new Blob([JSON.stringify(manifestObj)],{type:"application/json"});
+    $("pwa-manifest").href=URL.createObjectURL(mBlob);
+  }catch(e){}
+
+  if("serviceWorker"in navigator&&(location.protocol==="http:"||location.protocol==="https:")){
+    var swCode="var C='nemesis-v1';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
+    try{
+      var swBlob=new Blob([swCode],{type:"application/javascript"});
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function(){});
+    }catch(e){}
+  }
+})();
 </script>
 </body>
 </html>
