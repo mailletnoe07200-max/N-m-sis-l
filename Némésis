@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Némésis</title>
-<link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22N%C3%A9m%C3%A9sis%22%2C%22short_name%22%3A%22N%C3%A9m%C3%A9sis%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230e0e13%22%2C%22theme_color%22%3A%22%230e0e13%22%2C%22icons%22%3A%5B%7B%22src%22%3A%22data%3Aimage%2Fsvg%2Bxml%2C%253Csvg%2520xmlns%253D%2527http%253A%252F%252Fwww.w3.org%252F2000%252Fsvg%2527%2520viewBox%253D%25270%25200%2520512%2520512%2527%253E%253Crect%2520width%253D%2527512%2527%2520height%253D%2527512%2527%2520fill%253D%2527%25230e0e13%2527%252F%253E%253Cpath%2520d%253D%2527M150%2520380V132h55l102%2520153V132h55v248h-55L205%2520227v153z%2527%2520fill%253D%2527%2523e0334c%2527%252F%253E%253C%252Fsvg%253E%22%2C%22sizes%22%3A%22any%22%2C%22type%22%3A%22image%2Fsvg%2Bxml%22%2C%22purpose%22%3A%22any%22%7D%5D%7D">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' fill='%230e0e13'/%3E%3Cpath d='M150 380V132h55l102 153V132h55v248h-55L205 227v153z' fill='%23e0334c'/%3E%3C/svg%3E">
+<link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22N%C3%A9m%C3%A9sis%22%2C%22short_name%22%3A%22N%C3%A9m%C3%A9sis%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230e0e13%22%2C%22theme_color%22%3A%22%230e0e13%22%7D">
+<link id="app-icon" rel="icon" type="image/jpeg" href="./logo.jpg">
 <meta name="theme-color" content="#0e0e13">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -27,6 +27,7 @@ input,textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10
 label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 #setup{padding:16px;overflow:auto}
 #setup p{color:var(--mu)}
+.hero-logo{display:block;width:150px;height:150px;object-fit:cover;border-radius:20px;margin:6px auto 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 #game{display:none;flex:1;min-height:0;flex-direction:column}
 #log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .m{padding:10px 14px;border-radius:14px;max-width:92%;white-space:pre-wrap}
@@ -50,6 +51,7 @@ li{margin-bottom:4px;font-size:14px}
 <header><h1>NÉMÉ<span>SIS</span></h1><button id="bk">Clé</button><button id="bm" style="display:none">Mémoire</button><button id="br" style="display:none">Reset</button></header>
 
 <div id="setup">
+<img class="hero-logo" src="./logo.jpg" alt="Logo Némésis">
 <p>Choisis un univers, un moment, un rôle. Les personnages se souviendront de tout.</p>
 <label>Univers</label><input id="u" value="Dragon Ball">
 <label>Moment d'arrivée</label><input id="e" value="Juste avant l'arrivée de Raditz sur Terre">
@@ -114,12 +116,28 @@ async function turn(action,show){
     var r=await ask(prompt_(show?action:"[DÉBUT] Ouvre l'histoire: décris mon arrivée dans l'univers au moment choisi."));
     w.remove();
     S.turns.push({w:"n",t:r.narration});add("n",r.narration);
-    if(r.relations)Object.keys(r.relations).forEach(function(k){S.rel[k]=r.relations[k]});
+    if(r.relations&&typeof r.relations==="object"){
+      Object.keys(r.relations).forEach(function(k){
+        var prev=S.rel[k]||{avis:"",confiance:0};
+        var next=r.relations[k];
+        if(next&&typeof next==="object"){
+          var merged=Object.assign({},prev,next);
+          if(typeof next.confiance==="number"&&!isNaN(next.confiance)){
+            merged.confiance=Math.max(-100,Math.min(100,next.confiance));
+          }
+          S.rel[k]=merged;
+        }
+      });
+    }
     if(r.evenement)S.journal.push(r.evenement);
     if(r.monde)S.world=r.monde;
     save();renderMem();
   }catch(e){
-    w.textContent=e&&e.code==429?"Limite gratuite atteinte, patiente un peu (ou jusqu'à demain).":(e&&(e.code==400||e.code==403)?"Clé ou modèle invalide. Touche le bouton Clé.":"Erreur de réseau ou de réponse, réessaie.");
+    var msg="Erreur de réseau ou de réponse, réessaie.";
+    if(e&&e.code==429)msg="Limite gratuite atteinte, patiente un peu (ou jusqu'à demain).";
+    else if(e&&(e.code==400||e.code==403||e.code==404))msg="Clé ou modèle invalide. Touche le bouton Clé.";
+    else if(e&&e.code=="JSON_ERR")msg="Réponse mal structurée du maître du jeu. Réessaie.";
+    w.textContent=msg;
     if(show){S.turns.pop();$("in").value=action;save()}
   }
   busy=false;$("sd").disabled=false;
@@ -138,7 +156,14 @@ $("go").onclick=function(){
 };
 $("sd").onclick=function(){var v=$("in").value.trim();if(!v)return;$("in").value="";turn(v,true)};
 $("in").addEventListener("keydown",function(e){if(e.key=="Enter"&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();$("sd").click()}});
-$("bm").onclick=function(){var open=$("mem").style.display=="block";$("mem").style.display=open?"none":"block";$("log").style.display=open?"flex":"none";$("bm").textContent=open?"Mémoire":"Retour"};
+$("bm").onclick=function(){
+  var open=$("mem").style.display=="block";
+  $("mem").style.display=open?"none":"block";
+  $("log").style.display=open?"flex":"none";
+  $("bar").style.display=open?"flex":"none";
+  $("bm").textContent=open?"Mémoire":"Retour";
+  if(open)$("log").scrollTop=1e9;
+};
 $("br").onclick=function(){
   if(!confirmReset){confirmReset=true;$("br").textContent="Sûr ?";setTimeout(function(){confirmReset=false;$("br").textContent="Reset"},3000);return}
   try{localStorage.removeItem(KEY)}catch(e){}
@@ -150,15 +175,26 @@ async function ask(p){
   var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json",temperature:1}})});
   if(!r.ok){var e=new Error("http");e.code=r.status;throw e}
   var j=await r.json();
+  if(!j.candidates||!j.candidates[0]||!j.candidates[0].content){var e=new Error("empty");e.code="JSON_ERR";throw e}
   var t=j.candidates[0].content.parts.map(function(x){return x.text||""}).join("");
-  return JSON.parse(t.replace(/\x60\x60\x60json|\x60\x60\x60/g,"").trim());
+  var cleaned=t.replace(/```json\s*|```\s*/gi,"").trim();
+  var parsed;
+  try{
+    parsed=JSON.parse(cleaned);
+  }catch(err){
+    var e=new Error("json");e.code="JSON_ERR";throw e;
+  }
+  if(!parsed||typeof parsed.narration!=="string"||!parsed.narration.trim()){
+    var e=new Error("schema");e.code="JSON_ERR";throw e;
+  }
+  return parsed;
 }
 S=load();
 try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem(KM)||"gemini-3.5-flash-lite"}catch(e){}
 if(S)start();
 
 (function(){
-  var iconSvg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' fill='#0e0e13'/><path d='M150 380V132h55l102 153V132h55v248h-55L205 227v153z' fill='#e0334c'/></svg>";
+  var logoUrl=new URL("./logo.jpg",location.href).href;
   var manifestObj={
     name:"Némésis",
     short_name:"Némésis",
@@ -166,7 +202,7 @@ if(S)start();
     display:"standalone",
     background_color:"#0e0e13",
     theme_color:"#0e0e13",
-    icons:[{src:"data:image/svg+xml;charset=utf-8,"+encodeURIComponent(iconSvg),sizes:"any",type:"image/svg+xml",purpose:"any"}]
+    icons:[{src:logoUrl,sizes:"512x512",type:"image/jpeg",purpose:"any"}]
   };
   try{
     var mBlob=new Blob([JSON.stringify(manifestObj)],{type:"application/json"});
