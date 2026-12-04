@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Némésis</title>
+<link id="pwa-manifest" rel="manifest" href="data:application/manifest+json,%7B%22name%22%3A%22N%C3%A9m%C3%A9sis%22%2C%22short_name%22%3A%22N%C3%A9m%C3%A9sis%22%2C%22start_url%22%3A%22.%22%2C%22display%22%3A%22standalone%22%2C%22background_color%22%3A%22%230e0e13%22%2C%22theme_color%22%3A%22%230e0e13%22%7D">
+<link id="app-icon" rel="icon" type="image/jpeg" href="https://github.com/user-attachments/assets/5bf2e589-3a07-4f6a-af31-b6843b9b893f">
+<meta name="theme-color" content="#0e0e13">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#0e0e13;--card:#181822;--tx:#ecebf3;--mu:#8d8ca3;--ac:#e0334c;--me:#2a2a3d;--ok:#3ec28f;box-sizing:border-box;color-scheme:dark;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f6f5fa;--card:#fff;--tx:#17161f;--mu:#6c6b80;--me:#e9e8f3;color-scheme:light}}
+:root[data-theme="dark"]{--bg:#0e0e13;--card:#181822;--tx:#ecebf3;--mu:#8d8ca3;--me:#2a2a3d}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+#app{height:100%;display:flex;flex-direction:column;max-width:720px;margin:0 auto}
+header{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--me)}
+header h1{font-size:20px;margin:0;letter-spacing:3px;flex:1}
+header h1 span{color:var(--ac)}
+button{font:inherit;border:0;border-radius:10px;padding:10px 14px;background:var(--me);color:var(--tx);cursor:pointer}
+button.p{background:var(--ac);color:#fff;font-weight:600}
+button:disabled{opacity:.5}
+input,textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--me);background:var(--card);color:var(--tx)}
+label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
+#setup{padding:16px;overflow:auto}
+#setup p{color:var(--mu)}
+.hero-logo{display:block;width:150px;height:150px;object-fit:cover;border-radius:20px;margin:6px auto 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+#game{display:none;flex:1;min-height:0;flex-direction:column}
+#log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
+.m{padding:10px 14px;border-radius:14px;max-width:92%;white-space:pre-wrap}
+.n{background:var(--card);align-self:flex-start}
+.y{background:var(--ac);color:#fff;align-self:flex-end}
+.t{color:var(--mu);font-style:italic}
+#bar{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--me)}
+#bar textarea{resize:none;height:46px}
+#mem{display:none;padding:14px 16px;overflow:auto;flex:1}
+.r{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.r b{display:block}
+.r small{color:var(--mu)}
+.bar{height:6px;border-radius:3px;background:var(--me);margin:6px 0;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+h3{margin:16px 0 6px;font-size:15px;color:var(--mu)}
+li{margin-bottom:4px;font-size:14px}
+</style>
+</head>
+<body>
+<div id="app">
+<header><h1>NÉMÉ<span>SIS</span></h1><button id="bk">Clé</button><button id="bm" style="display:none">Mémoire</button><button id="br" style="display:none">Reset</button></header>
+
+<div id="setup">
+<img class="hero-logo" src="https://github.com/user-attachments/assets/5bf2e589-3a07-4f6a-af31-b6843b9b893f" alt="Logo Némésis">
+<p>Choisis un univers, un moment, un rôle. Les personnages se souviendront de tout.</p>
+<label>Univers</label><input id="u" value="Dragon Ball">
+<label>Moment d'arrivée</label><input id="e" value="Juste avant l'arrivée de Raditz sur Terre">
+<label>Ton rôle</label><input id="r" value="Un humain inconnu, sans pouvoir au départ">
+<label>Ton prénom</label><input id="nm" placeholder="Ex : Kaïto">
+<label>Clé API Gemini (gratuite, reste sur ton téléphone)</label><input id="k" type="password" placeholder="AIza...">
+<label>Modèle</label><input id="md" value="gemini-3.5-flash-lite">
+<p style="margin-top:20px"><button class="p" id="go" style="width:100%">Entrer dans l'histoire</button></p>
+</div>
+
+<div id="game">
+<div id="log"></div>
+<div id="mem"></div>
+<div id="bar"><textarea id="in" placeholder="Que fais-tu ? Que dis-tu ?"></textarea><button class="p" id="sd">Envoyer</button></div>
+</div>
+</div>
+
+<script>
+var KEY="nemesis_v1",KK="nemesis_key",KM="nemesis_model",S=null,busy=false,confirmReset=false;
+function $(i){return document.getElementById(i)}
+function load(){try{var v=localStorage.getItem(KEY);return v?JSON.parse(v):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function add(cls,txt){var d=document.createElement("div");d.className="m "+cls;d.textContent=txt;$("log").appendChild(d);$("log").scrollTop=1e9;return d}
+function renderLog(){$("log").innerHTML="";S.turns.forEach(function(t){add(t.w=="y"?"y":"n",t.t)})}
+function renderMem(){
+  var m=$("mem");m.innerHTML="";
+  var h=document.createElement("h3");h.textContent="Relations";m.appendChild(h);
+  var ks=Object.keys(S.rel);
+  if(!ks.length){var p=document.createElement("p");p.className="t";p.textContent="Personne ne te connaît encore.";m.appendChild(p)}
+  ks.forEach(function(k){
+    var o=S.rel[k],c=Math.max(-100,Math.min(100,+o.confiance||0)),d=document.createElement("div");d.className="r";
+    var b=document.createElement("b");b.textContent=k+"  ("+c+")";
+    var bar=document.createElement("div");bar.className="bar";var i=document.createElement("i");i.style.width=((c+100)/2)+"%";i.style.background=c<0?"var(--ac)":"var(--ok)";bar.appendChild(i);
+    var s=document.createElement("small");s.textContent=o.avis||"";
+    d.appendChild(b);d.appendChild(bar);d.appendChild(s);m.appendChild(d)});
+  var h2=document.createElement("h3");h2.textContent="État du monde";m.appendChild(h2);
+  var w=document.createElement("p");w.textContent=S.world||"Inchangé.";m.appendChild(w);
+  var h3=document.createElement("h3");h3.textContent="Journal";m.appendChild(h3);
+  var ul=document.createElement("ul");S.journal.forEach(function(j){var li=document.createElement("li");li.textContent=j;ul.appendChild(li)});m.appendChild(ul);
+}
+function prompt_(action){
+  return "Tu es NÉMÉSIS, maître du jeu d'un RPG immersif de réécriture d'histoire. Réponds en français.\n"+
+  "UNIVERS: "+S.uni+"\nMOMENT D'ARRIVÉE: "+S.entry+"\nRÔLE DU JOUEUR: "+S.role+" (prénom: "+S.name+")\n\n"+
+  "RÈGLES:\n- Tu incarnes TOUS les personnages sauf le joueur. Ne parle jamais à sa place, ne décide jamais de ses actes.\n"+
+  "- Respecte la personnalité, les valeurs, la force et les limites canon de chaque personnage.\n"+
+  "- Aucun personnage n'est complaisant. Si le joueur est stupide, cruel, menteur ou incohérent, ils réagissent comme de vraies personnes (méfiance, colère, rancune, déception, peur).\n"+
+  "- Ils se souviennent de TOUT et remarquent les changements de comportement ou de caractère du joueur.\n"+
+  "- Le joueur n'est pas invincible: ses actions ont des conséquences réelles, y compris sur le cours de l'histoire canon.\n"+
+  "- Narration vivante, 120 à 220 mots, avec dialogues. Termine par une situation qui appelle une réaction du joueur.\n\n"+
+  "MÉMOIRE ACTUELLE (JSON): "+JSON.stringify({relations:S.rel,journal:S.journal.slice(-25),monde:S.world})+"\n\n"+
+  "DERNIERS ÉCHANGES:\n"+S.turns.slice(-10).map(function(t){return (t.w=="y"?"JOUEUR: ":"NÉMÉSIS: ")+t.t}).join("\n")+"\n\n"+
+  "ACTION DU JOUEUR: "+action+"\n\n"+
+  "Réponds UNIQUEMENT avec un JSON valide de cette forme: {\"narration\":\"...\",\"relations\":{\"NomPersonnage\":{\"avis\":\"ce qu'il pense du joueur en une phrase\",\"confiance\":nombre de -100 à 100}},\"evenement\":\"résumé d'une phrase de ce qui vient de se passer, ou vide\",\"monde\":\"état du monde si changé par rapport au canon, sinon repris tel quel\"}. Ne mets dans relations que les personnages présents ou concernés.";
+}
+async function turn(action,show){
+  if(busy)return;
+  if(!localStorage.getItem(KK)){add("t","Ajoute ta clé avec le bouton Clé.");return}
+  busy=true;$("sd").disabled=true;
+  if(show){S.turns.push({w:"y",t:action});add("y",action)}
+  var w=add("t","Némésis réfléchit…");
+  try{
+    var r=await ask(prompt_(show?action:"[DÉBUT] Ouvre l'histoire: décris mon arrivée dans l'univers au moment choisi."));
+    w.remove();
+    S.turns.push({w:"n",t:r.narration});add("n",r.narration);
+    if(r.relations&&typeof r.relations==="object"){
+      Object.keys(r.relations).forEach(function(k){
+        var prev=S.rel[k]||{avis:"",confiance:0};
+        var next=r.relations[k];
+        if(next&&typeof next==="object"){
+          var merged=Object.assign({},prev,next);
+          if(typeof next.confiance==="number"&&!isNaN(next.confiance)){
+            merged.confiance=Math.max(-100,Math.min(100,next.confiance));
+          }
+          S.rel[k]=merged;
+        }
+      });
+    }
+    if(r.evenement)S.journal.push(r.evenement);
+    if(r.monde)S.world=r.monde;
+    save();renderMem();
+  }catch(e){
+    var msg="Erreur de réseau ou de réponse, réessaie.";
+    if(e&&e.code==429)msg="Limite gratuite atteinte, patiente un peu (ou jusqu'à demain).";
+    else if(e&&(e.code==400||e.code==403||e.code==404))msg="Clé ou modèle invalide. Touche le bouton Clé.";
+    else if(e&&e.code=="JSON_ERR")msg="Réponse mal structurée du maître du jeu. Réessaie.";
+    w.textContent=msg;
+    if(show){S.turns.pop();$("in").value=action;save()}
+  }
+  busy=false;$("sd").disabled=false;
+}
+function start(){
+  $("setup").style.display="none";$("game").style.display="flex";
+  $("bm").style.display=$("br").style.display="";
+  renderLog();renderMem();
+  if(!S.turns.length)turn("",false);
+}
+$("go").onclick=function(){
+  var kv=$("k").value.trim();if(!kv){alert("Colle ta clé API Gemini.");return}
+  try{localStorage.setItem(KK,kv);localStorage.setItem(KM,$("md").value.trim()||"gemini-3.5-flash-lite")}catch(e){}
+  S={uni:$("u").value.trim()||"Dragon Ball",entry:$("e").value.trim(),role:$("r").value.trim(),name:$("nm").value.trim()||"Inconnu",turns:[],rel:{},journal:[],world:""};
+  save();start();
+};
+$("sd").onclick=function(){var v=$("in").value.trim();if(!v)return;$("in").value="";turn(v,true)};
+$("in").addEventListener("keydown",function(e){if(e.key=="Enter"&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();$("sd").click()}});
+$("bm").onclick=function(){
+  var open=$("mem").style.display=="block";
+  $("mem").style.display=open?"none":"block";
+  $("log").style.display=open?"flex":"none";
+  $("bar").style.display=open?"flex":"none";
+  $("bm").textContent=open?"Mémoire":"Retour";
+  if(open)$("log").scrollTop=1e9;
+};
+$("br").onclick=function(){
+  if(!confirmReset){confirmReset=true;$("br").textContent="Sûr ?";setTimeout(function(){confirmReset=false;$("br").textContent="Reset"},3000);return}
+  try{localStorage.removeItem(KEY)}catch(e){}
+  S=null;location.reload();
+};
+$("bk").onclick=function(){var v=prompt("Clé API Gemini :");if(v){localStorage.setItem(KK,v.trim());var m=prompt("Modèle :",localStorage.getItem(KM)||"gemini-3.5-flash-lite");if(m)localStorage.setItem(KM,m.trim())}};
+async function ask(p){
+  var k=localStorage.getItem(KK),m=localStorage.getItem(KM)||"gemini-3.5-flash-lite";
+  var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json",temperature:1}})});
+  if(!r.ok){var e=new Error("http");e.code=r.status;throw e}
+  var j=await r.json();
+  if(!j.candidates||!j.candidates[0]||!j.candidates[0].content){var e=new Error("empty");e.code="JSON_ERR";throw e}
+  var t=j.candidates[0].content.parts.map(function(x){return x.text||""}).join("");
+  var cleaned=t.replace(/```json\s*|```\s*/gi,"").trim();
+  var parsed;
+  try{
+    parsed=JSON.parse(cleaned);
+  }catch(err){
+    var e=new Error("json");e.code="JSON_ERR";throw e;
+  }
+  if(!parsed||typeof parsed.narration!=="string"||!parsed.narration.trim()){
+    var e=new Error("schema");e.code="JSON_ERR";throw e;
+  }
+  return parsed;
+}
+S=load();
+try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem(KM)||"gemini-3.5-flash-lite"}catch(e){}
+if(S)start();
+
+(function(){
+  var logoUrl="https://github.com/user-attachments/assets/5bf2e589-3a07-4f6a-af31-b6843b9b893f";
+  var manifestObj={
+    name:"Némésis",
+    short_name:"Némésis",
+    start_url:".",
+    display:"standalone",
+    background_color:"#0e0e13",
+    theme_color:"#0e0e13",
+    icons:[{src:logoUrl,sizes:"512x512",type:"image/jpeg",purpose:"any"}]
+  };
+  try{
+    var mBlob=new Blob([JSON.stringify(manifestObj)],{type:"application/json"});
+    $("pwa-manifest").href=URL.createObjectURL(mBlob);
+  }catch(e){}
+
+  if("serviceWorker"in navigator&&(location.protocol==="http:"||location.protocol==="https:")){
+    var swCode="var C='nemesis-v1';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
+    try{
+      var swBlob=new Blob([swCode],{type:"application/javascript"});
+      navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function(){});
+    }catch(e){}
+  }
+})();
+</script>
+</body>
+</html>
