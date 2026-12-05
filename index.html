@@ -200,6 +200,7 @@ function applyGameBg(url){
     g.style.backgroundImage="";
   }
 }
+
 var FR_ANIME_MAP={
   // Onimai & tranches de vie / comédie
   "onimai":"Onii-chan wa Oshimai!",
@@ -355,7 +356,6 @@ async function fetchJikanImage(query){
   }
 }
 
-  
 async function ensureSaveBg(saveObj){
   if(!saveObj)return;
   var key=(saveObj.uni||"").trim().toLowerCase();
@@ -370,7 +370,7 @@ async function ensureSaveBg(saveObj){
     if(S&&S.id===saveObj.id)applyGameBg(saveObj.bgImage);
     return;
   }
-    var rawQuery=(saveObj.uni||"").trim();
+  var rawQuery=(saveObj.uni||"").trim();
   if(!rawQuery||rawQuery.toLowerCase()==="sans univers")return;
 
   var cleaned=cleanAnimeQuery(rawQuery);
@@ -384,8 +384,8 @@ async function ensureSaveBg(saveObj){
     saveDB();
     if(S&&S.id===saveObj.id)applyGameBg(img);
   }
-  }
-  
+}
+
 function loadDB(){
   loadUniBgCache();
   var list=[];
@@ -417,6 +417,9 @@ function loadDB(){
   }
   if(!S&&DB.saves.length){
     S=DB.saves[0];
+  }
+  if(S){
+    ensureSaveBg(S);
   }
 }
 
@@ -692,7 +695,9 @@ $("go").onclick=function(){
     turns:[],rel:{},journal:[],world:"",
     bgImage:cachedBg
   });
-  saveDB();start();
+  saveDB();
+  ensureSaveBg(S);
+  start();
 };
 
 $("sd").onclick=function(){var v=$("in").value.trim();if(!v)return;$("in").value="";turn(v,true)};
@@ -707,7 +712,7 @@ $("bm").onclick=function(){
   if(open)$("log").scrollTop=1e9;
 };
 
-$("br").onclick=function(){
+  $("br").onclick=function(){
   if(!S)return;
   if(!confirmReset){confirmReset=true;$("br").textContent="Sûr ?";setTimeout(function(){confirmReset=false;$("br").textContent="Reset"},3000);return}
   confirmReset=false;$("br").textContent="Reset";
