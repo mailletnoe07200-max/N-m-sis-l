@@ -436,7 +436,8 @@ function add(cls,txt,turnObj){
         busy=true;
         var wait=add("t","Némésis écrit la suite..");
         try{
-          var res=await ask(prompt_(clean));
+          var p=(typeof prompt_==="function")?prompt_(clean):clean;
+          var res=await ask(p);
           if(wait&&wait.remove)wait.remove();
           applyResult(res);
           if(typeof saveDB==="function"){saveDB();}
@@ -452,7 +453,7 @@ function add(cls,txt,turnObj){
   }
   $("log").appendChild(d);
   $("log").scrollTop=1e9;
-      }
+            }
 
 function renderLog(){
   $("log").innerHTML="";
