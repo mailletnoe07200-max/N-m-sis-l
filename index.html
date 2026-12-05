@@ -243,7 +243,9 @@ function refreshHome(){
 }
 
 function add(cls,txt,turnObj){
-  var d=document.createElement("div");d.className="m "+cls;d.textContent=txt;
+  var d=document.createElement("div");
+  d.className="m "+cls;
+  d.textContent=txt;
   if(cls==="y"&&turnObj){
     d.style.cursor="pointer";
     d.title="Cliquer pour modifier";
@@ -256,8 +258,9 @@ function add(cls,txt,turnObj){
       }
     };
   }
-  $("log").appendChild(d);$("log").scrollTop=1e9;
-  }
+  $("log").appendChild(d);
+  $("log").scrollTop=1e9;
+    }
   
 function renderLog(){
   $("log").innerHTML="";
