@@ -406,6 +406,7 @@ function showView(mode){
 }
 
 function add(cls,txt,turnObj){
+function add(cls,txt,turnObj){
   var d=document.createElement("div");
   d.className="m "+cls;
   d.textContent=txt;
@@ -415,7 +416,9 @@ function add(cls,txt,turnObj){
     d.onclick=function(){
       var next=prompt("Modifier ton message :",turnObj.t);
       if(next!==null&&next.trim()){
-        turnObj.t=next.trim();
+        var clean=next.trim();
+        turnObj.t=clean;
+        d.textContent=clean;
         saveCurrentGame();
         renderLog();
       }
@@ -423,13 +426,13 @@ function add(cls,txt,turnObj){
   }
   $("log").appendChild(d);
   $("log").scrollTop=1e9;
-  }
+}
 
 function renderLog(){
   $("log").innerHTML="";
   if(!S)return;
   S.turns.forEach(function(t){add(t.w==="y"?"y":"n",t.t,t);});
-     }
+  }
 
 async function callModelOnce(apiKey,model,promptText){
   if(!apiKey){
