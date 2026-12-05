@@ -342,15 +342,19 @@ function cleanAnimeQuery(raw){
 async function fetchJikanImage(query){
   if(!query)return "";
   try{
-    var resp=await fetch("https://api.jikan.moe/v4/anime?q="+encodeURIComponent(query)+"&limit=1");
+    var resp=await fetch("https://api.jikan.moe/v4/anime?q="+encodeURIComponent(query)+"&limit=5");
     if(!resp.ok)return "";
     var data=await resp.json();
-    var first=data&&data.data&&data.data[0];
-    return (first&&first.images&&first.images.jpg&&(first.images.jpg.large_image_url||first.images.jpg.image_url))||"";
+    var items=(data&&data.data)||[];
+    if(!items.length)return "";
+    items.sort(function(a,b){return (b.members||0)-(a.members||0);});
+    var best=items[0];
+    return (best&&best.images&&best.images.jpg&&(best.images.jpg.large_image_url||best.images.jpg.image_url))||"";
   }catch(e){
     return "";
   }
-  }
+}
+
   
 async function ensureSaveBg(saveObj){
   if(!saveObj)return;
