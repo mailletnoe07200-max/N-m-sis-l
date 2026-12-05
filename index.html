@@ -242,17 +242,29 @@ function refreshHome(){
   }
 }
 
-function add(cls,txt){
+function add(cls,txt,turnObj){
   var d=document.createElement("div");d.className="m "+cls;d.textContent=txt;
-  $("log").appendChild(d);$("log").scrollTop=1e9;return d;
-}
-
+  if(cls==="y"&&turnObj){
+    d.style.cursor="pointer";
+    d.title="Cliquer pour modifier";
+    d.onclick=function(){
+      var next=prompt("Modifier ton message :",turnObj.txt);
+      if(next!==null&&next.trim()){
+        turnObj.txt=next.trim();
+        saveCurrentGame();
+        renderLog();
+      }
+    };
+  }
+  $("log").appendChild(d);$("log").scrollTop=1e9;
+  }
+  
 function renderLog(){
   $("log").innerHTML="";
   if(!S)return;
-  S.turns.forEach(function(t){add(t.w=="y"?"y":"n",t.t)});
-}
-
+  S.turns.forEach(function(t){add(t.w==="y"?"y":"n",t.txt,t);});
+     }
+  
 function renderMem(){
   var m=$("mem");m.innerHTML="";
   if(!S)return;
