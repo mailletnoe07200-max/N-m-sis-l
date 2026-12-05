@@ -27,14 +27,20 @@ button.dg{background:rgba(224,51,76,.18);color:#ff7b8e}
 button:disabled{opacity:.5}
 input,textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--me);background:var(--card);color:var(--tx)}
 label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
-#setup{padding:16px;overflow:auto}
-#setup p{color:var(--mu)}
-.hero-logo{display:block;width:150px;height:150px;object-fit:cover;border-radius:20px;margin:6px auto 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.intro-tip{background:var(--card);border:1px solid var(--me);border-radius:12px;padding:11px 13px;margin:10px 0 14px;font-size:13px;color:var(--mu)}
+#home,#setup{padding:18px 16px;overflow:auto;flex:1}
+#home p,#setup p{color:var(--mu)}
+.hero-logo{display:block;width:144px;height:144px;object-fit:cover;border-radius:20px;margin:6px auto 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.home-sub{text-align:center;max-width:440px;margin:0 auto 18px;font-size:14px}
+.home-actions{display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto 18px}
+.home-actions button{width:100%;padding:12px 14px;font-size:15px}
+.home-resume-meta{text-align:center;font-size:12px;color:var(--mu);margin-top:-4px}
+.intro-tip{background:var(--card);border:1px solid var(--me);border-radius:12px;padding:12px 14px;max-width:460px;margin:0 auto 14px;font-size:13px;color:var(--mu)}
 .intro-tip strong{color:var(--tx)}
 .intro-tip ul{margin:6px 0 0;padding-left:18px}
-.intro-tip li{margin-bottom:3px;font-size:13px}
-.sub-link{display:inline-block;margin-top:6px;font-size:13px;color:var(--ok);text-decoration:none}
+.intro-tip li{margin-bottom:4px;font-size:13px}
+.sub-box{max-width:460px;margin:0 auto;background:var(--card);border:1px solid var(--me);border-radius:12px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.sub-box span{font-size:13px;color:var(--mu)}
+.sub-link{display:inline-block;font-size:13px;font-weight:600;color:var(--ok);text-decoration:none}
 .sub-link:hover{text-decoration:underline}
 #game{display:none;flex:1;min-height:0;flex-direction:column}
 #log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
@@ -66,7 +72,7 @@ li{margin-bottom:4px;font-size:14px}
 <body>
 <div id="app">
 <header>
-  <h1>NÉMÉ<span>SIS</span></h1>
+  <h1 id="logo-home" style="cursor:pointer" title="Accueil">NÉMÉ<span>SIS</span></h1>
   <button id="bs">Parties</button>
   <button id="bn">+ Nouvelle</button>
   <button id="bk">Clé</button>
@@ -74,18 +80,30 @@ li{margin-bottom:4px;font-size:14px}
   <button id="br" style="display:none">Reset</button>
 </header>
 
-<div id="setup">
-<img class="hero-logo" src="./IMG_20261204_221959.jpg" alt="Logo Némésis">
-<p>Choisis un univers, un moment, un rôle. Les personnages se souviendront de tout.</p>
-<div class="intro-tip">
-  <strong>Premiers pas rapides (optionnel) :</strong>
-  <ul>
-    <li>Remplis ton univers et ton rôle, colle ta clé API Gemini gratuite, puis lance la partie.</li>
-    <li>En jeu, <strong>Mémoire</strong> affiche relations, journal et état du monde ; <strong>Parties</strong> gère tes sauvegardes locales.</li>
-    <li>Si un modèle atteint sa limite momentanée, Némésis bascule automatiquement sur un modèle de secours.</li>
-  </ul>
-  <a class="sub-link" href="https://gemini.google.com/subscriptions" target="_blank" rel="noopener noreferrer">Découvrir les offres et abonnements Gemini →</a>
+<div id="home">
+  <img class="hero-logo" src="./IMG_20261204_221959.jpg" alt="Logo Némésis">
+  <p class="home-sub">RPG immersif de réécriture d'histoire. Les personnages réagissent selon leur vraie personnalité et gardent la trace de tes choix.</p>
+  <div class="home-actions">
+    <button class="p" id="btn-resume">Reprendre l'histoire</button>
+    <div class="home-resume-meta" id="home-resume-meta"></div>
+    <button id="btn-new-home">Nouvelle histoire</button>
+  </div>
+  <div class="intro-tip">
+    <strong>Comment ça marche (en bref) :</strong>
+    <ul>
+      <li><strong>Reprendre l'histoire</strong> te ramène là où tu t'es arrêté ; <strong>Nouvelle histoire</strong> ouvre la création d'un univers ou d'un moment.</li>
+      <li>En jeu, <strong>Mémoire</strong> affiche relations, journal et état du monde ; <strong>Parties</strong> regroupe toutes tes sauvegardes locales.</li>
+      <li>Si un modèle atteint sa limite momentanée, Némésis bascule automatiquement sur un modèle de secours.</li>
+    </ul>
+  </div>
+  <div class="sub-box">
+    <span>Besoin de plus de quotas ou d'offres Gemini ?</span>
+    <a class="sub-link" href="https://gemini.google.com/subscriptions" target="_blank" rel="noopener noreferrer">Voir les abonnements →</a>
+  </div>
 </div>
+
+<div id="setup">
+<p>Choisis un univers, un moment, un rôle. Les personnages se souviendront de tout.</p>
 <label>Titre de l'histoire (optionnel)</label><input id="tt" placeholder="Ex : Le pacte des Saiyans">
 <label>Univers / Anime</label><input id="u" value="Dragon Ball">
 <label>Moment d'arrivée</label><input id="e" value="Juste avant l'arrivée de Raditz sur Terre">
@@ -107,7 +125,7 @@ li{margin-bottom:4px;font-size:14px}
 
 <script>
 var STORE_KEY="nemesis_saves_v1",ACTIVE_KEY="nemesis_active_id_v1",LEGACY_KEY="nemesis_v1",KK="nemesis_key",KM="nemesis_model";
-var DB={saves:[]},S=null,busy=false,confirmReset=false,viewMode="game";
+var DB={saves:[]},S=null,busy=false,confirmReset=false,viewMode="home";
 
 var FALLBACK_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite"];
 var COOLDOWN_MS=65000;
@@ -189,6 +207,20 @@ function saveDB(){
   try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e){
     alert("Stockage saturé sur le téléphone : supprime quelques anciennes parties.");
   }
+  refreshHome();
+}
+
+function refreshHome(){
+  var meta=$("home-resume-meta");
+  var btn=$("btn-resume");
+  if(!meta||!btn)return;
+  if(S){
+    btn.disabled=false;
+    meta.textContent="Dernière partie : "+S.title+" ("+S.turns.length+" messages)";
+  }else{
+    btn.disabled=true;
+    meta.textContent="Aucune histoire commencée pour le moment.";
+  }
 }
 
 function add(cls,txt){
@@ -229,7 +261,7 @@ function renderSaves(){
   var title=document.createElement("h3");title.style.margin="0";title.style.color="var(--tx)";
   title.textContent="Bibliothèque des histoires ("+DB.saves.length+")";
   var closeBtn=document.createElement("button");closeBtn.className="sm";closeBtn.textContent="Fermer";
-  closeBtn.onclick=function(){showView(S?"game":"setup")};
+  closeBtn.onclick=function(){showView("home")};
   head.appendChild(title);head.appendChild(closeBtn);box.appendChild(head);
 
   var info=document.createElement("p");info.className="t";info.style.marginTop="0";info.style.fontSize="13px";
@@ -307,8 +339,9 @@ function renderSaves(){
           }catch(e){}
         }
         try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e){}
+        refreshHome();
         renderSaves();
-        if(!S)showView("setup");
+        if(!S)showView("home");
       };
 
       acts.appendChild(loadBtn);acts.appendChild(renBtn);acts.appendChild(delBtn);
@@ -319,6 +352,8 @@ function renderSaves(){
 
 function showView(mode){
   viewMode=mode;
+  if(mode==="home")refreshHome();
+  $("home").style.display=(mode==="home")?"block":"none";
   $("setup").style.display=(mode==="setup")?"block":"none";
   $("game").style.display=(mode==="game")?"flex":"none";
   $("saves").style.display=(mode==="saves")?"block":"none";
@@ -359,7 +394,7 @@ async function turn(action,show){
         var prev=S.rel[k]||{avis:"",confiance:0};
         var next=r.relations[k];
         if(next&&typeof next==="object"){
-          var merged=Object.assign({},prev,next);
+   var merged=Object.assign({},prev,next);
           if(typeof next.confiance==="number"&&!isNaN(next.confiance)){
             merged.confiance=Math.max(-100,Math.min(100,next.confiance));
           }
@@ -388,13 +423,27 @@ function start(){
   if(!S.turns.length)turn("",false);
 }
 
+$("logo-home").onclick=function(){
+  showView("home");
+};
+
+$("btn-resume").onclick=function(){
+  if(S)start();
+  else showView("setup");
+};
+
+$("btn-new-home").onclick=function(){
+  $("tt").value="";
+  showView("setup");
+};
+
 $("bn").onclick=function(){
   $("tt").value="";
   showView("setup");
 };
 
 $("bs").onclick=function(){
-  showView(viewMode==="saves"?(S?"game":"setup"):"saves");
+  showView(viewMode==="saves"?"home":"saves");
 };
 
 $("go").onclick=function(){
@@ -504,8 +553,7 @@ async function ask(p){
 
 loadDB();
 try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem(KM)||"gemini-3.5-flash-lite"}catch(e){}
-if(S)start();
-else showView("setup");
+showView("home");
 
 (function(){
   var logoUrl="./IMG_20261204_221959.jpg";
