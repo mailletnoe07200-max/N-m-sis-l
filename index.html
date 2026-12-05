@@ -146,6 +146,15 @@ var modelCooldowns=new Map();
 
 function $(i){return document.getElementById(i)}
 
+function isCoolingDown(model){
+  var until=modelCooldowns.get(model)||0;
+  if(Date.now()>=until){
+    modelCooldowns.delete(model);
+    return false;
+  }
+  return true;
+}
+
 function nowLabel(){
   var d=new Date();
   return d.toLocaleDateString("fr-FR",{day:"2-digit",month:"2-digit",year:"numeric"})+" · "+d.toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
@@ -155,11 +164,22 @@ function makeId(){
   return "save_"+Date.now()+"_"+Math.random().toString(36).slice(2,7);
 }
 
+function turnText(t){
+  if(!t)return "";
+  return typeof t.t==="string"?t.t:(typeof t.txt==="string"?t.txt:"");
+}
+
 function normalizeSave(raw){
   if(!raw||typeof raw!=="object")return null;
   var uni=(raw.uni||"Sans univers").trim()||"Sans univers";
   var entry=(raw.entry||"").trim();
   var title=(raw.title||"").trim()||(entry?uni+" — "+entry.slice(0,36):uni);
+  var rawTurns=Array.isArray(raw.turns)?raw.turns:[];
+  var normTurns=rawTurns.map(function(item){
+    if(!item||typeof item!=="object")return null;
+    var text=typeof item.t==="string"?item.t:(typeof item.txt==="string"?item.txt:"");
+    return {w:item.w==="y"?"y":"n",t:text};
+  }).filter(Boolean);
   return {
     id:raw.id||makeId(),
     title:title,
@@ -169,7 +189,7 @@ function normalizeSave(raw){
     name:(raw.name||"Inconnu").trim()||"Inconnu",
     createdAt:raw.createdAt||nowLabel(),
     updatedAt:raw.updatedAt||nowLabel(),
-    turns:Array.isArray(raw.turns)?raw.turns:[],
+    turns:normTurns,
     rel:(raw.rel&&typeof raw.rel==="object")?raw.rel:{},
     journal:Array.isArray(raw.journal)?raw.journal:[],
     world:raw.world||""
@@ -242,6 +262,32 @@ function refreshHome(){
   }
 }
 
+function prompt_(actionText){
+  var s=S||{};
+  var recentTurns=(Array.isArray(s.turns)?s.turns.slice(-10):[]).map(function(item){
+    var who=(item.w==="y")?(s.name||"Joueur"):"Némésis";
+    return who+" : "+turnText(item);
+  }).join("\n");
+
+  var relSummary=JSON.stringify(s.rel||{});
+  var journalSummary=(Array.isArray(s.journal)?s.journal.slice(-6):[]).join(" | ");
+
+  return [
+    "Tu es Némésis, moteur narratif d'un RPG interactif en français.",
+    "Univers : "+(s.uni||"Libre"),
+    "Moment d'arrivée : "+(s.entry||"Début de l'histoire"),
+    "Prénom du joueur : "+(s.name||"Inconnu"),
+    "Rôle du joueur : "+(s.role||"Aventurier"),
+    "État actuel du monde : "+(s.world||"Inchangé."),
+    "Relations actuelles (JSON) : "+relSummary,
+    "Journal récent : "+(journalSummary||"Aucun."),
+    recentTurns?"Historique récent :\n"+recentTurns:"Début de partie.",
+    "Action ou instruction actuelle : "+actionText,
+    "Réponds UNIQUEMENT avec un objet JSON valide respectant exactement ce schéma :",
+    '{"narration":"texte narratif vivant en français (obligatoire, non vide)","rel_updates":{"NomPersonnage":{"confiance":-100,"avis":"court avis"}},"world":"nouvel état du monde ou vide","journal_entry":"fait marquant court ou vide"}'
+  ].join("\n");
+}
+
 function add(cls,txt,turnObj){
   var d=document.createElement("div");
   d.className="m "+cls;
@@ -250,24 +296,22 @@ function add(cls,txt,turnObj){
     d.style.cursor="pointer";
     d.title="Cliquer pour modifier";
     d.onclick=async function(){
-      if(typeof busy!=="undefined"&&busy)return;
-      var currentText=(typeof turnObj.t==="string")?turnObj.t:(turnObj.txt||"");
+      if(busy)return;
+      var currentText=turnText(turnObj);
       var next=prompt("Modifier ton message :",currentText);
       if(next!==null&&next.trim()){
         var clean=next.trim();
-        if("t" in turnObj||typeof turnObj.t!=="undefined")turnObj.t=clean;
-        if("txt" in turnObj||typeof turnObj.txt!=="undefined")turnObj.txt=clean;
-        d.textContent=clean;
-        if(typeof S!=="undefined"&&S&&Array.isArray(S.turns)){
+        turnObj.t=clean;
+        if("txt" in turnObj)delete turnObj.txt;
+        if(S&&Array.isArray(S.turns)){
           var idx=S.turns.indexOf(turnObj);
           if(idx!==-1){
             S.turns=S.turns.slice(0,idx+1);
           }
         }
-        if(typeof saveCurrentGame==="function"){saveCurrentGame();}
-        else if(typeof saveDB==="function"){saveDB();}
+        saveDB();
         renderLog();
-        var k=(typeof KK!=="undefined")?localStorage.getItem(KK):null;
+        var k=localStorage.getItem(KK);
         if(!k){
           add("t","Renseigne ta clé API Gemini via Clé.");
           return;
@@ -275,16 +319,9 @@ function add(cls,txt,turnObj){
         busy=true;
         var wait=add("t","Némésis écrit la suite..");
         try{
-          if(typeof window.isCoolingDown!=="function"){
-            window.isCoolingDown=function(){return false;};
-          }
-          var p=(typeof prompt_==="function")?prompt_(clean):clean;
-          var res=await ask(p);
+          var res=await ask(prompt_(clean));
           if(wait&&wait.remove)wait.remove();
           applyResult(res);
-          if(typeof saveCurrentGame==="function"){saveCurrentGame();}
-          else if(typeof saveDB==="function"){saveDB();}
-          renderLog();
         }catch(err){
           if(wait&&wait.remove)wait.remove();
           add("t","Erreur lors de la réponse ("+(err&&err.message?err.message:err)+")");
@@ -296,14 +333,17 @@ function add(cls,txt,turnObj){
   }
   $("log").appendChild(d);
   $("log").scrollTop=1e9;
-        }
-  
+  return d;
+}
+
 function renderLog(){
   $("log").innerHTML="";
   if(!S)return;
-  S.turns.forEach(function(t){add(t.w==="y"?"y":"n",t.txt,t);});
-     }
-  
+  S.turns.forEach(function(t){
+    add(t.w==="y"?"y":"n",turnText(t),t);
+  });
+}
+
 function renderMem(){
   var m=$("mem");m.innerHTML="";
   if(!S)return;
@@ -392,7 +432,7 @@ function renderSaves(){
         var nextTitle=prompt("Nouveau titre de l'histoire :",item.title);
         if(nextTitle&&nextTitle.trim()){
           item.title=nextTitle.trim();
-          saveDB();
+    saveDB();
           renderSaves();
         }
       };
@@ -441,66 +481,14 @@ function showView(mode){
   if(mode==="saves")renderSaves();
 }
 
-function add(cls,txt,turnObj){
-  var d=document.createElement("div");
-  d.className="m "+cls;
-  d.textContent=txt;
-  if(cls==="y"&&turnObj){
-    d.style.cursor="pointer";
-    d.title="Cliquer pour modifier";
-    d.onclick=async function(){
-      if(typeof busy!=="undefined"&&busy)return;
-      var next=prompt("Modifier ton message :",turnObj.t);
-      if(next!==null&&next.trim()){
-        var clean=next.trim();
-        turnObj.t=clean;
-        d.textContent=clean;
-        if(S&&Array.isArray(S.turns)){
-          var idx=S.turns.indexOf(turnObj);
-          if(idx!==-1){
-            S.turns=S.turns.slice(0,idx+1);
-          }
-        }
-        if(typeof saveDB==="function"){saveDB();}
-        else if(typeof saveCurrentGame==="function"){saveCurrentGame();}
-        renderLog();
-        var k=localStorage.getItem(KK);
-        if(!k){
-          add("t","Renseigne ta clé API Gemini via Clé.");
-          return;
-        }
-        busy=true;
-        var wait=add("t","Némésis écrit la suite..");
-        try{
-          if(typeof window.isCoolingDown!=="function"){
-            window.isCoolingDown=function(){return false;};
-          }
-          var sc=(typeof schema!=="undefined")?schema:((typeof window.schema!=="undefined")?window.schema:undefined);
-          var p=(typeof prompt_==="function")?prompt_(clean):clean;
-          var res=(ask.length>=2&&typeof sc!=="undefined")?await ask(p,sc):await ask(p);
-          if(wait&&wait.remove)wait.remove();
-          applyResult(res);
-          if(typeof saveDB==="function"){saveDB();}
-          renderLog();
-        }catch(err){
-          if(wait&&wait.remove)wait.remove();
-          add("t","Erreur lors de la réponse ("+(err&&err.message?err.message:err)+")");
-        }finally{
-          busy=false;
-        }
-      }
-    };
+function extractNarrationFallback(raw){
+  if(!raw||typeof raw!=="string")return "";
+  var match=raw.match(/"narration"\s*:\s*"([\s\S]*?)"\s*(?:,|})/);
+  if(match&&match[1]){
+    try{return JSON.parse('"'+match[1]+'"');}catch(e){return match[1];}
   }
-  $("log").appendChild(d);
-  $("log").scrollTop=1e9;
-  }
-  
-function renderLog(){
-  $("log").innerHTML="";
-  if(!S)return;
-  S.turns.forEach(function(t){add(t.w==="y"?"y":"n",t.t,t);});
-    }
-
+  return "";
+}
 
 async function callModelOnce(apiKey,model,promptText){
   if(!apiKey){
@@ -529,10 +517,23 @@ async function callModelOnce(apiKey,model,promptText){
   try{
     parsed=JSON.parse(cleaned);
   }catch(err){
+    var fallbackText=extractNarrationFallback(cleaned);
+    if(fallbackText){
+      return {narration:fallbackText};
+    }
     var e=new Error("json");e.code="JSON_ERR";throw e;
   }
+  if(Array.isArray(parsed)&&parsed.length&&typeof parsed[0]==="object"){
+    parsed=parsed[0];
+  }
   if(!parsed||typeof parsed.narration!=="string"||!parsed.narration.trim()){
-    var e2=new Error("schema");e2.code="JSON_ERR";throw e2;
+    if(parsed&&typeof parsed.texte==="string"&&parsed.texte.trim()){
+      parsed.narration=parsed.texte.trim();
+    }else if(parsed&&typeof parsed.suite==="string"&&parsed.suite.trim()){
+      parsed.narration=parsed.suite.trim();
+    }else{
+      var e2=new Error("schema");e2.code="JSON_ERR";throw e2;
+    }
   }
   return parsed;
 }
@@ -589,9 +590,10 @@ function applyResult(res){
   if(typeof res.journal_entry==="string"&&res.journal_entry.trim()){
     S.journal.push(res.journal_entry.trim());
   }
-  S.turns.push({w:"n",t:res.narration.trim()});
+  var narr=res.narration.trim();
+  S.turns.push({w:"n",t:narr});
   saveDB();
-  add("n",res.narration.trim());
+  add("n",narr);
 }
 
 async function start(){
@@ -632,9 +634,10 @@ async function sendAction(){
     return;
   }
   ta.value="";
-  S.turns.push({w:"y",t:txt});
+  var turnObj={w:"y",t:txt};
+  S.turns.push(turnObj);
   saveDB();
-  add("y",txt);
+  add("y",txt,turnObj);
   busy=true;
   var wait=add("t","Némésis écrit la suite...");
   try{
