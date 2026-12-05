@@ -439,8 +439,9 @@ function add(cls,txt,turnObj){
           if(typeof window.isCoolingDown!=="function"){
             window.isCoolingDown=function(){return false;};
           }
+          var sc=(typeof schema!=="undefined")?schema:((typeof window.schema!=="undefined")?window.schema:undefined);
           var p=(typeof prompt_==="function")?prompt_(clean):clean;
-          var res=await ask(p);
+          var res=(ask.length>=2&&typeof sc!=="undefined")?await ask(p,sc):await ask(p);
           if(wait&&wait.remove)wait.remove();
           applyResult(res);
           if(typeof saveDB==="function"){saveDB();}
@@ -457,7 +458,7 @@ function add(cls,txt,turnObj){
   $("log").appendChild(d);
   $("log").scrollTop=1e9;
   }
-
+  
 function renderLog(){
   $("log").innerHTML="";
   if(!S)return;
