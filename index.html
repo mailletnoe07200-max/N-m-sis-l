@@ -42,13 +42,13 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 .sub-box span{font-size:13px;color:var(--mu)}
 .sub-link{display:inline-block;font-size:13px;font-weight:600;color:var(--ok);text-decoration:none}
 .sub-link:hover{text-decoration:underline}
-#game{display:none;flex:1;min-height:0;flex-direction:column}
+#game{display:none;flex:1;min-height:0;flex-direction:column;background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat}
 #log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .m{padding:10px 14px;border-radius:14px;max-width:92%;white-space:pre-wrap}
-.n{background:var(--card);align-self:flex-start}
+.n{background:rgba(24,24,34,.88);backdrop-filter:blur(4px);align-self:flex-start}
 .y{background:var(--ac);color:#fff;align-self:flex-end}
 .t{color:var(--mu);font-style:italic}
-#bar{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--me)}
+#bar{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--me);background:rgba(14,14,19,.86);backdrop-filter:blur(6px)}
 #bar textarea{resize:none;height:46px}
 #mem,#saves{display:none;padding:14px 16px;overflow:auto;flex:1}
 .r{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:10px}
@@ -136,8 +136,9 @@ li{margin-bottom:4px;font-size:14px}
 </div>
 
 <script>
-var STORE_KEY="nemesis_saves_v1",ACTIVE_KEY="nemesis_active_id_v1",LEGACY_KEY="nemesis_v1",KK="nemesis_key",KM="nemesis_model";
+var STORE_KEY="nemesis_saves_v1",ACTIVE_KEY="nemesis_active_id_v1",LEGACY_KEY="nemesis_v1",KK="nemesis_key",KM="nemesis_model",UNI_BG_KEY="nemesis_uni_bg_v1";
 var DB={saves:[]},S=null,busy=false,confirmReset=false,viewMode="home";
+var uniBgCache={};
 
 var FALLBACK_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite"];
 var COOLDOWN_MS=65000;
@@ -171,11 +172,68 @@ function normalizeSave(raw){
     turns:Array.isArray(raw.turns)?raw.turns:[],
     rel:(raw.rel&&typeof raw.rel==="object")?raw.rel:{},
     journal:Array.isArray(raw.journal)?raw.journal:[],
-    world:raw.world||""
+    world:raw.world||"",
+    bgImage:typeof raw.bgImage==="string"?raw.bgImage:""
   };
 }
 
+function loadUniBgCache(){
+  try{
+    var raw=localStorage.getItem(UNI_BG_KEY);
+    if(raw){
+      var p=JSON.parse(raw);
+      if(p&&typeof p==="object")uniBgCache=p;
+    }
+  }catch(e){}
+}
+
+function saveUniBgCache(){
+  try{localStorage.setItem(UNI_BG_KEY,JSON.stringify(uniBgCache))}catch(e){}
+}
+
+function applyGameBg(url){
+  var g=$("game");
+  if(!g)return;
+  if(url){
+    g.style.backgroundImage='linear-gradient(180deg, rgba(14,14,19,.68) 0%, rgba(14,14,19,.82) 55%, rgba(14,14,19,.92) 100%), url("'+url.replace(/"/g,"%22")+'")';
+  }else{
+    g.style.backgroundImage="";
+  }
+}
+
+async function ensureSaveBg(saveObj){
+  if(!saveObj)return;
+  var key=(saveObj.uni||"").trim().toLowerCase();
+  if(saveObj.bgImage){
+    if(key&&!uniBgCache[key]){uniBgCache[key]=saveObj.bgImage;saveUniBgCache();}
+    if(S&&S.id===saveObj.id)applyGameBg(saveObj.bgImage);
+    return;
+  }
+  if(key&&uniBgCache[key]){
+    saveObj.bgImage=uniBgCache[key];
+    saveDB();
+    if(S&&S.id===saveObj.id)applyGameBg(saveObj.bgImage);
+    return;
+  }
+  var query=(saveObj.uni||"").trim();
+  if(!query||query.toLowerCase()==="sans univers")return;
+  try{
+    var resp=await fetch("https://api.jikan.moe/v4/anime?q="+encodeURIComponent(query)+"&limit=1");
+    if(!resp.ok)return;
+    var data=await resp.json();
+    var first=data&&data.data&&data.data[0];
+    var img=(first&&first.images&&first.images.jpg&&(first.images.jpg.large_image_url||first.images.jpg.image_url))||"";
+    if(img){
+      saveObj.bgImage=img;
+      if(key){uniBgCache[key]=img;saveUniBgCache();}
+      saveDB();
+      if(S&&S.id===saveObj.id)applyGameBg(img);
+    }
+  }catch(e){}
+}
+
 function loadDB(){
+  loadUniBgCache();
   var list=[];
   try{
     var raw=localStorage.getItem(STORE_KEY);
@@ -431,6 +489,8 @@ async function turn(action,show){
 function start(){
   if(!S){showView("setup");return}
   showView("game");
+  applyGameBg(S.bgImage||"");
+  ensureSaveBg(S);
   renderLog();renderMem();
   if(!S.turns.length)turn("",false);
 }
@@ -465,6 +525,7 @@ $("go").onclick=function(){
   var entry=$("e").value.trim();
   var customTitle=$("tt").value.trim();
   var stamp=nowLabel();
+  var cachedBg=uniBgCache[uni.toLowerCase()]||"";
   S=normalizeSave({
     id:makeId(),
     title:customTitle||(entry?uni+" — "+entry.slice(0,34):uni+" ("+stamp+")"),
@@ -474,7 +535,8 @@ $("go").onclick=function(){
     name:$("nm").value.trim()||"Inconnu",
     createdAt:stamp,
     updatedAt:stamp,
-    turns:[],rel:{},journal:[],world:""
+    turns:[],rel:{},journal:[],world:"",
+    bgImage:cachedBg
   });
   saveDB();start();
 };
