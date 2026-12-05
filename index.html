@@ -416,10 +416,12 @@ function add(cls,txt,turnObj){
       var next=prompt("Modifier ton message :",turnObj.t);
       if(next!==null&&next.trim()){
         var clean=next.trim();
+        turnObj.t=clean;
+        d.textContent=clean;
         if(S&&Array.isArray(S.turns)){
           var idx=S.turns.indexOf(turnObj);
           if(idx!==-1){
-            S.turns=S.turns.slice(0,idx);
+            S.turns=S.turns.slice(0,idx+1);
           }
         }
         saveCurrentGame();
@@ -434,7 +436,7 @@ function add(cls,txt,turnObj){
   }
   $("log").appendChild(d);
   $("log").scrollTop=1e9;
-}
+  }
 
 function renderLog(){
   $("log").innerHTML="";
