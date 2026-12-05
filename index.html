@@ -416,22 +416,18 @@ function add(cls,txt,turnObj){
       var next=prompt("Modifier ton message :",turnObj.t);
       if(next!==null&&next.trim()){
         var clean=next.trim();
-        turnObj.t=clean;
-        d.textContent=clean;
         if(S&&Array.isArray(S.turns)){
           var idx=S.turns.indexOf(turnObj);
           if(idx!==-1){
-            S.turns=S.turns.slice(0,idx+1);
+            S.turns=S.turns.slice(0,idx);
           }
         }
         saveCurrentGame();
         renderLog();
-        if(typeof regenerateAfterEdit==="function"){
-          regenerateAfterEdit(clean);
-        }else if(typeof sendAction==="function"){
-          sendAction(clean,true);
-        }else if(typeof handleSend==="function"){
-          handleSend(clean);
+        if(typeof sendAction==="function"){
+          var ta=$("in");
+          if(ta)ta.value=clean;
+          sendAction();
         }
       }
     };
@@ -444,7 +440,8 @@ function renderLog(){
   $("log").innerHTML="";
   if(!S)return;
   S.turns.forEach(function(t){add(t.w==="y"?"y":"n",t.t,t);});
-      } 
+    }
+
 
 async function callModelOnce(apiKey,model,promptText){
   if(!apiKey){
