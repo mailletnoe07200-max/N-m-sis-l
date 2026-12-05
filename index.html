@@ -30,6 +30,12 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 #setup{padding:16px;overflow:auto}
 #setup p{color:var(--mu)}
 .hero-logo{display:block;width:150px;height:150px;object-fit:cover;border-radius:20px;margin:6px auto 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
+.intro-tip{background:var(--card);border:1px solid var(--me);border-radius:12px;padding:11px 13px;margin:10px 0 14px;font-size:13px;color:var(--mu)}
+.intro-tip strong{color:var(--tx)}
+.intro-tip ul{margin:6px 0 0;padding-left:18px}
+.intro-tip li{margin-bottom:3px;font-size:13px}
+.sub-link{display:inline-block;margin-top:6px;font-size:13px;color:var(--ok);text-decoration:none}
+.sub-link:hover{text-decoration:underline}
 #game{display:none;flex:1;min-height:0;flex-direction:column}
 #log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .m{padding:10px 14px;border-radius:14px;max-width:92%;white-space:pre-wrap}
@@ -71,6 +77,15 @@ li{margin-bottom:4px;font-size:14px}
 <div id="setup">
 <img class="hero-logo" src="./IMG_20261204_221959.jpg" alt="Logo Némésis">
 <p>Choisis un univers, un moment, un rôle. Les personnages se souviendront de tout.</p>
+<div class="intro-tip">
+  <strong>Premiers pas rapides (optionnel) :</strong>
+  <ul>
+    <li>Remplis ton univers et ton rôle, colle ta clé API Gemini gratuite, puis lance la partie.</li>
+    <li>En jeu, <strong>Mémoire</strong> affiche relations, journal et état du monde ; <strong>Parties</strong> gère tes sauvegardes locales.</li>
+    <li>Si un modèle atteint sa limite momentanée, Némésis bascule automatiquement sur un modèle de secours.</li>
+  </ul>
+  <a class="sub-link" href="https://gemini.google.com/subscriptions" target="_blank" rel="noopener noreferrer">Découvrir les offres et abonnements Gemini →</a>
+</div>
 <label>Titre de l'histoire (optionnel)</label><input id="tt" placeholder="Ex : Le pacte des Saiyans">
 <label>Univers / Anime</label><input id="u" value="Dragon Ball">
 <label>Moment d'arrivée</label><input id="e" value="Juste avant l'arrivée de Raditz sur Terre">
@@ -421,7 +436,7 @@ $("br").onclick=function(){
   confirmReset=false;$("br").textContent="Reset";
   S.turns=[];S.rel={};S.journal=[];S.world="";
   saveDB();renderLog();renderMem();turn("",false);
-  };
+};
 
 $("bk").onclick=function(){var v=prompt("Clé API Gemini :");if(v){localStorage.setItem(KK,v.trim());var m=prompt("Modèle :",localStorage.getItem(KM)||"gemini-3.5-flash-lite");if(m)localStorage.setItem(KM,m.trim())}};
 
