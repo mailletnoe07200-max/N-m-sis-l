@@ -136,9 +136,9 @@ li{margin-bottom:4px;font-size:14px}
 </div>
 
 <script>
-var STORE_KEY="nemesis_saves_v1",ACTIVE_KEY="nemesis_active_id_v1",LEGACY_KEY="nemesis_v1",KK="nemesis_key",KM="nemesis_model",UNI_BG_KEY="nemesis_uni_bg_v1";
+var STORE_KEY="nemesis_saves_v1",ACTIVE_KEY="nemesis_active_id_v1",LEGACY_KEY="nemesis_v1",KK="nemesis_key",KM="nemesis_model";
+var COMMON_GAME_BG="./IMG_20261205_131828.jpg";
 var DB={saves:[]},S=null,busy=false,confirmReset=false,viewMode="home";
-var uniBgCache={};
 
 var FALLBACK_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite"];
 var COOLDOWN_MS=65000;
@@ -172,222 +172,17 @@ function normalizeSave(raw){
     turns:Array.isArray(raw.turns)?raw.turns:[],
     rel:(raw.rel&&typeof raw.rel==="object")?raw.rel:{},
     journal:Array.isArray(raw.journal)?raw.journal:[],
-    world:raw.world||"",
-    bgImage:typeof raw.bgImage==="string"?raw.bgImage:""
+    world:raw.world||""
   };
 }
 
-function loadUniBgCache(){
-  try{
-    var raw=localStorage.getItem(UNI_BG_KEY);
-    if(raw){
-      var p=JSON.parse(raw);
-      if(p&&typeof p==="object")uniBgCache=p;
-    }
-  }catch(e){}
-}
-
-function saveUniBgCache(){
-  try{localStorage.setItem(UNI_BG_KEY,JSON.stringify(uniBgCache))}catch(e){}
-}
-
-function applyGameBg(url){
+function applyGameBg(){
   var g=$("game");
   if(!g)return;
-  if(url){
-    g.style.backgroundImage='linear-gradient(180deg, rgba(14,14,19,.68) 0%, rgba(14,14,19,.82) 55%, rgba(14,14,19,.92) 100%), url("'+url.replace(/"/g,"%22")+'")';
-  }else{
-    g.style.backgroundImage="";
-  }
-  }
-
-var FR_ANIME_MAP={
-  // Onimai & tranches de vie / comédie
-  "onimai":"Onii-chan wa Oshimai!",
-  "onii-chan wa oshimai":"Onii-chan wa Oshimai!",
-  "spy x family":"Spy x Family",
-  "sxf":"Spy x Family",
-  "kaguya-sama":"Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen",
-  "kaguya sama":"Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen",
-  "love is war":"Kaguya-sama wa Kokurasetai: Tensai-tachi no Renai Zunousen",
-  "bocchi the rock":"Bocchi the Rock!",
-  "bocchi":"Bocchi the Rock!",
-  "komi can't communicate":"Komi-san wa, Comyushou desu.",
-  "komi":"Komi-san wa, Comyushou desu.",
-
-  // Dragon Ball
-  "db":"Dragon Ball",
-  "dragon ball":"Dragon Ball",
-  "dbz":"Dragon Ball Z",
-  "dragon ball z":"Dragon Ball Z",
-  "dbgt":"Dragon Ball GT",
-  "db gt":"Dragon Ball GT",
-  "dragon ball gt":"Dragon Ball GT",
-  "dbs":"Dragon Ball Super",
-  "db super":"Dragon Ball Super",
-  "dragon ball super":"Dragon Ball Super",
-  "daima":"Dragon Ball Daima",
-  "db daima":"Dragon Ball Daima",
-
-  // Big shonen & classiques
-  "op":"One Piece",
-  "one piece":"One Piece",
-  "naruto":"Naruto",
-  "naruto shippuden":"Naruto: Shippuuden",
-  "shippuden":"Naruto: Shippuuden",
-  "boruto":"Boruto: Naruto Next Generations",
-  "bleach":"Bleach",
-  "hxh":"Hunter x Hunter",
-  "hunter x hunter":"Hunter x Hunter",
-  "ft":"Fairy Tail",
-  "fairy tail":"Fairy Tail",
-  "sds":"Nanatsu no Taizai",
-  "seven deadly sins":"Nanatsu no Taizai",
-  "les sept peches capitaux":"Nanatsu no Taizai",
-  "bc":"Black Clover",
-  "black clover":"Black Clover",
-
-  // Shonen modernes & dark fantasy
-  "snk":"Shingeki no Kyojin",
-  "aot":"Shingeki no Kyojin",
-  "attaque des titans":"Shingeki no Kyojin",
-  "l'attaque des titans":"Shingeki no Kyojin",
-  "jjk":"Jujutsu Kaisen",
-  "jujutsu":"Jujutsu Kaisen",
-  "jujutsu kaisen":"Jujutsu Kaisen",
-  "kny":"Kimetsu no Yaiba",
-  "demon slayer":"Kimetsu no Yaiba",
-  "mha":"Boku no Hero Academia",
-  "bnha":"Boku no Hero Academia",
-  "my hero academia":"Boku no Hero Academia",
-  "csm":"Chainsaw Man",
-  "chainsaw man":"Chainsaw Man",
-  "opm":"One Punch Man",
-  "one punch man":"One Punch Man",
-  "mp100":"Mob Psycho 100",
-  "mob psycho":"Mob Psycho 100",
-  "dr stone":"Dr. STONE",
-  "dr. stone":"Dr. STONE",
-  "vinland":"Vinland Saga",
-  "vinland saga":"Vinland Saga",
-  "berserk":"Berserk",
-  "tokyo ghoul":"Tokyo Ghoul",
-  "tg":"Tokyo Ghoul",
-  "fire force":"Enen no Shouboutai",
-  "enen no shouboutai":"Enen no Shouboutai",
-  "kaiju no 8":"Kaijuu 8-gou",
-  "kaiju 8":"Kaijuu 8-gou",
-  "dandadan":"Dandadan",
-  "dan da dan":"Dandadan",
-  "solo leveling":"Ore dake Level Up na Ken",
-  "sl":"Ore dake Level Up na Ken",
-
-  // Isekai & fantasy
-  "sao":"Sword Art Online",
-  "sword art online":"Sword Art Online",
-  "rezero":"Re:Zero kara Hajimeru Isekai Seikatsu",
-  "re:zero":"Re:Zero kara Hajimeru Isekai Seikatsu",
-  "re zero":"Re:Zero kara Hajimeru Isekai Seikatsu",
-  "konosuba":"Kono Subarashii Sekai ni Shukufuku wo!",
-  "tensei shitara slime":"Tensei shitara Slime Datta Ken",
-  "tensura":"Tensei shitara Slime Datta Ken",
-  "slime":"Tensei shitara Slime Datta Ken",
-  "mushoku tensei":"Mushoku Tensei: Jobless Reincarnation",
-  "mt":"Mushoku Tensei: Jobless Reincarnation",
-  "overlord":"Overlord",
-  "shield hero":"Tate no Yuusha no Nariagari",
-  "tate no yuusha":"Tate no Yuusha no Nariagari",
-  "frieren":"Sousou no Frieren",
-  "sousou no frieren":"Sousou no Frieren",
-  "no game no life":"No Game No Life",
-  "ngnl":"No Game No Life",
-
-  // Sci-fi, mystère, thriller & cultes
-  "fma":"Fullmetal Alchemist",
-  "fmab":"Fullmetal Alchemist: Brotherhood",
-  "fullmetal":"Fullmetal Alchemist: Brotherhood",
-  "fullmetal alchemist":"Fullmetal Alchemist: Brotherhood",
-  "cg":"Code Geass: Hangyaku no Lelouch",
-  "code geass":"Code Geass: Hangyaku no Lelouch",
-  "dn":"Death Note",
-  "death note":"Death Note",
-  "sg":"Steins;Gate",
-  "steins gate":"Steins;Gate",
-  "steins;gate":"Steins;Gate",
-  "eva":"Neon Genesis Evangelion",
-  "evangelion":"Neon Genesis Evangelion",
-  "nge":"Neon Genesis Evangelion",
-  "cowboy bebop":"Cowboy Bebop",
-  "bebop":"Cowboy Bebop",
-  "oshi no ko":"[Oshi no Ko]",
-  "blue lock":"Blue Lock",
-  "haikyuu":"Haikyuu!!",
-  "haikyu":"Haikyuu!!",
-  "kuroko":"Kuroko no Basuke",
-  "knb":"Kuroko no Basuke",
-  "slam dunk":"Slam Dunk"
-};
-
-function cleanAnimeQuery(raw){
-  var s=(raw||"")
-    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
-    .replace(/\([^)]*\)/g," ")
-    .replace(/\b(anime|manga|saison\s*\d*|film|movie|vf|vostfr|partie\s*\d*)\b/gi," ")
-    .replace(/\s+/g," ")
-    .trim();
-  var low=s.toLowerCase();
-  if(FR_ANIME_MAP[low])return FR_ANIME_MAP[low];
-  return s;
-}
-
-async function fetchJikanImage(query){
-  if(!query)return "";
-  try{
-    var resp=await fetch("https://api.jikan.moe/v4/anime?q="+encodeURIComponent(query)+"&limit=5");
-    if(!resp.ok)return "";
-    var data=await resp.json();
-    var items=(data&&data.data)||[];
-    if(!items.length)return "";
-    items.sort(function(a,b){return (b.members||0)-(a.members||0);});
-    var best=items[0];
-    return (best&&best.images&&best.images.jpg&&(best.images.jpg.large_image_url||best.images.jpg.image_url))||"";
-  }catch(e){
-    return "";
-  }
-}
-
-async function ensureSaveBg(saveObj){
-  if(!saveObj)return;
-  var key=(saveObj.uni||"").trim().toLowerCase();
-  if(saveObj.bgImage){
-    if(key&&!uniBgCache[key]){uniBgCache[key]=saveObj.bgImage;saveUniBgCache();}
-    if(S&&S.id===saveObj.id)applyGameBg(saveObj.bgImage);
-    return;
-  }
-  if(key&&uniBgCache[key]){
-    saveObj.bgImage=uniBgCache[key];
-    saveDB();
-    if(S&&S.id===saveObj.id)applyGameBg(saveObj.bgImage);
-    return;
-  }
-  var rawQuery=(saveObj.uni||"").trim();
-  if(!rawQuery||rawQuery.toLowerCase()==="sans univers")return;
-
-  var cleaned=cleanAnimeQuery(rawQuery);
-  var img=await fetchJikanImage(cleaned);
-  if(!img&&cleaned.toLowerCase()!==rawQuery.toLowerCase()){
-    img=await fetchJikanImage(rawQuery);
-  }
-  if(img){
-    saveObj.bgImage=img;
-    if(key){uniBgCache[key]=img;saveUniBgCache();}
-    saveDB();
-    if(S&&S.id===saveObj.id)applyGameBg(img);
-  }
+  g.style.backgroundImage='linear-gradient(180deg, rgba(14,14,19,.72) 0%, rgba(14,14,19,.86) 55%, rgba(14,14,19,.93) 100%), url("'+COMMON_GAME_BG+'")';
 }
 
 function loadDB(){
-  loadUniBgCache();
   var list=[];
   try{
     var raw=localStorage.getItem(STORE_KEY);
@@ -417,9 +212,6 @@ function loadDB(){
   }
   if(!S&&DB.saves.length){
     S=DB.saves[0];
-  }
-  if(S){
-    ensureSaveBg(S);
   }
 }
 
@@ -492,7 +284,7 @@ function renderSaves(){
   head.appendChild(title);head.appendChild(closeBtn);box.appendChild(head);
 
   var info=document.createElement("p");info.className="t";info.style.marginTop="0";info.style.fontSize="13px";
-  info.textContent="Classées par ordre alphabétique d'univers (ex. Dragon Ball dans D, Onimai dans O).";
+  info.textContent="Classées par ordre alphabétique d'univers (ex. Dragon Ball dans D).";
   box.appendChild(info);
 
   if(!DB.saves.length){
@@ -587,167 +379,73 @@ function showView(mode){
   var inGame=(mode==="game"&&!!S);
   $("bm").style.display=inGame?"":"none";
   $("br").style.display=inGame?"":"none";
+  if(mode==="game"){
+    applyGameBg();
+    $("mem").style.display="none";
+    $("log").style.display="flex";
+    $("bar").style.display="flex";
+    $("bm").textContent="Mémoire";
+    $("log").scrollTop=1e9;
+  }
   if(mode==="saves")renderSaves();
-  if(mode==="game"){$("mem").style.display="none";$("log").style.display="flex";$("bar").style.display="flex";$("bm").textContent="Mémoire";$("log").scrollTop=1e9}
 }
 
 function prompt_(action){
-  return "Tu es NÉMÉSIS, maître du jeu d'un RPG immersif de réécriture d'histoire. Réponds en français.\n"+
-  "UNIVERS: "+S.uni+"\nMOMENT D'ARRIVÉE: "+S.entry+"\nRÔLE DU JOUEUR: "+S.role+" (prénom: "+S.name+")\n\n"+
-  "RÈGLES:\n- Tu incarnes TOUS les personnages sauf le joueur. Ne parle jamais à sa place, ne décide jamais de ses actes.\n"+
-  "- Respecte la personnalité, les valeurs, la force et les limites canon de chaque personnage.\n"+
-  "- Aucun personnage n'est complaisant. Si le joueur est stupide, cruel, menteur ou incohérent, ils réagissent comme de vraies personnes (méfiance, colère, rancune, déception, peur).\n"+
-  "- Ils se souviennent de TOUT et remarquent les changements de comportement ou de caractère du joueur.\n"+
-  "- Le joueur n'est pas invincible: ses actions ont des conséquences réelles, y compris sur le cours de l'histoire canon.\n"+
-  "- Narration vivante, 120 à 220 mots, avec dialogues. Termine par une situation qui appelle une réaction du joueur.\n\n"+
-  "MÉMOIRE ACTUELLE (JSON): "+JSON.stringify({relations:S.rel,journal:S.journal.slice(-25),monde:S.world})+"\n\n"+
-  "DERNIERS ÉCHANGES:\n"+S.turns.slice(-10).map(function(t){return (t.w=="y"?"JOUEUR: ":"NÉMÉSIS: ")+t.t}).join("\n")+"\n\n"+
-  "ACTION DU JOUEUR: "+action+"\n\n"+
-  "Réponds UNIQUEMENT avec un JSON valide de cette forme: {\"narration\":\"...\",\"relations\":{\"NomPersonnage\":{\"avis\":\"ce qu'il pense du joueur en une phrase\",\"confiance\":nombre de -100 à 100}},\"evenement\":\"résumé d'une phrase de ce qui vient de se passer, ou vide\",\"monde\":\"état du monde si changé par rapport au canon, sinon repris tel quel\"}. Ne mets dans relations que les personnages présents ou concernés.";
+  var recent=S.turns.slice(-10).map(function(t){
+    return (t.w=="y"?S.name:S.uni)+" : "+t.t;
+  }).join("\n");
+  return "Tu es NÉMÉSIS, maître du jeu d'un RPG immersif de réécriture d'histoire. Réponds UNIQUEMENT en français et UNIQUEMENT sous forme d'un objet JSON valide (sans markdown ```).\n"+
+  "UNIVERS: "+S.uni+"\nMOMENT D'ARRIVÉE: "+S.entry+"\nRÔLE DU JOUEUR: "+S.role+"\nPRÉNOM DU JOUEUR: "+S.name+"\n"+
+  "ÉTAT DU MONDE ACTUEL: "+(S.world||"Inchangé.")+"\n"+
+  "RELATIONS ACTUELLES: "+JSON.stringify(S.rel)+"\n"+
+  "JOURNAL RÉCENT: "+JSON.stringify(S.journal.slice(-6))+"\n"+
+  "DERNIERS ÉCHANGES:\n"+(recent||"Aucun pour l'instant.")+"\n\n"+
+  "ACTION / DEMANDE: "+action+"\n\n"+
+  "Format JSON attendu:\n"+
+  "{\"narration\":\"texte immersif et vivant\",\"rel_updates\":{\"NomPersonnage\":{\"confiance\":0,\"avis\":\"courte description\"}},\"world\":\"nouvel état du monde\",\"journal_entry\":\"événement clé ou vide\"}";
 }
-
-async function turn(action,show){
-  if(busy||!S)return;
-  if(!localStorage.getItem(KK)){add("t","Ajoute ta clé avec le bouton Clé.");return}
-  busy=true;$("sd").disabled=true;
-  if(show){S.turns.push({w:"y",t:action});add("y",action)}
-  var w=add("t","Némésis réfléchit…");
-  try{
-    var r=await ask(prompt_(show?action:"[DÉBUT] Ouvre l'histoire: décris mon arrivée dans l'univers au moment choisi."));
-    w.remove();
-    S.turns.push({w:"n",t:r.narration});add("n",r.narration);
-    if(r.relations&&typeof r.relations==="object"){
-      Object.keys(r.relations).forEach(function(k){
-        var prev=S.rel[k]||{avis:"",confiance:0};
-        var next=r.relations[k];
-        if(next&&typeof next==="object"){
-          var merged=Object.assign({},prev,next);
-          if(typeof next.confiance==="number"&&!isNaN(next.confiance)){
-            merged.confiance=Math.max(-100,Math.min(100,next.confiance));
-          }
-          S.rel[k]=merged;
-        }
-      });
-    }
-    if(r.evenement)S.journal.push(r.evenement);
-    if(r.monde)S.world=r.monde;
-    saveDB();renderMem();
-  }catch(e){
-    var msg="Erreur de réseau ou de réponse, réessaie.";
-    if(e&&e.code==429)msg="Limite gratuite atteinte, patiente un peu (ou jusqu'à demain).";
-    else if(e&&(e.code==400||e.code==403||e.code==404))msg="Clé ou modèle invalide. Touche le bouton Clé.";
-    else if(e&&e.code=="JSON_ERR")msg="Réponse mal structurée du maître du jeu. Réessaie.";
-    w.textContent=msg;
-    if(show){S.turns.pop();$("in").value=action;saveDB()}
-  }
-  busy=false;$("sd").disabled=false;
-}
-
-function start(){
-  if(!S){showView("setup");return}
-  showView("game");
-  applyGameBg(S.bgImage||"");
-  ensureSaveBg(S);
-  renderLog();renderMem();
-  if(!S.turns.length)turn("",false);
-}
-
-$("logo-home").onclick=function(){
-  showView("home");
-};
-
-$("btn-resume").onclick=function(){
-  if(S)start();
-  else showView("setup");
-};
-
-$("btn-new-home").onclick=function(){
-  $("tt").value="";
-  showView("setup");
-};
-
-$("bn").onclick=function(){
-  $("tt").value="";
-  showView("setup");
-};
-
-$("bs").onclick=function(){
-  showView(viewMode==="saves"?"home":"saves");
-};
-
-$("go").onclick=function(){
-  var kv=$("k").value.trim();if(!kv){alert("Colle ta clé API Gemini.");return}
-  try{localStorage.setItem(KK,kv);localStorage.setItem(KM,$("md").value.trim()||"gemini-3.5-flash-lite")}catch(e){}
-  var uni=$("u").value.trim()||"Dragon Ball";
-  var entry=$("e").value.trim();
-  var customTitle=$("tt").value.trim();
-  var stamp=nowLabel();
-  var cachedBg=uniBgCache[uni.toLowerCase()]||"";
-  S=normalizeSave({
-    id:makeId(),
-    title:customTitle||(entry?uni+" — "+entry.slice(0,34):uni+" ("+stamp+")"),
-    uni:uni,
-    entry:entry,
-    role:$("r").value.trim(),
-    name:$("nm").value.trim()||"Inconnu",
-    createdAt:stamp,
-    updatedAt:stamp,
-    turns:[],rel:{},journal:[],world:"",
-    bgImage:cachedBg
-  });
-  saveDB();
-  ensureSaveBg(S);
-  start();
-};
-
-$("sd").onclick=function(){var v=$("in").value.trim();if(!v)return;$("in").value="";turn(v,true)};
-$("in").addEventListener("keydown",function(e){if(e.key=="Enter"&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();$("sd").click()}});
-
-$("bm").onclick=function(){
-  var open=$("mem").style.display=="block";
-  $("mem").style.display=open?"none":"block";
-  $("log").style.display=open?"flex":"none";
-  $("bar").style.display=open?"flex":"none";
-  $("bm").textContent=open?"Mémoire":"Retour";
-  if(open)$("log").scrollTop=1e9;
-};
-
-  $("br").onclick=function(){
-  if(!S)return;
-  if(!confirmReset){confirmReset=true;$("br").textContent="Sûr ?";setTimeout(function(){confirmReset=false;$("br").textContent="Reset"},3000);return}
-  confirmReset=false;$("br").textContent="Reset";
-  S.turns=[];S.rel={};S.journal=[];S.world="";
-  saveDB();renderLog();renderMem();turn("",false);
-};
-
-$("bk").onclick=function(){var v=prompt("Clé API Gemini :");if(v){localStorage.setItem(KK,v.trim());var m=prompt("Modèle :",localStorage.getItem(KM)||"gemini-3.5-flash-lite");if(m)localStorage.setItem(KM,m.trim())}};
 
 function isCoolingDown(model){
-  return Date.now()<(modelCooldowns.get(model)||0);
+  var until=modelCooldowns.get(model);
+  if(!until)return false;
+  if(Date.now()>=until){
+    modelCooldowns.delete(model);
+    return false;
+  }
+  return true;
 }
 
-async function callModelOnce(k,m,p){
-  var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{
+async function callModelOnce(apiKey,model,promptText){
+  if(!apiKey){
+    var noKey=new Error("Clé API manquante");
+    noKey.code="NO_KEY";
+    throw noKey;
+  }
+  var endpoint="[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)"+encodeURIComponent (model)+":generateContent?key="+encodeURIComponent(apiKey);
+  var resp=await fetch(endpoint,{
     method:"POST",
-    headers:{"Content-Type":"application/json","x-goog-api-key":k},
+    headers:{"Content-Type":"application/json"},
     body:JSON.stringify({
-      contents:[{role:"user",parts:[{text:p}]}],
-      generationConfig:{responseMimeType:"application/json",temperature:1}
+      contents:[{parts:[{text:promptText}]}],
+      generationConfig:{temperature:0.85,responseMimeType:"application/json"}
     })
   });
-  if(!r.ok){var e=new Error("http");e.code=r.status;throw e}
-  var j=await r.json();
-  if(!j.candidates||!j.candidates[0]||!j.candidates[0].content){var e=new Error("empty");e.code="JSON_ERR";throw e}
-  var t=j.candidates[0].content.parts.map(function(x){return x.text||""}).join("");
-  var cleaned=t.replace(/```json\s*|```\s*/gi,"").trim();
-  var parsed;
+  if(!resp.ok){
+    var err=new Error("HTTP "+resp.status);
+    err.code=resp.status;
+    throw err;
+  }
+  var data=await resp.json();
+  var rawText=(data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]&&data.candidates[0].content.parts[0].text)||"";
+  var cleaned=rawText.trim().replace(/^```json\s*/i,"").replace(/^```\s*/i,"").replace(/\s*```$/,"").trim();
+  var parsed=null;
   try{
     parsed=JSON.parse(cleaned);
   }catch(err){
     var e=new Error("json");e.code="JSON_ERR";throw e;
   }
   if(!parsed||typeof parsed.narration!=="string"||!parsed.narration.trim()){
-    var e=new Error("schema");e.code="JSON_ERR";throw e;
+    var e2=new Error("schema");e2.code="JSON_ERR";throw e2;
   }
   return parsed;
 }
@@ -783,6 +481,187 @@ async function ask(p){
   }
   throw lastErr;
 }
+
+function applyResult(res){
+  if(!S||!res)return;
+  if(res.rel_updates&&typeof res.rel_updates==="object"){
+    Object.keys(res.rel_updates).forEach(function(person){
+      var upd=res.rel_updates[person];
+      if(!upd||typeof upd!=="object")return;
+      var prev=S.rel[person]||{confiance:0,avis:""};
+      var nextConf=typeof upd.confiance==="number"?upd.confiance:(+upd.confiance||prev.confiance||0);
+      S.rel[person]={
+        confiance:Math.max(-100,Math.min(100,nextConf)),
+        avis:typeof upd.avis==="string"&&upd.avis.trim()?upd.avis.trim():(prev.avis||"")
+      };
+    });
+  }
+  if(typeof res.world==="string"&&res.world.trim()){
+    S.world=res.world.trim();
+  }
+  if(typeof res.journal_entry==="string"&&res.journal_entry.trim()){
+    S.journal.push(res.journal_entry.trim());
+  }
+  S.turns.push({w:"n",t:res.narration.trim()});
+  saveDB();
+  add("n",res.narration.trim());
+}
+
+async function start(){
+  if(!S)return;
+  confirmReset=false;
+  $("br").textContent="Reset";
+  showView("game");
+  renderLog();
+  if(!S.turns.length){
+    var k=localStorage.getItem(KK);
+    if(!k){
+      add("t","Ajoute d'abord ta clé API Gemini via le bouton « Clé » pour lancer l'introduction.");
+      return;
+    }
+    busy=true;
+    var wait=add("t","Ouverture de l'histoire...");
+    try{
+      var res=await ask(prompt_("Démarre l'histoire à l'instant précis décrit dans MOMENT D'ARRIVÉE, en installant la scène et les premiers personnages."));
+      wait.remove();
+      applyResult(res);
+    }catch(err){
+      wait.remove();
+      add("t","Impossible de démarrer l'histoire ("+(err&&err.message?err.message:"erreur")+").");
+    }finally{
+      busy=false;
+    }
+  }
+}
+
+async function sendAction(){
+  if(busy||!S)return;
+  var ta=$("in");
+  var txt=(ta.value||"").trim();
+  if(!txt)return;
+  var k=localStorage.getItem(KK);
+  if(!k){
+    add("t","Renseigne ta clé API Gemini via le bouton « Clé » avant d'envoyer une action.");
+    return;
+  }
+  ta.value="";
+  S.turns.push({w:"y",t:txt});
+  saveDB();
+  add("y",txt);
+  busy=true;
+  var wait=add("t","Némésis écrit la suite...");
+  try{
+    var res=await ask(prompt_(txt));
+    wait.remove();
+    applyResult(res);
+  }catch(err){
+    wait.remove();
+    add("t","Erreur lors de la réponse ("+(err&&err.message?err.message:"erreur")+").");
+  }finally{
+    busy=false;
+  }
+}
+
+$("logo-home").onclick=function(){showView("home")};
+$("bs").onclick=function(){showView("saves")};
+$("bn").onclick=function(){showView("setup")};
+$("btn-new-home").onclick=function(){showView("setup")};
+$("btn-resume").onclick=function(){if(S)start()};
+
+$("bk").onclick=function(){
+  var curKey=localStorage.getItem(KK)||"";
+  var curMod=localStorage.getItem(KM)||"gemini-3.5-flash-lite";
+  var nextKey=prompt("Clé API Gemini :",curKey);
+  if(nextKey!==null){
+    try{localStorage.setItem(KK,nextKey.trim())}catch(e){}
+    if($("k"))$("k").value=nextKey.trim();
+  }
+  var nextMod=prompt("Modèle Gemini :",curMod);
+  if(nextMod!==null&&nextMod.trim()){
+    try{localStorage.setItem(KM,nextMod.trim())}catch(e){}
+    if($("md"))$("md").value=nextMod.trim();
+  }
+};
+
+$("bm").onclick=function(){
+  if(!S)return;
+  var memVisible=$("mem").style.display==="block";
+  if(memVisible){
+    $("mem").style.display="none";
+    $("log").style.display="flex";
+    $("bar").style.display="flex";
+    $("bm").textContent="Mémoire";
+  }else{
+    renderMem();
+    $("mem").style.display="block";
+    $("log").style.display="none";
+    $("bar").style.display="none";
+    $("bm").textContent="Histoire";
+  }
+};
+
+$("br").onclick=function(){
+  if(!S)return;
+  if(!confirmReset){
+    confirmReset=true;
+    $("br").textContent="Confirmer ?";
+    setTimeout(function(){
+      if(confirmReset){
+        confirmReset=false;
+        if($("br"))$("br").textContent="Reset";
+      }
+    },4000);
+    return;
+  }
+  confirmReset=false;
+  $("br").textContent="Reset";
+  S.turns=[];
+  S.rel={};
+  S.journal=[];
+  S.world="";
+  saveDB();
+  start();
+};
+
+$("go").onclick=function(){
+  var keyVal=($("k").value||"").trim();
+  var modVal=($("md").value||"gemini-3.5-flash-lite").trim()||"gemini-3.5-flash-lite";
+  try{
+    localStorage.setItem(KK,keyVal);
+    localStorage.setItem(KM,modVal);
+  }catch(e){}
+
+  var uniVal=($("u").value||"Sans univers").trim()||"Sans univers";
+  var entryVal=($("e").value||"").trim();
+  var roleVal=($("r").value||"").trim();
+  var nameVal=($("nm").value||"Inconnu").trim()||"Inconnu";
+  var titleVal=($("tt").value||"").trim()||(entryVal?uniVal+" — "+entryVal.slice(0,36):uniVal);
+
+  S=normalizeSave({
+    id:makeId(),
+    title:titleVal,
+    uni:uniVal,
+    entry:entryVal,
+    role:roleVal,
+    name:nameVal,
+    createdAt:nowLabel(),
+    updatedAt:nowLabel(),
+    turns:[],
+    rel:{},
+    journal:[],
+    world:""
+  });
+  saveDB();
+  start();
+};
+
+$("sd").onclick=sendAction;
+$("in").addEventListener("keydown",function(e){
+  if(e.key==="Enter"&&!e.shiftKey){
+    e.preventDefault();
+    sendAction();
+  }
+});
 
 loadDB();
 try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem(KM)||"gemini-3.5-flash-lite"}catch(e){}
