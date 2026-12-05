@@ -405,30 +405,31 @@ function showView(mode){
   if(mode==="saves")renderSaves();
 }
 
-function prompt_(action){
-  var recent=S.turns.slice(-10).map(function(t){
-    return (t.w=="y"?S.name:S.uni)+" : "+t.t;
-  }).join("\n");
-  return "Tu es NÉMÉSIS, maître du jeu d'un RPG immersif de réécriture d'histoire. Réponds UNIQUEMENT en français et UNIQUEMENT sous forme d'un objet JSON valide (sans markdown ```).\n"+
-  "UNIVERS: "+S.uni+"\nMOMENT D'ARRIVÉE: "+S.entry+"\nRÔLE DU JOUEUR: "+S.role+"\nPRÉNOM DU JOUEUR: "+S.name+"\n"+
-  "ÉTAT DU MONDE ACTUEL: "+(S.world||"Inchangé.")+"\n"+
-  "RELATIONS ACTUELLES: "+JSON.stringify(S.rel)+"\n"+
-  "JOURNAL RÉCENT: "+JSON.stringify(S.journal.slice(-6))+"\n"+
-  "DERNIERS ÉCHANGES:\n"+(recent||"Aucun pour l'instant.")+"\n\n"+
-  "ACTION / DEMANDE: "+action+"\n\n"+
-  "Format JSON attendu:\n"+
-  "{\"narration\":\"texte immersif et vivant\",\"rel_updates\":{\"NomPersonnage\":{\"confiance\":0,\"avis\":\"courte description\"}},\"world\":\"nouvel état du monde\",\"journal_entry\":\"événement clé ou vide\"}";
-}
-
-function isCoolingDown(model){
-  var until=modelCooldowns.get(model);
-  if(!until)return false;
-  if(Date.now()>=until){
-    modelCooldowns.delete(model);
-    return false;
+function add(cls,txt,turnObj){
+  var d=document.createElement("div");
+  d.className="m "+cls;
+  d.textContent=txt;
+  if(cls==="y"&&turnObj){
+    d.style.cursor="pointer";
+    d.title="Cliquer pour modifier";
+    d.onclick=function(){
+      var next=prompt("Modifier ton message :",turnObj.t);
+      if(next!==null&&next.trim()){
+        turnObj.t=next.trim();
+        saveCurrentGame();
+        renderLog();
+      }
+    };
   }
-  return true;
-}
+  $("log").appendChild(d);
+  $("log").scrollTop=1e9;
+  }
+
+function renderLog(){
+  $("log").innerHTML="";
+  if(!S)return;
+  S.turns.forEach(function(t){add(t.w==="y"?"y":"n",t.t,t);});
+     }
 
 async function callModelOnce(apiKey,model,promptText){
   if(!apiKey){
