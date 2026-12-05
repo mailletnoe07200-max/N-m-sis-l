@@ -94,6 +94,10 @@ li{margin-bottom:4px;font-size:14px}
 var STORE_KEY="nemesis_saves_v1",ACTIVE_KEY="nemesis_active_id_v1",LEGACY_KEY="nemesis_v1",KK="nemesis_key",KM="nemesis_model";
 var DB={saves:[]},S=null,busy=false,confirmReset=false,viewMode="game";
 
+var FALLBACK_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite"];
+var COOLDOWN_MS=65000;
+var modelCooldowns=new Map();
+
 function $(i){return document.getElementById(i)}
 
 function nowLabel(){
@@ -398,12 +402,6 @@ $("go").onclick=function(){
   });
   saveDB();start();
 };
-  /* === Rotation de modèles en cas de 429 / 404 === */
-const NEMESIS_FALLBACK_MODELS = [
-  "gemini-3.5-flash-lite",
-  "gemini-3.8-flash",
-  "gemini-3.1-flash-lite"
-];
 
 $("sd").onclick=function(){var v=$("in").value.trim();if(!v)return;$("in").value="";turn(v,true)};
 $("in").addEventListener("keydown",function(e){if(e.key=="Enter"&&!e.shiftKey&&!/Mobi|Android/i.test(navigator.userAgent)){e.preventDefault();$("sd").click()}});
@@ -423,13 +421,23 @@ $("br").onclick=function(){
   confirmReset=false;$("br").textContent="Reset";
   S.turns=[];S.rel={};S.journal=[];S.world="";
   saveDB();renderLog();renderMem();turn("",false);
-};
+  };
 
 $("bk").onclick=function(){var v=prompt("Clé API Gemini :");if(v){localStorage.setItem(KK,v.trim());var m=prompt("Modèle :",localStorage.getItem(KM)||"gemini-3.5-flash-lite");if(m)localStorage.setItem(KM,m.trim())}};
 
-async function ask(p){
-  var k=localStorage.getItem(KK),m=localStorage.getItem(KM)||"gemini-3.5-flash-lite";
-  var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{method:"POST",headers:{"Content-Type":"application/json","x-goog-api-key":k},body:JSON.stringify({contents:[{role:"user",parts:[{text:p}]}],generationConfig:{responseMimeType:"application/json",temperature:1}})});
+function isCoolingDown(model){
+  return Date.now()<(modelCooldowns.get(model)||0);
+}
+
+async function callModelOnce(k,m,p){
+  var r=await fetch("https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(m)+":generateContent",{
+    method:"POST",
+    headers:{"Content-Type":"application/json","x-goog-api-key":k},
+    body:JSON.stringify({
+      contents:[{role:"user",parts:[{text:p}]}],
+      generationConfig:{responseMimeType:"application/json",temperature:1}
+    })
+  });
   if(!r.ok){var e=new Error("http");e.code=r.status;throw e}
   var j=await r.json();
   if(!j.candidates||!j.candidates[0]||!j.candidates[0].content){var e=new Error("empty");e.code="JSON_ERR";throw e}
@@ -445,6 +453,38 @@ async function ask(p){
     var e=new Error("schema");e.code="JSON_ERR";throw e;
   }
   return parsed;
+}
+
+async function ask(p){
+  var k=localStorage.getItem(KK);
+  var preferred=(localStorage.getItem(KM)||"gemini-3.5-flash-lite").trim()||"gemini-3.5-flash-lite";
+  var allModels=[preferred].concat(FALLBACK_MODELS.filter(function(m){return m!==preferred}));
+  var readyModels=allModels.filter(function(m){return !isCoolingDown(m)});
+  var tryOrder=readyModels.length?readyModels:allModels;
+
+  var lastErr=null;
+  for(var i=0;i<tryOrder.length;i++){
+    var model=tryOrder[i];
+    try{
+      var res=await callModelOnce(k,model,p);
+      if(model!==preferred){
+        try{localStorage.setItem(KM,model)}catch(e){}
+        if($("md"))$("md").value=model;
+      }
+      return res;
+    }catch(err){
+      lastErr=err;
+      if(err&&err.code==429){
+        modelCooldowns.set(model,Date.now()+COOLDOWN_MS);
+        continue;
+      }
+      if(err&&err.code==404){
+        continue;
+      }
+      throw err;
+    }
+  }
+  throw lastErr;
 }
 
 loadDB();
