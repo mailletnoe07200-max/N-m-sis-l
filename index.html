@@ -200,7 +200,50 @@ function applyGameBg(url){
     g.style.backgroundImage="";
   }
 }
+var FR_ANIME_MAP={
+  "onimai":"Onii-chan wa Oshimai!",
+  "dbgt":"Dragon Ball GT",
+  "db gt":"Dragon Ball GT",
+  "dragon ball gt":"Dragon Ball GT",
+  "dbs":"Dragon Ball Super",
+  "db super":"Dragon Ball Super",
+  "dragon ball super":"Dragon Ball Super",
+  "dbz":"Dragon Ball Z",
+  "dragon ball z":"Dragon Ball Z",
+  "one piece":"One Piece",
+  "naruto":"Naruto",
+  "naruto shippuden":"Naruto: Shippuuden",
+  "snk":"Shingeki no Kyojin",
+  "attaque des titans":"Shingeki no Kyojin",
+  "jujutsu":"Jujutsu Kaisen",
+  "demon slayer":"Kimetsu no Yaiba"
+};
 
+function cleanAnimeQuery(raw){
+  var s=(raw||"")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+    .replace(/\([^)]*\)/g," ")
+    .replace(/\b(anime|manga|saison\s*\d*|film|movie|vf|vostfr|partie\s*\d*)\b/gi," ")
+    .replace(/\s+/g," ")
+    .trim();
+  var low=s.toLowerCase();
+  if(FR_ANIME_MAP[low])return FR_ANIME_MAP[low];
+  return s;
+}
+
+async function fetchJikanImage(query){
+  if(!query)return "";
+  try{
+    var resp=await fetch("https://api.jikan.moe/v4/anime?q="+encodeURIComponent(query)+"&limit=1");
+    if(!resp.ok)return "";
+    var data=await resp.json();
+    var first=data&&data.data&&data.data[0];
+    return (first&&first.images&&first.images.jpg&&(first.images.jpg.large_image_url||first.images.jpg.image_url))||"";
+  }catch(e){
+    return "";
+  }
+  }
+  
 async function ensureSaveBg(saveObj){
   if(!saveObj)return;
   var key=(saveObj.uni||"").trim().toLowerCase();
@@ -215,23 +258,22 @@ async function ensureSaveBg(saveObj){
     if(S&&S.id===saveObj.id)applyGameBg(saveObj.bgImage);
     return;
   }
-  var query=(saveObj.uni||"").trim();
-  if(!query||query.toLowerCase()==="sans univers")return;
-  try{
-    var resp=await fetch("https://api.jikan.moe/v4/anime?q="+encodeURIComponent(query)+"&limit=1");
-    if(!resp.ok)return;
-    var data=await resp.json();
-    var first=data&&data.data&&data.data[0];
-    var img=(first&&first.images&&first.images.jpg&&(first.images.jpg.large_image_url||first.images.jpg.image_url))||"";
-    if(img){
-      saveObj.bgImage=img;
-      if(key){uniBgCache[key]=img;saveUniBgCache();}
-      saveDB();
-      if(S&&S.id===saveObj.id)applyGameBg(img);
-    }
-  }catch(e){}
-}
+    var rawQuery=(saveObj.uni||"").trim();
+  if(!rawQuery||rawQuery.toLowerCase()==="sans univers")return;
 
+  var cleaned=cleanAnimeQuery(rawQuery);
+  var img=await fetchJikanImage(cleaned);
+  if(!img&&cleaned.toLowerCase()!==rawQuery.toLowerCase()){
+    img=await fetchJikanImage(rawQuery);
+  }
+  if(img){
+    saveObj.bgImage=img;
+    if(key){uniBgCache[key]=img;saveUniBgCache();}
+    saveDB();
+    if(S&&S.id===saveObj.id)applyGameBg(img);
+  }
+  }
+  
 function loadDB(){
   loadUniBgCache();
   var list=[];
