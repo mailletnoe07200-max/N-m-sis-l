@@ -412,7 +412,8 @@ function add(cls,txt,turnObj){
   if(cls==="y"&&turnObj){
     d.style.cursor="pointer";
     d.title="Cliquer pour modifier";
-    d.onclick=function(){
+    d.onclick=async function(){
+      if(typeof busy!=="undefined"&&busy)return;
       var next=prompt("Modifier ton message :",turnObj.t);
       if(next!==null&&next.trim()){
         var clean=next.trim();
@@ -424,19 +425,34 @@ function add(cls,txt,turnObj){
             S.turns=S.turns.slice(0,idx+1);
           }
         }
-        saveCurrentGame();
+        if(typeof saveDB==="function"){saveDB();}
+        else if(typeof saveCurrentGame==="function"){saveCurrentGame();}
         renderLog();
-        if(typeof sendAction==="function"){
-          var ta=$("in");
-          if(ta)ta.value=clean;
-          sendAction();
+        var k=localStorage.getItem(KK);
+        if(!k){
+          add("t","Renseigne ta clé API Gemini via Clé.");
+          return;
+        }
+        busy=true;
+        var wait=add("t","Némésis écrit la suite..");
+        try{
+          var res=await ask(prompt_(clean));
+          if(wait&&wait.remove)wait.remove();
+          applyResult(res);
+          if(typeof saveDB==="function"){saveDB();}
+          renderLog();
+        }catch(err){
+          if(wait&&wait.remove)wait.remove();
+          add("t","Erreur lors de la réponse ("+(err&&err.message?err.message:err)+")");
+        }finally{
+          busy=false;
         }
       }
     };
   }
   $("log").appendChild(d);
   $("log").scrollTop=1e9;
-  }
+      }
 
 function renderLog(){
   $("log").innerHTML="";
