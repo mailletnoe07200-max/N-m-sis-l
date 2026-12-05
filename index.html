@@ -421,7 +421,7 @@ async function callModelOnce(apiKey,model,promptText){
     noKey.code="NO_KEY";
     throw noKey;
   }
-  var endpoint="[https://generativelanguage.googleapis.com/v1beta/models/](https://generativelanguage.googleapis.com/v1beta/models/)"+encodeURIComponent (model)+":generateContent?key="+encodeURIComponent(apiKey);
+  var endpoint="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(apiKey);
   var resp=await fetch(endpoint,{
     method:"POST",
     headers:{"Content-Type":"application/json"},
