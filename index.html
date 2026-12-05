@@ -436,8 +436,8 @@ function add(cls,txt,turnObj){
         busy=true;
         var wait=add("t","Némésis écrit la suite..");
         try{
-          if(typeof isCoolingDown==="undefined"){
-            var isCoolingDown=function(){return false;};
+          if(typeof window.isCoolingDown!=="function"){
+            window.isCoolingDown=function(){return false;};
           }
           var p=(typeof prompt_==="function")?prompt_(clean):clean;
           var res=await ask(p);
