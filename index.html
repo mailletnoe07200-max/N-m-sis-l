@@ -249,18 +249,54 @@ function add(cls,txt,turnObj){
   if(cls==="y"&&turnObj){
     d.style.cursor="pointer";
     d.title="Cliquer pour modifier";
-    d.onclick=function(){
-      var next=prompt("Modifier ton message :",turnObj.txt);
+    d.onclick=async function(){
+      if(typeof busy!=="undefined"&&busy)return;
+      var currentText=(typeof turnObj.t==="string")?turnObj.t:(turnObj.txt||"");
+      var next=prompt("Modifier ton message :",currentText);
       if(next!==null&&next.trim()){
-        turnObj.txt=next.trim();
-        saveCurrentGame();
+        var clean=next.trim();
+        if("t" in turnObj||typeof turnObj.t!=="undefined")turnObj.t=clean;
+        if("txt" in turnObj||typeof turnObj.txt!=="undefined")turnObj.txt=clean;
+        d.textContent=clean;
+        if(typeof S!=="undefined"&&S&&Array.isArray(S.turns)){
+          var idx=S.turns.indexOf(turnObj);
+          if(idx!==-1){
+            S.turns=S.turns.slice(0,idx+1);
+          }
+        }
+        if(typeof saveCurrentGame==="function"){saveCurrentGame();}
+        else if(typeof saveDB==="function"){saveDB();}
         renderLog();
+        var k=(typeof KK!=="undefined")?localStorage.getItem(KK):null;
+        if(!k){
+          add("t","Renseigne ta clé API Gemini via Clé.");
+          return;
+        }
+        busy=true;
+        var wait=add("t","Némésis écrit la suite..");
+        try{
+          if(typeof window.isCoolingDown!=="function"){
+            window.isCoolingDown=function(){return false;};
+          }
+          var p=(typeof prompt_==="function")?prompt_(clean):clean;
+          var res=await ask(p);
+          if(wait&&wait.remove)wait.remove();
+          applyResult(res);
+          if(typeof saveCurrentGame==="function"){saveCurrentGame();}
+          else if(typeof saveDB==="function"){saveDB();}
+          renderLog();
+        }catch(err){
+          if(wait&&wait.remove)wait.remove();
+          add("t","Erreur lors de la réponse ("+(err&&err.message?err.message:err)+")");
+        }finally{
+          busy=false;
+        }
       }
     };
   }
   $("log").appendChild(d);
   $("log").scrollTop=1e9;
-    }
+        }
   
 function renderLog(){
   $("log").innerHTML="";
