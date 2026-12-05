@@ -194,11 +194,9 @@ function saveUniBgCache(){
 function applyGameBg(url){
   var g=$("game");
   if(!g)return;
-  if(url){
-    g.style.backgroundImage='linear-gradient(180deg, rgba(14,14,19,.68) 0%, rgba(14,14,19,.82) 55%, rgba(14,14,19,.92) 100%), url("'+url.replace(/"/g,"%22")+'")';
-  }else{
-    g.style.backgroundImage="";
-  }
+  var testImg="./IMG_20261204_221959.jpg";
+  g.style.backgroundImage='linear-gradient(180deg, rgba(14,14,19,.68) 0%, rgba(14,14,19,.82) 55%, rgba(14,14,19,.92) 100%), url("'+testImg+'")';
+}
 }
 
 var FR_ANIME_MAP={
