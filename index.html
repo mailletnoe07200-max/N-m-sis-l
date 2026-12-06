@@ -265,6 +265,32 @@ function refreshHome(){
   }
 }
 
+function showView(mode){
+  viewMode=mode;
+  $("home").style.display=(mode==="home")?"block":"none";
+  $("setup").style.display=(mode==="setup")?"block":"none";
+  $("game").style.display=(mode==="game")?"flex":"none";
+  $("saves").style.display=(mode==="saves")?"block":"none";
+
+  var inGame=(mode==="game");
+  $("bm").style.display=inGame?"inline-block":"none";
+  $("br").style.display=inGame?"inline-block":"none";
+
+  if(inGame){
+    applyGameBg();
+    $("mem").style.display="none";
+    $("log").style.display="flex";
+    $("bar").style.display="flex";
+    $("bm").textContent="Mémoire";
+    confirmReset=false;
+    $("br").textContent="Reset";
+  }else if(mode==="home"){
+    refreshHome();
+  }else if(mode==="saves"){
+    renderSaves();
+  }
+}
+
 function prompt_(actionText){
   var s=S||{};
   var recentTurns=(Array.isArray(s.turns)?s.turns.slice(-10):[]).map(function(item){
@@ -280,7 +306,7 @@ function prompt_(actionText){
     "Règles de fidélité et de rythme :",
     "- Respecte au maximum les événements canoniques, la chronologie, les rapports de force et la vraie personnalité/description des personnages de l'univers.",
     "- Fais avancer l'histoire scène par scène, à un rythme naturel : n'effectue jamais de saut temporel majeur ou d'ellipse vers un autre arc sans que cela vienne clairement de l'action du joueur ou d'une transition logique.",
-    "- Prends toujours en compte la description complète du joueur indiquée dans 'Rôle du joueur' (apparence, caractère, capacités, limites) et fais réagir les personnages de manière cohérente avec leur nature réelle.",
+    "- Prends toujours en compte la description complète du joueur indiquée dans 'Rôle du joueur' et 'Description du personnage du joueur' (apparence, caractère, capacités, limites) et fais réagir les personnages de manière cohérente avec leur nature réelle.",
     "Univers : "+(s.uni||"Libre"),
     "Moment d'arrivée : "+(s.entry||"Début de l'histoire"),
     "Prénom du joueur : "+(s.name||"Inconnu"),
@@ -295,29 +321,110 @@ function prompt_(actionText){
     '{"narration":"texte narratif vivant en français (obligatoire, non vide)","rel_updates":{"NomPersonnage":{"confiance":-100,"avis":"court avis"}},"world":"nouvel état du monde ou vide","journal_entry":"fait marquant court ou vide"}'
   ].join("\n");
 }
-        
-        saveDB();
-        renderLog();
-        var k=localStorage.getItem(KK);
-        if(!k){
-          add("t","Renseigne ta clé API Gemini via Clé.");
-          return;
-        }
-        busy=true;
-        var wait=add("t","Némésis écrit la suite..");
-        try{
-          var res=await ask(prompt_(clean));
-          if(wait&&wait.remove)wait.remove();
-          applyResult(res);
-        }catch(err){
-          if(wait&&wait.remove)wait.remove();
-          add("t","Erreur lors de la réponse ("+(err&&err.message?err.message:err)+")");
-        }finally{
-          busy=false;
-        }
-      }
-    };
+
+function parseJsonLoose(rawText){
+  if(!rawText||typeof rawText!=="string")return null;
+  var clean=rawText.trim();
+  clean=clean.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
+  try{
+    return JSON.parse(clean);
+  }catch(e){
+    var first=clean.indexOf("{");
+    var last=clean.lastIndexOf("}");
+    if(first>=0&&last>first){
+      try{
+        return JSON.parse(clean.slice(first,last+1));
+      }catch(e2){}
+    }
   }
+  return {narration:clean};
+}
+
+async function ask(fullPrompt){
+  var apiKey=(localStorage.getItem(KK)||"").trim();
+  if(!apiKey)throw new Error("Clé API manquante");
+
+  var prefModel=((localStorage.getItem(KM)||"").trim())||"gemini-3.5-flash-lite";
+  var candidates=[];
+  [prefModel].concat(FALLBACK_MODELS).forEach(function(m){
+    if(m&&candidates.indexOf(m)===-1)candidates.push(m);
+  });
+
+  var available=candidates.filter(function(m){return !isCoolingDown(m)});
+  var listToTry=available.length?available:candidates;
+
+  var lastErr=null;
+  for(var i=0;i<listToTry.length;i++){
+    var model=listToTry[i];
+    var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(apiKey);
+    try{
+      var resp=await fetch(url,{
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          contents:[{role:"user",parts:[{text:fullPrompt}]}],
+          generationConfig:{temperature:0.85,responseMimeType:"application/json"}
+        })
+      });
+      if(!resp.ok){
+        var errBody=await resp.text().catch(function(){return ""});
+        if(resp.status===429||resp.status>=500){
+          modelCooldowns.set(model,Date.now()+COOLDOWN_MS);
+        }
+        lastErr=new Error("HTTP "+resp.status+" ("+model+")"+(errBody?": "+errBody.slice(0,120):""));
+        continue;
+      }
+      var data=await resp.json();
+      var parts=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts;
+      var text=Array.isArray(parts)?parts.map(function(p){return p.text||""}).join("\n").trim():"";
+      if(!text){
+        lastErr=new Error("Réponse vide ("+model+")");
+        continue;
+      }
+      return parseJsonLoose(text);
+    }catch(err){
+      lastErr=err;
+    }
+  }
+  throw lastErr||new Error("Aucun modèle disponible");
+}
+
+function applyResult(res){
+  if(!S)return;
+  var obj=(res&&typeof res==="object")?res:{narration:String(res||"")};
+  var narr=(typeof obj.narration==="string"&&obj.narration.trim())?obj.narration.trim():"La scène se poursuit...";
+
+  if(obj.rel_updates&&typeof obj.rel_updates==="object"){
+    Object.keys(obj.rel_updates).forEach(function(charName){
+      var upd=obj.rel_updates[charName];
+      if(!upd||typeof upd!=="object")return;
+      var prev=S.rel[charName]||{confiance:0,avis:""};
+      var nextConf=(typeof upd.confiance==="number"&&!isNaN(upd.confiance))
+        ?Math.max(-100,Math.min(100,Math.round(upd.confiance)))
+        :prev.confiance;
+      var nextAvis=(typeof upd.avis==="string"&&upd.avis.trim())?upd.avis.trim():prev.avis;
+      S.rel[charName]={confiance:nextConf,avis:nextAvis};
+    });
+  }
+
+  if(typeof obj.world==="string"&&obj.world.trim()){
+    S.world=obj.world.trim();
+  }
+
+  if(typeof obj.journal_entry==="string"&&obj.journal_entry.trim()){
+    S.journal.push(obj.journal_entry.trim());
+  }
+
+  var turnObj={w:"n",t:narr};
+  S.turns.push(turnObj);
+  saveDB();
+  add("n",narr,turnObj);
+}
+
+function add(kind,text,turnObj){
+  var d=document.createElement("div");
+  d.className="m "+(kind==="y"?"y":(kind==="t"?"t":"n"));
+  d.textContent=text;
   $("log").appendChild(d);
   $("log").scrollTop=1e9;
   return d;
@@ -414,19 +521,8 @@ function renderSaves(){
         start();
       };
 
-      var renBtn=document.createElement("button");renBtn.className="sm";renBtn.textContent="Renommer";
-      renBtn.onclick=function(){
-        var nextTitle=prompt("Nouveau titre de l'histoire :",item.title);
-        if(nextTitle&&nextTitle.trim()){
-          item.title=nextTitle.trim();
-    saveDB();
-          renderSaves();
-        }
-      };
-
-      var delBtn=document.createElement("button");delBtn.className="sm dg";delBtn.textContent="Supprimer";
+      var delBtn=document.createElement("button");delBtn.className="dg sm";delBtn.textContent="Supprimer";
       delBtn.onclick=function(){
-        if(!confirm("Supprimer définitivement « "+item.title+" » ?"))return;
         DB.saves=DB.saves.filter(function(x){return x.id!==item.id});
         if(S&&S.id===item.id){
           S=DB.saves[0]||null;
@@ -438,149 +534,14 @@ function renderSaves(){
         try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e){}
         refreshHome();
         renderSaves();
-        if(!S)showView("home");
       };
 
-      acts.appendChild(loadBtn);acts.appendChild(renBtn);acts.appendChild(delBtn);
-      card.appendChild(acts);box.appendChild(card);
+      acts.appendChild(loadBtn);
+      acts.appendChild(delBtn);
+      card.appendChild(acts);
+      box.appendChild(card);
     });
   });
-}
-
-function showView(mode){
-  viewMode=mode;
-  if(mode==="home")refreshHome();
-  $("home").style.display=(mode==="home")?"block":"none";
-  $("setup").style.display=(mode==="setup")?"block":"none";
-  $("game").style.display=(mode==="game")?"flex":"none";
-  $("saves").style.display=(mode==="saves")?"block":"none";
-  var inGame=(mode==="game"&&!!S);
-  $("bm").style.display=inGame?"":"none";
-  $("br").style.display=inGame?"":"none";
-  if(mode==="game"){
-    applyGameBg();
-    $("mem").style.display="none";
-    $("log").style.display="flex";
-    $("bar").style.display="flex";
-    $("bm").textContent="Mémoire";
-    $("log").scrollTop=1e9;
-  }
-  if(mode==="saves")renderSaves();
-}
-
-function extractNarrationFallback(raw){
-  if(!raw||typeof raw!=="string")return "";
-  var match=raw.match(/"narration"\s*:\s*"([\s\S]*?)"\s*(?:,|})/);
-  if(match&&match[1]){
-    try{return JSON.parse('"'+match[1]+'"');}catch(e){return match[1];}
-  }
-  return "";
-}
-
-async function callModelOnce(apiKey,model,promptText){
-  if(!apiKey){
-    var noKey=new Error("Clé API manquante");
-    noKey.code="NO_KEY";
-    throw noKey;
-  }
-  var endpoint="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(apiKey);
-  var resp=await fetch(endpoint,{
-    method:"POST",
-    headers:{"Content-Type":"application/json"},
-    body:JSON.stringify({
-      contents:[{parts:[{text:promptText}]}],
-      generationConfig:{temperature:0.85,responseMimeType:"application/json"}
-    })
-  });
-  if(!resp.ok){
-    var err=new Error("HTTP "+resp.status);
-    err.code=resp.status;
-    throw err;
-  }
-  var data=await resp.json();
-  var rawText=(data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts&&data.candidates[0].content.parts[0]&&data.candidates[0].content.parts[0].text)||"";
-  var cleaned=rawText.trim().replace(/^```json\s*/i,"").replace(/^```\s*/i,"").replace(/\s*```$/,"").trim();
-  var parsed=null;
-  try{
-    parsed=JSON.parse(cleaned);
-  }catch(err){
-    var fallbackText=extractNarrationFallback(cleaned);
-    if(fallbackText){
-      return {narration:fallbackText};
-    }
-    var e=new Error("json");e.code="JSON_ERR";throw e;
-  }
-  if(Array.isArray(parsed)&&parsed.length&&typeof parsed[0]==="object"){
-    parsed=parsed[0];
-  }
-  if(!parsed||typeof parsed.narration!=="string"||!parsed.narration.trim()){
-    if(parsed&&typeof parsed.texte==="string"&&parsed.texte.trim()){
-      parsed.narration=parsed.texte.trim();
-    }else if(parsed&&typeof parsed.suite==="string"&&parsed.suite.trim()){
-      parsed.narration=parsed.suite.trim();
-    }else{
-      var e2=new Error("schema");e2.code="JSON_ERR";throw e2;
-    }
-  }
-  return parsed;
-}
-
-async function ask(p){
-  var k=localStorage.getItem(KK);
-  var preferred=(localStorage.getItem(KM)||"gemini-3.5-flash-lite").trim()||"gemini-3.5-flash-lite";
-  var allModels=[preferred].concat(FALLBACK_MODELS.filter(function(m){return m!==preferred}));
-  var readyModels=allModels.filter(function(m){return !isCoolingDown(m)});
-  var tryOrder=readyModels.length?readyModels:allModels;
-
-  var lastErr=null;
-  for(var i=0;i<tryOrder.length;i++){
-    var model=tryOrder[i];
-    try{
-      var res=await callModelOnce(k,model,p);
-      if(model!==preferred){
-        try{localStorage.setItem(KM,model)}catch(e){}
-        if($("md"))$("md").value=model;
-      }
-      return res;
-    }catch(err){
-      lastErr=err;
-      if(err&&err.code==429){
-        modelCooldowns.set(model,Date.now()+COOLDOWN_MS);
-        continue;
-      }
-      if(err&&err.code==404){
-        continue;
-      }
-      throw err;
-    }
-  }
-  throw lastErr;
-}
-
-function applyResult(res){
-  if(!S||!res)return;
-  if(res.rel_updates&&typeof res.rel_updates==="object"){
-    Object.keys(res.rel_updates).forEach(function(person){
-      var upd=res.rel_updates[person];
-      if(!upd||typeof upd!=="object")return;
-      var prev=S.rel[person]||{confiance:0,avis:""};
-      var nextConf=typeof upd.confiance==="number"?upd.confiance:(+upd.confiance||prev.confiance||0);
-      S.rel[person]={
-        confiance:Math.max(-100,Math.min(100,nextConf)),
-        avis:typeof upd.avis==="string"&&upd.avis.trim()?upd.avis.trim():(prev.avis||"")
-      };
-    });
-  }
-  if(typeof res.world==="string"&&res.world.trim()){
-    S.world=res.world.trim();
-  }
-  if(typeof res.journal_entry==="string"&&res.journal_entry.trim()){
-    S.journal.push(res.journal_entry.trim());
-  }
-  var narr=res.narration.trim();
-  S.turns.push({w:"n",t:narr});
-  saveDB();
-  add("n",narr);
 }
 
 async function start(){
@@ -592,18 +553,19 @@ async function start(){
   if(!S.turns.length){
     var k=localStorage.getItem(KK);
     if(!k){
-      add("t","Ajoute d'abord ta clé API Gemini via le bouton « Clé » pour lancer l'introduction.");
+      add("t","Ajoute d'abord ta clé API Gemini via Clé.");
       return;
     }
+    if(busy)return;
     busy=true;
-    var wait=add("t","Ouverture de l'histoire...");
+    var wait=add("t","Ouverture de l'histoire..");
     try{
-      var res=await ask(prompt_("Démarre l'histoire à l'instant précis décrit dans MOMENT D'ARRIVÉE, en installant la scène et les premiers personnages."));
-      wait.remove();
+      var res=await ask(prompt_("Démarre l'histoire à l'instant d'arrivée indiqué et présente la première scène."));
+      if(wait&&wait.remove)wait.remove();
       applyResult(res);
     }catch(err){
-      wait.remove();
-      add("t","Impossible de démarrer l'histoire ("+(err&&err.message?err.message:"erreur")+").");
+      if(wait&&wait.remove)wait.remove();
+      add("t","Impossible de démarrer l'histoire ("+(err&&err.message?err.message:err)+")");
     }finally{
       busy=false;
     }
@@ -611,29 +573,31 @@ async function start(){
 }
 
 async function sendAction(){
-  if(busy||!S)return;
+  if(!S||busy)return;
   var ta=$("in");
-  var txt=(ta.value||"").trim();
-  if(!txt)return;
+  var clean=(ta.value||"").trim();
+  if(!clean)return;
+  ta.value="";
+
+  var userTurn={w:"y",t:clean};
+  S.turns.push(userTurn);
+  saveDB();
+  add("y",clean,userTurn);
+
   var k=localStorage.getItem(KK);
   if(!k){
-    add("t","Renseigne ta clé API Gemini via le bouton « Clé » avant d'envoyer une action.");
+    add("t","Renseigne ta clé API Gemini via Clé.");
     return;
   }
-  ta.value="";
-  var turnObj={w:"y",t:txt};
-  S.turns.push(turnObj);
-  saveDB();
-  add("y",txt,turnObj);
   busy=true;
-  var wait=add("t","Némésis écrit la suite...");
+  var wait=add("t","Némésis écrit la suite..");
   try{
-    var res=await ask(prompt_(txt));
-    wait.remove();
+    var res=await ask(prompt_(clean));
+    if(wait&&wait.remove)wait.remove();
     applyResult(res);
   }catch(err){
-    wait.remove();
-    add("t","Erreur lors de la réponse ("+(err&&err.message?err.message:"erreur")+").");
+    if(wait&&wait.remove)wait.remove();
+    add("t","Erreur lors de la réponse ("+(err&&err.message?err.message:err)+")");
   }finally{
     busy=false;
   }
