@@ -47,6 +47,11 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 .m{padding:10px 14px;border-radius:14px;max-width:92%;white-space:pre-wrap}
 .n{background:rgba(24,24,34,.40);backdrop-filter:blur(7px);align-self:flex-start}
 .y{background:var(--ac);color:#fff;align-self:flex-end}
+.m.y{position:relative}
+.edit-btn{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:7px;font-size:11px;background:rgba(255,255,255,.18);color:#fff;vertical-align:middle}
+.edit-box{margin-top:8px;display:flex;flex-direction:column;gap:8px}
+.edit-box textarea{min-height:68px;resize:vertical;color:var(--tx);background:var(--card)}
+.edit-actions{display:flex;gap:8px;justify-content:flex-end}
 .t{color:var(--mu);font-style:italic}
 #bar{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--me);background:rgba(14,14,19,.86);backdrop-filter:blur(6px)}
 #bar textarea{resize:none;height:46px}
@@ -424,12 +429,89 @@ function applyResult(res){
 function add(kind,text,turnObj){
   var d=document.createElement("div");
   d.className="m "+(kind==="y"?"y":(kind==="t"?"t":"n"));
-  d.textContent=text;
+
+  var txtSpan=document.createElement("span");
+  txtSpan.textContent=text;
+  d.appendChild(txtSpan);
+
+  if(kind==="y"&&turnObj&&S){
+    var idx=S.turns.indexOf(turnObj);
+    if(idx>=0){
+      var eb=document.createElement("button");
+      eb.type="button";
+      eb.className="edit-btn";
+      eb.textContent="Modifier";
+      eb.onclick=function(){
+        if(busy||d.querySelector(".edit-box"))return;
+        var box=document.createElement("div");
+        box.className="edit-box";
+
+        var ta=document.createElement("textarea");
+        ta.value=turnText(turnObj);
+
+        var acts=document.createElement("div");
+        acts.className="edit-actions";
+
+        var cancelBtn=document.createElement("button");
+        cancelBtn.type="button";
+        cancelBtn.className="sm";
+        cancelBtn.textContent="Annuler";
+        cancelBtn.onclick=function(){box.remove()};
+
+        var saveBtn=document.createElement("button");
+        saveBtn.type="button";
+        saveBtn.className="p sm";
+        saveBtn.textContent="Valider et réécrire";
+        saveBtn.onclick=function(){
+          var nextClean=(ta.value||"").trim();
+          if(!nextClean)return;
+          editTurnAt(idx,nextClean);
+        };
+
+        acts.appendChild(cancelBtn);
+        acts.appendChild(saveBtn);
+        box.appendChild(ta);
+        box.appendChild(acts);
+        d.appendChild(box);
+        ta.focus();
+      };
+      d.appendChild(eb);
+    }
+  }
+
   $("log").appendChild(d);
   $("log").scrollTop=1e9;
   return d;
-}
+     }
+  async function editTurnAt(index,newText){
+  if(!S||busy||index<0||index>=S.turns.length)return;
 
+  S.turns=S.turns.slice(0,index);
+  var editedTurn={w:"y",t:newText};
+  S.turns.push(editedTurn);
+  saveDB();
+  renderLog();
+
+  var k=localStorage.getItem(KK);
+  if(!k){
+    add("t","Renseigne ta clé API Gemini via Clé.");
+    return;
+  }
+
+  busy=true;
+  var wait=add("t","Némésis réécrit la suite..");
+  try{
+    var res=await ask(prompt_(newText));
+    if(wait&&wait.remove)wait.remove();
+    applyResult(res);
+  }catch(err){
+    if(wait&&wait.remove)wait.remove();
+    add("t","Erreur lors de la réécriture ("+(err&&err.message?err.message:err)+")");
+  }finally{
+    busy=false;
+  }
+  }
+  
 function renderLog(){
   $("log").innerHTML="";
   if(!S)return;
