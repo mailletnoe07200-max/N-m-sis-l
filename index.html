@@ -274,10 +274,14 @@ function prompt_(actionText){
 
   return [
     "Tu es Némésis, moteur narratif d'un RPG interactif en français.",
+    "Règles de fidélité et de rythme :",
+    "- Respecte au maximum les événements canoniques, la chronologie, les rapports de force et la vraie personnalité/description des personnages de l'univers.",
+    "- Fais avancer l'histoire scène par scène, à un rythme naturel : n'effectue jamais de saut temporel majeur ou d'ellipse vers un autre arc sans que cela vienne clairement de l'action du joueur ou d'une transition logique.",
+    "- Prends toujours en compte la description complète du joueur indiquée dans 'Rôle du joueur' (apparence, caractère, capacités, limites) et fais réagir les personnages de manière cohérente avec leur nature réelle.",
     "Univers : "+(s.uni||"Libre"),
     "Moment d'arrivée : "+(s.entry||"Début de l'histoire"),
     "Prénom du joueur : "+(s.name||"Inconnu"),
-    "Rôle du joueur : "+(s.role||"Aventurier"),
+    "Rôle et description du joueur : "+(s.role||"Aventurier"),
     "État actuel du monde : "+(s.world||"Inchangé."),
     "Relations actuelles (JSON) : "+relSummary,
     "Journal récent : "+(journalSummary||"Aucun."),
@@ -287,28 +291,7 @@ function prompt_(actionText){
     '{"narration":"texte narratif vivant en français (obligatoire, non vide)","rel_updates":{"NomPersonnage":{"confiance":-100,"avis":"court avis"}},"world":"nouvel état du monde ou vide","journal_entry":"fait marquant court ou vide"}'
   ].join("\n");
 }
-
-function add(cls,txt,turnObj){
-  var d=document.createElement("div");
-  d.className="m "+cls;
-  d.textContent=txt;
-  if(cls==="y"&&turnObj){
-    d.style.cursor="pointer";
-    d.title="Cliquer pour modifier";
-    d.onclick=async function(){
-      if(busy)return;
-      var currentText=turnText(turnObj);
-      var next=prompt("Modifier ton message :",currentText);
-      if(next!==null&&next.trim()){
-        var clean=next.trim();
-        turnObj.t=clean;
-        if("txt" in turnObj)delete turnObj.txt;
-        if(S&&Array.isArray(S.turns)){
-          var idx=S.turns.indexOf(turnObj);
-          if(idx!==-1){
-            S.turns=S.turns.slice(0,idx+1);
-          }
-        }
+        
         saveDB();
         renderLog();
         var k=localStorage.getItem(KK);
