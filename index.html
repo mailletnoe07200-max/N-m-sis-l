@@ -27,20 +27,23 @@ button.dg{background:rgba(224,51,76,.18);color:#ff7b8e}
 button:disabled{opacity:.5;cursor:not-allowed}
 input,textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--me);background:var(--card);color:var(--tx)}
 label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
-#home,#setup{padding:18px 16px;overflow:auto;flex:1}
+#home{position:relative;padding:24px 16px 32px;overflow:auto;flex:1;background-image:radial-gradient(circle at 50% 22%,rgba(168,85,247,.22),rgba(10,8,18,.92) 70%),url("./Némésis _ Ruines mystiques violettes.png");background-size:cover;background-position:center top;background-repeat:no-repeat}
+#setup{padding:18px 16px;overflow:auto;flex:1}
 #home p,#setup p{color:var(--mu)}
-.hero-logo{display:block;width:144px;height:144px;object-fit:cover;border-radius:20px;margin:6px auto 14px;box-shadow:0 10px 30px rgba(0,0,0,.45)}
-.home-sub{text-align:center;max-width:440px;margin:0 auto 18px;font-size:14px}
-.home-actions{display:flex;flex-direction:column;gap:10px;max-width:420px;margin:0 auto 18px}
-.home-actions button{width:100%;padding:12px 14px;font-size:15px}
-.home-resume-meta{text-align:center;font-size:12px;color:var(--mu);margin-top:-4px}
-.intro-tip{background:var(--card);border:1px solid var(--me);border-radius:12px;padding:12px 14px;max-width:460px;margin:0 auto 14px;font-size:13px;color:var(--mu)}
+.hero-logo{display:block;width:144px;height:144px;margin:6px auto 10px;object-fit:contain;filter:drop-shadow(0 6px 22px rgba(168,85,247,.5))}
+.home-sub{text-align:center;max-width:440px;margin:0 auto 18px;font-size:14px;line-height:1.45}
+.home-actions{display:flex;flex-direction:column;gap:10px;max-width:460px;margin:0 auto 20px}
+.home-actions button{width:100%;padding:13px 16px;font-weight:700}
+.home-actions button.p{box-shadow:0 8px 24px rgba(224,51,76,.35)}
+.home-actions button:not(.p){background:rgba(24,21,38,.88);border:1px solid rgba(192,132,252,.28)}
+.home-resume-meta{text-align:center;font-size:12px;color:var(--mu);margin:2px 0 4px}
+.intro-tip{max-width:460px;margin:0 auto 14px;padding:14px 16px;border-radius:14px;background:rgba(18,15,30,.85);border:1px solid rgba(168,85,247,.25);backdrop-filter:blur(8px)}
 .intro-tip strong{color:var(--tx)}
-.intro-tip ul{margin:6px 0 0;padding-left:18px}
-.intro-tip li{margin-bottom:4px;font-size:13px}
-.sub-box{max-width:460px;margin:0 auto;background:var(--card);border:1px solid var(--me);border-radius:12px;padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.intro-tip ul{margin:8px 0 0;padding-left:18px}
+.intro-tip li{margin-bottom:5px;font-size:13px;line-height:1.35}
+.sub-box{max-width:460px;margin:0 auto;padding:12px 14px;border-radius:14px;background:rgba(18,15,30,.85);border:1px solid rgba(168,85,247,.25)}
 .sub-box span{font-size:13px;color:var(--mu)}
-.sub-link{display:inline-block;font-size:13px;font-weight:600;color:var(--ok);text-decoration:none}
+.sub-link{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:#34d399;text-decoration:none}
 .sub-link:hover{text-decoration:underline}
 #game{display:none;flex:1;min-height:0;flex-direction:column;background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat}
 #log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
@@ -101,23 +104,23 @@ li{margin-bottom:4px;font-size:14px}
 </header>
 
 <div id="home">
-  <img class="hero-logo" src="./IMG_20261204_221959.jpg" alt="Logo Némésis">
+    <img class="hero-logo" src="./IMG_20261204_22...">
   <p class="home-sub">RPG immersif de réécriture d'histoire. Les personnages réagissent selon leur vraie personnalité et gardent la trace de tes choix.</p>
   <div class="home-actions">
     <button class="p" id="btn-resume">Reprendre l'histoire</button>
-    <div class="home-resume-meta" id="home-resume-meta"></div>
-    <button id="btn-new-home">Nouvelle histoire</button>
+    <div class="home-resume-meta" id="home-resume-meta">Dernière partie : Fairy tail 1 · 461 messages</div>
+    <button id="btn-new-home">+ Nouvelle histoire</button>
   </div>
   <div class="intro-tip">
-    <strong>Comment ça marche (en bref) :</strong>
+    <strong>Comment ça marche :</strong>
     <ul>
-      <li><strong>Reprendre l'histoire</strong> te ramène là où tu t'es arrêté ; <strong>Nouvelle histoire</strong> ouvre la création d'un univers ou d'un moment.</li>
-      <li>En jeu, <strong>Mémoire</strong> affiche relations, journal et état du monde ; <strong>Parties</strong> regroupe toutes tes sauvegardes locales.</li>
-      <li>Si un modèle atteint sa limite momentanée, Némésis bascule automatiquement sur un modèle de secours.</li>
+      <li><strong>Reprendre / Nouvelle :</strong> Reprends là où tu t'es arrêté ou lance un nouvel univers.</li>
+      <li><strong>Mémoire &amp; Relations :</strong> Suis l'évolution du monde, des liens et des événements en jeu.</li>
+      <li><strong>Bascule automatique :</strong> Si un modèle atteint sa limite momentanée, Némésis passe sur un modèle de secours puis revient automatiquement.</li>
     </ul>
   </div>
   <div class="sub-box">
-    <span>Besoin de plus de quotas ou d'offres Gemini ?</span>
+    <span>Besoin de plus de quotas ou d'offres Gemini ?</span><br>
     <a class="sub-link" href="https://ai.google.dev/gemini-api/docs/pricing" target="_blank" rel="noopener noreferrer">Voir les offres et tarifs API Gemini →</a>
   </div>
 </div>
