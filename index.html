@@ -27,24 +27,28 @@ button.dg{background:rgba(224,51,76,.18);color:#ff7b8e}
 button:disabled{opacity:.5;cursor:not-allowed}
 input,textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--me);background:var(--card);color:var(--tx)}
 label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
-#home{position:relative;padding:24px 16px 32px;overflow:auto;flex:1;background-image:radial-gradient(circle at 50% 22%,rgba(168,85,247,.22),rgba(10,8,18,.92) 70%),url("./Némésis _ Ruines mystiques violettes.png");background-size:cover;background-position:center top;background-repeat:no-repeat}
+#home{position:relative;padding:24px 16px 32px;overflow:auto;flex:1;background-image:linear-gradient(180deg,rgba(14,11,24,.35) 0%,rgba(12,10,20,.88) 48%,rgba(10,8,18,.97) 100%),url("./Némésis _ Ruines mystiques violettes.png");background-size:cover;background-position:center top;background-repeat:no-repeat}
 #setup{padding:18px 16px;overflow:auto;flex:1}
 #home p,#setup p{color:var(--mu)}
-.hero-logo{display:block;width:144px;height:144px;margin:6px auto 10px;object-fit:contain;filter:drop-shadow(0 6px 22px rgba(168,85,247,.5))}
-.home-sub{text-align:center;max-width:440px;margin:0 auto 18px;font-size:14px;line-height:1.45}
+.hero-logo{display:block;width:150px;height:150px;margin:4px auto 12px;object-fit:contain;filter:drop-shadow(0 8px 24px rgba(168,85,247,.55))}
+.home-kicker{text-align:center;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e9d5ff;margin:0 auto 6px}
+.home-sub{text-align:center;max-width:440px;margin:0 auto 18px;font-size:14px;line-height:1.45;color:rgba(243,240,255,.86)}
 .home-actions{display:flex;flex-direction:column;gap:10px;max-width:460px;margin:0 auto 20px}
-.home-actions button{width:100%;padding:13px 16px;font-weight:700}
-.home-actions button.p{box-shadow:0 8px 24px rgba(224,51,76,.35)}
-.home-actions button:not(.p){background:rgba(24,21,38,.88);border:1px solid rgba(192,132,252,.28)}
-.home-resume-meta{text-align:center;font-size:12px;color:var(--mu);margin:2px 0 4px}
-.intro-tip{max-width:460px;margin:0 auto 14px;padding:14px 16px;border-radius:14px;background:rgba(18,15,30,.85);border:1px solid rgba(168,85,247,.25);backdrop-filter:blur(8px)}
-.intro-tip strong{color:var(--tx)}
-.intro-tip ul{margin:8px 0 0;padding-left:18px}
-.intro-tip li{margin-bottom:5px;font-size:13px;line-height:1.35}
-.sub-box{max-width:460px;margin:0 auto;padding:12px 14px;border-radius:14px;background:rgba(18,15,30,.85);border:1px solid rgba(168,85,247,.25)}
-.sub-box span{font-size:13px;color:var(--mu)}
+.home-actions button{width:100%;padding:13px 16px;font-weight:700;border-radius:12px}
+.home-actions button.p{background:#e0334c;color:#fff;box-shadow:0 8px 24px rgba(224,51,76,.38)}
+.home-actions button:not(.p){background:rgba(24,21,38,.9);color:#f3f0ff;border:1px solid rgba(192,132,252,.32)}
+.home-resume-meta{text-align:center;font-size:12px;color:rgba(226,220,245,.82);margin:2px 0 4px}
+.intro-tip{max-width:460px;margin:0 auto 14px;padding:14px 16px;border-radius:14px;background:rgba(18,15,30,.88);border:1px solid rgba(168,85,247,.28);backdrop-filter:blur(8px)}
+.intro-tip strong{color:#fff}
+.home-cards{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.home-mini-card{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.035);border:1px solid rgba(192,132,252,.16)}
+.home-mini-title{display:block;font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
+.home-mini-desc{display:block;font-size:12.5px;line-height:1.35;color:rgba(226,220,245,.82)}
+.sub-box{max-width:460px;margin:0 auto;padding:12px 14px;border-radius:14px;background:rgba(18,15,30,.88);border:1px solid rgba(168,85,247,.28)}
+.sub-box span{font-size:13px;color:rgba(226,220,245,.85)}
 .sub-link{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:#34d399;text-decoration:none}
 .sub-link:hover{text-decoration:underline}
+
 #game{display:none;flex:1;min-height:0;flex-direction:column;background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat}
 #log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .m{padding:10px 14px;border-radius:14px;max-width:92%;white-space:pre-wrap;word-break:break-word}
@@ -104,8 +108,9 @@ li{margin-bottom:4px;font-size:14px}
 </header>
 
 <div id="home">
-    <img class="hero-logo" src="./IMG_20261204_22...">
-  <p class="home-sub">RPG immersif de réécriture d'histoire. Les personnages réagissent selon leur vraie personnalité et gardent la trace de tes choix.</p>
+      <img class="hero-logo" src="./IMG_20261204_22...">
+  <div class="home-kicker">RPG immersif de réécriture d'histoire</div>
+  <p class="home-sub">Les personnages réagissent selon leur vraie personnalité et gardent la trace de tes choix.</p>
   <div class="home-actions">
     <button class="p" id="btn-resume">Reprendre l'histoire</button>
     <div class="home-resume-meta" id="home-resume-meta">Dernière partie : Fairy tail 1 · 461 messages</div>
@@ -113,11 +118,20 @@ li{margin-bottom:4px;font-size:14px}
   </div>
   <div class="intro-tip">
     <strong>Comment ça marche :</strong>
-    <ul>
-      <li><strong>Reprendre / Nouvelle :</strong> Reprends là où tu t'es arrêté ou lance un nouvel univers.</li>
-      <li><strong>Mémoire &amp; Relations :</strong> Suis l'évolution du monde, des liens et des événements en jeu.</li>
-      <li><strong>Bascule automatique :</strong> Si un modèle atteint sa limite momentanée, Némésis passe sur un modèle de secours puis revient automatiquement.</li>
-    </ul>
+    <div class="home-cards">
+      <div class="home-mini-card">
+        <span class="home-mini-title">✦ Reprendre / Nouvelle</span>
+        <span class="home-mini-desc">Reprends là où tu t'es arrêté ou lance un nouvel univers.</span>
+      </div>
+      <div class="home-mini-card">
+        <span class="home-mini-title">✦ Mémoire &amp; Relations</span>
+        <span class="home-mini-desc">Suis l'évolution du monde, des liens et des événements en jeu.</span>
+      </div>
+      <div class="home-mini-card">
+        <span class="home-mini-title">✦ Bascule automatique</span>
+        <span class="home-mini-desc">Si un modèle atteint sa limite momentanée, Némésis passe sur un modèle de secours puis revient automatiquement.</span>
+      </div>
+    </div>
   </div>
   <div class="sub-box">
     <span>Besoin de plus de quotas ou d'offres Gemini ?</span><br>
