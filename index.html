@@ -24,7 +24,7 @@ button{font:inherit;border:0;border-radius:10px;padding:9px 12px;background:var(
 button.p{background:var(--ac);color:#fff;font-weight:600}
 button.sm{padding:6px 10px;font-size:13px;border-radius:8px}
 button.dg{background:rgba(224,51,76,.18);color:#ff7b8e}
-button:disabled{opacity:.5}
+button:disabled{opacity:.5;cursor:not-allowed}
 input,textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--me);background:var(--card);color:var(--tx)}
 label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 #home,#setup{padding:18px 16px;overflow:auto;flex:1}
@@ -44,8 +44,8 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 .sub-link:hover{text-decoration:underline}
 #game{display:none;flex:1;min-height:0;flex-direction:column;background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat}
 #log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
-.m{padding:10px 14px;border-radius:14px;max-width:92%;white-space:pre-wrap}
-.n{background:rgba(24,24,34,.40);backdrop-filter:blur(7px);align-self:flex-start}
+.m{padding:10px 14px;border-radius:14px;max-width:92%;white-space:pre-wrap;word-break:break-word}
+.n{background:rgba(24,24,34,.55);backdrop-filter:blur(7px);align-self:flex-start}
 .y{background:var(--ac);color:#fff;align-self:flex-end}
 .m.y{position:relative}
 .edit-btn{display:inline-block;margin-left:8px;padding:2px 7px;border-radius:7px;font-size:11px;background:rgba(255,255,255,.18);color:#fff;vertical-align:middle}
@@ -53,7 +53,9 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 .edit-box textarea{min-height:68px;resize:vertical;color:var(--tx);background:var(--card)}
 .edit-actions{display:flex;gap:8px;justify-content:flex-end}
 .t{color:var(--mu);font-style:italic}
-#bar{display:flex;gap:8px;padding:10px 16px;border-top:1px solid var(--me);background:rgba(14,14,19,.86);backdrop-filter:blur(6px)}
+.quick-marks{display:flex;gap:6px;padding:8px 16px 2px;border-top:1px solid var(--me);background:rgba(14,14,19,.88);backdrop-filter:blur(6px);flex-wrap:wrap}
+.quick-marks button{padding:5px 9px;font-size:12px;border-radius:8px;background:var(--card);border:1px solid var(--me)}
+#bar{display:flex;gap:8px;padding:8px 16px 10px;background:rgba(14,14,19,.88);backdrop-filter:blur(6px)}
 #bar textarea{resize:none;height:46px}
 #mem,#saves{display:none;padding:14px 16px;overflow:auto;flex:1}
 .r{background:var(--card);border-radius:12px;padding:10px 12px;margin-bottom:10px}
@@ -136,6 +138,11 @@ li{margin-bottom:4px;font-size:14px}
 <div id="game">
 <div id="log"></div>
 <div id="mem"></div>
+<div id="quick-marks" class="quick-marks">
+  <button type="button" data-open="*" data-close="*">* Geste *</button>
+  <button type="button" data-open='"' data-close='"'>" Parole "</button>
+  <button type="button" data-open="— " data-close=" —">— Aparté —</button>
+</div>
 <div id="bar"><textarea id="in" placeholder="Que fais-tu ? Que dis-tu ?"></textarea><button class="p" id="sd">Envoyer</button></div>
 </div>
 
@@ -149,6 +156,7 @@ var DB={saves:[]},S=null,busy=false,confirmReset=false,viewMode="home";
 
 var FALLBACK_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite"];
 var COOLDOWN_MS=65000;
+var REQUEST_TIMEOUT_MS=28000;
 var modelCooldowns=new Map();
 
 function $(i){return document.getElementById(i)}
@@ -186,7 +194,7 @@ function normalizeSave(raw){
     if(!item||typeof item!=="object")return null;
     var text=typeof item.t==="string"?item.t:(typeof item.txt==="string"?item.txt:"");
     return {w:item.w==="y"?"y":"n",t:text};
-  }).filter(Boolean);
+  }).filter(function(x){return x&&x.t.trim()!==""});
   return {
     id:raw.id||makeId(),
     title:title,
@@ -199,8 +207,8 @@ function normalizeSave(raw){
     updatedAt:raw.updatedAt||nowLabel(),
     turns:normTurns,
     rel:(raw.rel&&typeof raw.rel==="object")?raw.rel:{},
-    journal:Array.isArray(raw.journal)?raw.journal:[],
-    world:raw.world||""
+    journal:Array.isArray(raw.journal)?raw.journal.filter(function(j){return typeof j==="string"&&j.trim()}):[],
+    world:typeof raw.world==="string"?raw.world:""
   };
 }
 
@@ -252,7 +260,14 @@ function saveDB(){
     try{localStorage.setItem(ACTIVE_KEY,S.id)}catch(e){}
   }
   try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e){
-    alert("Stockage saturé sur le téléphone : supprime quelques anciennes parties.");
+    if(DB.saves.length>1){
+      DB.saves=DB.saves.slice(0,Math.max(1,DB.saves.length-2));
+      try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e2){
+        alert("Stockage saturé : supprime quelques anciennes parties.");
+      }
+    }else{
+      alert("Stockage saturé : supprime quelques anciennes parties.");
+    }
   }
   refreshHome();
 }
@@ -285,10 +300,12 @@ function showView(mode){
     applyGameBg();
     $("mem").style.display="none";
     $("log").style.display="flex";
+    $("quick-marks").style.display="flex";
     $("bar").style.display="flex";
     $("bm").textContent="Mémoire";
     confirmReset=false;
     $("br").textContent="Reset";
+    $("log").scrollTop=1e9;
   }else if(mode==="home"){
     refreshHome();
   }else if(mode==="saves"){
@@ -308,10 +325,13 @@ function prompt_(actionText){
 
   return [
     "Tu es Némésis, moteur narratif d'un RPG interactif en français.",
-    "Règles de fidélité et de rythme :",
-    "- Respecte au maximum les événements canoniques, la chronologie, les rapports de force et la vraie personnalité/description des personnages de l'univers.",
-    "- Fais avancer l'histoire scène par scène, à un rythme naturel : n'effectue jamais de saut temporel majeur ou d'ellipse vers un autre arc sans que cela vienne clairement de l'action du joueur ou d'une transition logique.",
-    "- Prends toujours en compte la description complète du joueur indiquée dans 'Rôle du joueur' et 'Description du personnage du joueur' (apparence, caractère, capacités, limites) et fais réagir les personnages de manière cohérente avec leur nature réelle.",
+    "Règles de fidélité, de rythme et de réalisme :",
+    "- Respecte la personnalité réelle, l'histoire, les capacités et les limites des personnages ainsi que la description du joueur.",
+    "- Fais avancer l'histoire scène par scène sans saut temporel majeur ni ellipse non justifiée par l'action du joueur.",
+    "- Conventions d'écriture du joueur : les passages entre *astérisques* (*...*) indiquent des gestes, actions, postures ou attitudes physiques ; les passages entre guillemets ou hors astérisques indiquent les paroles, répliques ou suites directes.",
+    "- Adapte le rythme et la longueur à la tension : en plein combat, danger immédiat ou urgence, garde des répliques et actions brèves, vives et sous contrainte (pas de longs discours ni d'organisation de plan complexe quand des ennemis attaquent). En exploration ou discussion calme, développe davantage.",
+    "- Évite les répétitions, le remplissage inutile ou la paraphrase des messages précédents ; fais toujours réagir le monde et les personnages de façon crédible.",
+    "- Ne mets à jour rel_updates que pour les personnages réellement impliqués ou affectés par la scène actuelle.",
     "Univers : "+(s.uni||"Libre"),
     "Moment d'arrivée : "+(s.entry||"Début de l'histoire"),
     "Prénom du joueur : "+(s.name||"Inconnu"),
@@ -328,21 +348,42 @@ function prompt_(actionText){
 }
 
 function parseJsonLoose(rawText){
-  if(!rawText||typeof rawText!=="string")return null;
+  if(!rawText||typeof rawText!=="string")return {narration:"La scène se poursuit..."};
   var clean=rawText.trim();
   clean=clean.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
   try{
-    return JSON.parse(clean);
+    var direct=JSON.parse(clean);
+    if(direct&&typeof direct==="object")return direct;
   }catch(e){
     var first=clean.indexOf("{");
     var last=clean.lastIndexOf("}");
     if(first>=0&&last>first){
       try{
-        return JSON.parse(clean.slice(first,last+1));
+        var sliced=JSON.parse(clean.slice(first,last+1));
+        if(sliced&&typeof sliced==="object")return sliced;
       }catch(e2){}
     }
+    var matchNarr=clean.match(/"narration"\s*:\s*"((?:\\.|[^"\\])*)"/);
+    if(matchNarr&&matchNarr[1]){
+      try{
+        return {narration:JSON.parse('"'+matchNarr[1]+'"')};
+      }catch(e3){
+        return {narration:matchNarr[1]};
+      }
+    }
   }
-  return {narration:clean};
+  return {narration:clean||"La scène se poursuit..."};
+}
+
+async function fetchWithTimeout(url,options,timeoutMs){
+  if(typeof AbortController==="undefined")return fetch(url,options);
+  var ctrl=new AbortController();
+  var timer=setTimeout(function(){ctrl.abort()},timeoutMs);
+  try{
+    return await fetch(url,Object.assign({},options,{signal:ctrl.signal}));
+  }finally{
+    clearTimeout(timer);
+  }
 }
 
 async function ask(fullPrompt){
@@ -363,14 +404,14 @@ async function ask(fullPrompt){
     var model=listToTry[i];
     var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(apiKey);
     try{
-      var resp=await fetch(url,{
+      var resp=await fetchWithTimeout(url,{
         method:"POST",
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
           contents:[{role:"user",parts:[{text:fullPrompt}]}],
-          generationConfig:{temperature:0.85,responseMimeType:"application/json"}
+          generationConfig:{temperature:0.8,responseMimeType:"application/json"}
         })
-      });
+      },REQUEST_TIMEOUT_MS);
       if(!resp.ok){
         var errBody=await resp.text().catch(function(){return ""});
         if(resp.status===429||resp.status>=500){
@@ -381,14 +422,14 @@ async function ask(fullPrompt){
       }
       var data=await resp.json();
       var parts=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts;
-      var text=Array.isArray(parts)?parts.map(function(p){return p.text||""}).join("\n").trim():"";
+      var text=Array.isArray(parts)?parts.map(function(p){return (p&&typeof p.text==="string")?p.text:""}).join("\n").trim():"";
       if(!text){
         lastErr=new Error("Réponse vide ("+model+")");
         continue;
       }
       return parseJsonLoose(text);
     }catch(err){
-      lastErr=err;
+      lastErr=(err&&err.name==="AbortError")?new Error("Délai dépassé ("+model+")"):err;
     }
   }
   throw lastErr||new Error("Aucun modèle disponible");
@@ -399,16 +440,19 @@ function applyResult(res){
   var obj=(res&&typeof res==="object")?res:{narration:String(res||"")};
   var narr=(typeof obj.narration==="string"&&obj.narration.trim())?obj.narration.trim():"La scène se poursuit...";
 
-  if(obj.rel_updates&&typeof obj.rel_updates==="object"){
+  if(obj.rel_updates&&typeof obj.rel_updates==="object"&&!Array.isArray(obj.rel_updates)){
     Object.keys(obj.rel_updates).forEach(function(charName){
+      var cleanName=(charName||"").trim();
+      if(!cleanName)return;
       var upd=obj.rel_updates[charName];
       if(!upd||typeof upd!=="object")return;
-      var prev=S.rel[charName]||{confiance:0,avis:""};
-      var nextConf=(typeof upd.confiance==="number"&&!isNaN(upd.confiance))
-        ?Math.max(-100,Math.min(100,Math.round(upd.confiance)))
+      var prev=S.rel[cleanName]||{confiance:0,avis:""};
+      var rawConf=Number(upd.confiance);
+      var nextConf=(!isNaN(rawConf)&&isFinite(rawConf))
+        ?Math.max(-100,Math.min(100,Math.round(rawConf)))
         :prev.confiance;
       var nextAvis=(typeof upd.avis==="string"&&upd.avis.trim())?upd.avis.trim():prev.avis;
-      S.rel[charName]={confiance:nextConf,avis:nextAvis};
+      S.rel[cleanName]={confiance:nextConf,avis:nextAvis};
     });
   }
 
@@ -417,7 +461,10 @@ function applyResult(res){
   }
 
   if(typeof obj.journal_entry==="string"&&obj.journal_entry.trim()){
-    S.journal.push(obj.journal_entry.trim());
+    var entryClean=obj.journal_entry.trim();
+    if(S.journal[S.journal.length-1]!==entryClean){
+      S.journal.push(entryClean);
+    }
   }
 
   var turnObj={w:"n",t:narr};
@@ -482,8 +529,9 @@ function add(kind,text,turnObj){
   $("log").appendChild(d);
   $("log").scrollTop=1e9;
   return d;
-     }
-  async function editTurnAt(index,newText){
+}
+
+async function editTurnAt(index,newText){
   if(!S||busy||index<0||index>=S.turns.length)return;
 
   S.turns=S.turns.slice(0,index);
@@ -492,7 +540,7 @@ function add(kind,text,turnObj){
   saveDB();
   renderLog();
 
-  var k=localStorage.getItem(KK);
+  var k=(localStorage.getItem(KK)||"").trim();
   if(!k){
     add("t","Renseigne ta clé API Gemini via Clé.");
     return;
@@ -510,8 +558,8 @@ function add(kind,text,turnObj){
   }finally{
     busy=false;
   }
-  }
-  
+}
+
 function renderLog(){
   $("log").innerHTML="";
   if(!S)return;
@@ -528,7 +576,10 @@ function renderMem(){
   var ks=Object.keys(S.rel);
   if(!ks.length){var p=document.createElement("p");p.className="t";p.textContent="Personne ne te connaît encore.";m.appendChild(p)}
   ks.forEach(function(k){
-    var o=S.rel[k],c=Math.max(-100,Math.min(100,+o.confiance||0)),d=document.createElement("div");d.className="r";
+    var o=S.rel[k]||{};
+    var rawC=Number(o.confiance);
+    var c=isNaN(rawC)?0:Math.max(-100,Math.min(100,Math.round(rawC)));
+    var d=document.createElement("div");d.className="r";
     var b=document.createElement("b");b.textContent=k+"  ("+c+")";
     var bar=document.createElement("div");bar.className="bar";var i=document.createElement("i");i.style.width=((c+100)/2)+"%";i.style.background=c<0?"var(--ac)":"var(--ok)";bar.appendChild(i);
     var s=document.createElement("small");s.textContent=o.avis||"";
@@ -633,7 +684,7 @@ async function start(){
   showView("game");
   renderLog();
   if(!S.turns.length){
-    var k=localStorage.getItem(KK);
+    var k=(localStorage.getItem(KK)||"").trim();
     if(!k){
       add("t","Ajoute d'abord ta clé API Gemini via Clé.");
       return;
@@ -666,7 +717,7 @@ async function sendAction(){
   saveDB();
   add("y",clean,userTurn);
 
-  var k=localStorage.getItem(KK);
+  var k=(localStorage.getItem(KK)||"").trim();
   if(!k){
     add("t","Renseigne ta clé API Gemini via Clé.");
     return;
@@ -684,6 +735,29 @@ async function sendAction(){
     busy=false;
   }
 }
+
+function insertPair(openMark, closeMark){
+  var ta=$("in");
+  if(!ta)return;
+  var val=ta.value||"";
+  var start=(typeof ta.selectionStart==="number")?ta.selectionStart:val.length;
+  var end=(typeof ta.selectionEnd==="number")?ta.selectionEnd:val.length;
+  var selected=val.slice(start,end);
+  var spacer=(start>0&&!/\s$/.test(val.slice(0,start)))?" ":"";
+  var insertText=spacer+openMark+selected+closeMark;
+  ta.value=val.slice(0,start)+insertText+val.slice(end);
+  var cursorPos=start+spacer.length+openMark.length+selected.length;
+  ta.focus();
+  if(typeof ta.setSelectionRange==="function"){
+    ta.setSelectionRange(cursorPos,cursorPos);
+  }
+}
+
+document.querySelectorAll("#quick-marks button").forEach(function(btn){
+  btn.onclick=function(){
+    insertPair(btn.getAttribute("data-open")||"*",btn.getAttribute("data-close")||"*");
+  };
+});
 
 $("logo-home").onclick=function(){showView("home")};
 $("bs").onclick=function(){showView("saves")};
@@ -712,12 +786,15 @@ $("bm").onclick=function(){
   if(memVisible){
     $("mem").style.display="none";
     $("log").style.display="flex";
+    $("quick-marks").style.display="flex";
     $("bar").style.display="flex";
     $("bm").textContent="Mémoire";
+    $("log").scrollTop=1e9;
   }else{
     renderMem();
     $("mem").style.display="block";
     $("log").style.display="none";
+    $("quick-marks").style.display="none";
     $("bar").style.display="none";
     $("bm").textContent="Histoire";
   }
@@ -746,7 +823,7 @@ $("br").onclick=function(){
   start();
 };
 
-$("go").onclick=function(){
+  $("go").onclick=function(){
   var keyVal=($("k").value||"").trim();
   var modVal=($("md").value||"gemini-3.5-flash-lite").trim()||"gemini-3.5-flash-lite";
   try{
@@ -782,7 +859,7 @@ $("go").onclick=function(){
 
 $("sd").onclick=sendAction;
 $("in").addEventListener("keydown",function(e){
-  if(e.key==="Enter"&&!e.shiftKey){
+  if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){
     e.preventDefault();
     sendAction();
   }
