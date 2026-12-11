@@ -17,7 +17,7 @@
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
 #app{height:100%;display:flex;flex-direction:column;max-width:720px;margin:0 auto}
-header{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid var(--me);flex-wrap:wrap}
+header{display:flex;align-items:center;gap:6px;padding:12px 14px;border-bottom:1px solid rgba(192,132,252,.18);background:rgba(14,10,26,.88);backdrop-filter:blur(10px);flex-wrap:wrap}
 header h1{font-size:19px;margin:0;letter-spacing:2.5px;flex:1;min-width:110px}
 header h1 span{color:var(--ac)}
 button{font:inherit;border:0;border-radius:10px;padding:9px 12px;background:var(--me);color:var(--tx);cursor:pointer;font-size:14px}
@@ -27,26 +27,38 @@ button.dg{background:rgba(224,51,76,.18);color:#ff7b8e}
 button:disabled{opacity:.5;cursor:not-allowed}
 input,textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--me);background:var(--card);color:var(--tx)}
 label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
-#home{position:relative;padding:18px 16px 32px;overflow:auto;flex:1;background-image:linear-gradient(180deg,rgba(14,10,26,.06) 0%,rgba(14,10,26,.35) 38%,rgba(12,10,20,.68) 72%,rgba(10,8,18,.82) 100%),url("./Némésis _ Ruines mystiques violettes.png");background-size:cover;background-position:center top;background-repeat:no-repeat}
+
+#home{
+  position:relative;
+  padding:178px 16px 32px;
+  overflow:auto;
+  flex:1;
+  background-image:
+    linear-gradient(180deg, rgba(14,10,26,0) 0%, rgba(14,10,26,.14) 32%, rgba(14,10,26,.48) 62%, rgba(10,8,18,.74) 100%),
+    url("./Némésis _ Ruines mystiques violettes.png");
+  background-size:cover;
+  background-position:center top;
+  background-repeat:no-repeat;
+}
 #setup{padding:18px 16px;overflow:auto;flex:1}
 #home p,#setup p{color:var(--mu)}
 .hero-logo{display:none}
-.home-kicker{text-align:center;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#e9d5ff;margin:0 auto 6px}
-.home-sub{text-align:center;max-width:440px;margin:0 auto 18px;font-size:14px;line-height:1.45;color:rgba(243,240,255,.86)}
+.home-kicker{text-align:center;font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#f5eaff;text-shadow:0 2px 16px rgba(168,85,247,.85);margin:0 auto 6px}
+.home-sub{text-align:center;max-width:440px;margin:0 auto 18px;font-size:14px;line-height:1.45;color:rgba(248,245,255,.94);text-shadow:0 2px 12px rgba(0,0,0,.82)}
 .home-actions{display:flex;flex-direction:column;gap:10px;max-width:460px;margin:0 auto 20px}
 .home-actions button{width:100%;padding:13px 16px;font-weight:700;border-radius:12px}
-.home-actions button.p{background:#e0334c;color:#fff;box-shadow:0 8px 24px rgba(224,51,76,.38)}
-.home-actions button:not(.p){background:rgba(18,12,32,.42);color:#f3e8ff;border:1px solid rgba(192,132,252,.28);backdrop-filter:blur(8px)}
-.home-resume-meta{text-align:center;font-size:12px;color:rgba(226,220,245,.82);margin:2px 0 4px}
-.intro-tip{max-width:460px;margin:0 auto 14px;padding:14px 16px;border-radius:14px;background:rgba(16,12,28,.45);border:1px solid rgba(192,132,252,.22);backdrop-filter:blur(8px)}
+.home-actions button.p{background:rgba(224,51,76,.84);color:#fff;border:1px solid rgba(255,165,180,.35);box-shadow:0 8px 24px rgba(224,51,76,.3);backdrop-filter:blur(8px)}
+.home-actions button:not(.p){background:rgba(20,14,36,.32);color:#f5ebff;border:1px solid rgba(192,132,252,.24);backdrop-filter:blur(8px)}
+.home-resume-meta{text-align:center;font-size:12px;color:rgba(235,218,255,.9);text-shadow:0 1px 8px rgba(0,0,0,.85);margin:2px 0 4px}
+.intro-tip{max-width:460px;margin:0 auto 14px;padding:14px 16px;border-radius:14px;background:rgba(16,12,30,.32);border:1px solid rgba(192,132,252,.18);backdrop-filter:blur(8px)}
 .intro-tip strong{color:#fff}
 .home-cards{display:flex;flex-direction:column;gap:8px;margin-top:10px}
-.home-mini-card{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid rgba(192,132,252,.16)}
+.home-mini-card{padding:10px 12px;border-radius:10px;background:rgba(255,255,255,.025);border:1px solid rgba(192,132,252,.14)}
 .home-mini-title{display:block;font-size:13px;font-weight:700;color:#fff;margin-bottom:2px}
-.home-mini-desc{display:block;font-size:12.5px;line-height:1.35;color:rgba(226,220,245,.82)}
-.sub-box{max-width:460px;margin:0 auto;padding:12px 14px;border-radius:14px;background:rgba(18,15,30,.88);border:1px solid rgba(168,85,247,.28)}
-.sub-box span{font-size:13px;color:rgba(226,220,245,.85)}
-.sub-link{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:#34d399;text-decoration:none}
+.home-mini-desc{display:block;font-size:12.5px;line-height:1.35;color:rgba(235,228,252,.86)}
+.sub-box{max-width:460px;margin:0 auto;padding:12px 14px;border-radius:14px;background:rgba(16,12,30,.36);border:1px solid rgba(192,132,252,.18);backdrop-filter:blur(8px)}
+.sub-box span{font-size:13px;color:rgba(235,228,252,.88)}
+.sub-link{display:inline-block;margin-top:4px;font-size:13px;font-weight:600;color:#6ee7b7;text-decoration:none}
 .sub-link:hover{text-decoration:underline}
 
 #game{display:none;flex:1;min-height:0;flex-direction:column;background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat}
@@ -81,19 +93,6 @@ h3{margin:16px 0 8px;font-size:15px;color:var(--mu)}
 .save-actions{display:flex;gap:8px;margin-top:4px;flex-wrap:wrap}
 .badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(62,194,143,.16);color:var(--ok);margin-left:6px}
 li{margin-bottom:4px;font-size:14px}
-#home{
-  padding:195px 16px 18px;
-  overflow:auto;
-  flex:1;
-  background:
-    linear-gradient(180deg, rgba(14,14,19,.55) 0%, rgba(14,14,19,.78) 55%, rgba(14,14,19,.90) 100%),
-    url("./Némésis _ Ruines mystiques violettes.png") center / cover no-repeat;
-  display:none;
-}
-#home p{color:var(--tx);opacity:.9}
-#home .home-resume-meta{color:#c9c7dc !important}
-#home .intro-tip,#home .sub-box{background:rgba(24,24,34,.84);backdrop-filter:blur(6px)}
-#home .hero-logo{display:none}
 </style>
 </head>
 <body>
@@ -108,8 +107,8 @@ li{margin-bottom:4px;font-size:14px}
 </header>
 
 <div id="home">
-        <img class="hero-logo" src="./IMG_20261204_22...">
-      <div class="home-kicker">RPG IMMERSIF DE RÉÉCRITURE D'HISTOIRE</div>
+  <img class="hero-logo" src="./IMG_20261204_22...">
+  <div class="home-kicker">RPG IMMERSIF DE RÉÉCRITURE D'HISTOIRE</div>
   <p class="home-sub">Les personnages réagissent selon leur vraie personnalité et gardent la trace de tes choix.</p>
   <div class="home-actions">
     <button class="p" id="btn-resume">Reprendre l'histoire</button>
@@ -410,8 +409,8 @@ async function ask(fullPrompt){
   var prefModel=((localStorage.getItem(KM)||"").trim())||"gemini-3.5-flash-lite";
   var candidates=[];
   [prefModel].concat(FALLBACK_MODELS).forEach(function(m){
-    if(m&&candidates.indexOf(m)===-1)candidates.push(m);
-  });
+    if(m&&candidates.indexOf(m)===-1)candidate.push(m);
+    });
 
   var available=candidates.filter(function(m){return !isCoolingDown(m)});
   var listToTry=available.length?available:candidates;
@@ -606,9 +605,9 @@ function renderMem(){
   var w=document.createElement("p");w.textContent=S.world||"Inchangé.";m.appendChild(w);
   var h3=document.createElement("h3");h3.textContent="Journal";m.appendChild(h3);
   var ul=document.createElement("ul");S.journal.forEach(function(j){var li=document.createElement("li");li.textContent=j;ul.appendChild(li)});m.appendChild(ul);
-}
+  }
 
-function renderSaves(){
+  function renderSaves(){
   var box=$("saves");box.innerHTML="";
   var head=document.createElement("div");
   head.style.display="flex";head.style.justifyContent="space-between";head.style.alignItems="center";head.style.gap="8px";head.style.marginBottom="10px";
@@ -840,7 +839,7 @@ $("br").onclick=function(){
   start();
 };
 
-  $("go").onclick=function(){
+$("go").onclick=function(){
   var keyVal=($("k").value||"").trim();
   var modVal=($("md").value||"gemini-3.5-flash-lite").trim()||"gemini-3.5-flash-lite";
   try{
@@ -903,7 +902,7 @@ showView("home");
   }catch(e){}
 
   if("serviceWorker"in navigator&&(location.protocol==="http:"||location.protocol==="https:")){
-    var swCode="var C='nemesis-v1';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
+    var swCode="var C='nemesis-v3';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
     try{
       var swBlob=new Blob([swCode],{type:"application/javascript"});
       navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function(){});
