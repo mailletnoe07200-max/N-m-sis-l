@@ -437,12 +437,14 @@ async function ask(fullPrompt){
         continue;
       }
       var data=await resp.json();
-      var parts=data&&data.candidates&&data.candidates[0]&&data.candidates[0].content&&data.candidates[0].content.parts;
-      var text=Array.isArray(parts)?parts.map(function(p){return (p&&typeof p.text==="string")?p.text:""}).join("\n").trim():"";
-      if(!text){
-        lastErr=new Error("Réponse vide ("+model+")");
-        continue;
-      }
+      var cand=Array.isArray(data&&data.candidates)?data.candidates[0]:null;
+var parts=(cand&&cand.content&&Array.isArray(cand.content.parts))?cand.content.parts:[];
+var text=parts.map(function(p){return (p&&typeof p.text==="string")?p.text:"";}).join("").trim();
+if(!text){
+  var reason=(cand&&cand.finishReason)?cand.finishReason:(data&&data.promptFeedback&&data.promptFeedback.blockReason)||"vide";
+  lastErr=new Error("Réponse vide ("+model+" : "+reason+")");
+  continue;
+   }
       return parseJsonLoose(text);
     }catch(err){
       lastErr=(err&&err.name==="AbortError")?new Error("Délai dépassé ("+model+")"):err;
