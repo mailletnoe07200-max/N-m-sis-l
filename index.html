@@ -894,7 +894,7 @@ showView("home");
     display:"standalone",
     background_color:"#0e0e13",
     theme_color:"#0e0e13",
-    icons:[{src:logoUrl,sizes:"512x512",type:"image/jpeg",purpose:"any"}]
+        icons:[{src:logoUrl,sizes:"512x512",type:"image/jpeg",purpose:"maskable"}]
   };
   try{
     var mBlob=new Blob([JSON.stringify(manifestObj)],{type:"application/json"});
