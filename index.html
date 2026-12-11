@@ -407,10 +407,10 @@ async function ask(fullPrompt){
   if(!apiKey)throw new Error("Clé API manquante");
 
   var prefModel=((localStorage.getItem(KM)||"").trim())||"gemini-3.5-flash-lite";
-  var candidates=[];
+    var candidates=[];
   [prefModel].concat(FALLBACK_MODELS).forEach(function(m){
-    if(m&&candidates.indexOf(m)===-1)candidate.push(m);
-    });
+    if(m&&candidates.indexOf(m)===-1)candidates.push(m);
+  });
 
   var available=candidates.filter(function(m){return !isCoolingDown(m)});
   var listToTry=available.length?available:candidates;
