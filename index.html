@@ -353,10 +353,12 @@ function isBgDimmed(){
 function applyGameBg(){
   var g=$("game");
   if(!g)return;
+  var isGameMode=(typeof S!=="undefined"&&S&&(S.mediaMode==="jeu"||S.mode==="jeu"))||(typeof selectedMediaMode!=="undefined"&&selectedMediaMode==="jeu");
+  var bgUrl=isGameMode?"./IMG_20261212_171015.jpg":(typeof COMMON_GAME_BG!=="undefined"?COMMON_GAME_BG:"./IMG_20261205_131828.jpg");
   if(isBgDimmed()){
-    g.style.backgroundImage='linear-gradient(180deg, rgba(14,14,19,.95) 0%, rgba(14,14,19,.97) 100%)';
+    g.style.backgroundImage='linear-gradient(180deg,rgba(14,10,26,.78),rgba(14,10,26,.90)),url("'+bgUrl+'")';
   }else{
-    g.style.backgroundImage='linear-gradient(180deg, rgba(14,14,19,.72) 0%, rgba(14,14,19,.86) 55%, rgba(14,14,19,.93) 100%), url("'+COMMON_GAME_BG+'")';
+    g.style.backgroundImage='linear-gradient(180deg,rgba(14,10,26,.55),rgba(14,10,26,.78)),url("'+bgUrl+'")';
   }
 }
 
