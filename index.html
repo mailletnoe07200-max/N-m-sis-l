@@ -42,7 +42,11 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
   background-attachment:local;
 }
 #setup{padding:18px 16px;overflow:auto;flex:1;background-image:linear-gradient(180deg,rgba(14,10,26,.55),rgba(14,10,26,.72)),url("./Sky des mondes en ruines.png");background-size:cover;background-position:center top;background-attachment:local}
+#setup.mode-game{background-image:linear-gradient(180deg,rgba(14,10,26,.58),rgba(14,10,26,.78)),url("./fond-jeu-video.png")}
 #home p,#setup p{color:var(--mu)}
+.mode-switch{display:flex;gap:8px;margin:10px 0 6px}
+.mode-switch button{flex:1;padding:9px 12px;border-radius:10px;background:rgba(24,24,34,.75);border:1px solid rgba(192,132,252,.22)}
+.mode-switch button.active{background:var(--ac);color:#fff;border-color:rgba(255,165,180,.4);font-weight:700}
 .hero-logo{display:none}
 .home-kicker{text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#f5eaff;text-shadow:0 2px 16px rgba(168,85,247,.85);margin:265px auto 3px}
 .home-sub{text-align:center;max-width:440px;margin:0 auto 4px;font-size:12.5px;line-height:1.25;color:rgba(248,245,255,.94);text-shadow:0 2px 12px rgba(0,0,0,.82)}
@@ -86,6 +90,8 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 .r small{color:var(--mu);display:block;margin-top:2px}
 .bar{height:6px;border-radius:3px;background:var(--me);margin:6px 0;overflow:hidden}
 .bar i{display:block;height:100%;background:var(--ok)}
+.moments-list{margin:8px 0 4px;padding-left:18px}
+.moments-list li{font-size:13px;color:var(--tx);margin-bottom:4px}
 h3{margin:16px 0 8px;font-size:15px;color:var(--mu)}
 .cat-title{margin:18px 0 8px;padding-bottom:4px;border-bottom:1px solid var(--me);font-size:15px;font-weight:700;color:var(--tx);display:flex;justify-content:space-between;align-items:center}
 .cat-title span{font-size:12px;font-weight:500;color:var(--mu)}
@@ -125,16 +131,16 @@ li{margin-bottom:6px;font-size:14px}
     <strong>Comment ça marche :</strong>
     <div class="home-cards">
       <div class="home-mini-card">
-        <span class="home-mini-title">✦ Mémoire longue &amp; Cohérence</span>
-        <span class="home-mini-desc">Lieu, blessures/états, relations, journal et résumé automatique des scènes anciennes.</span>
+        <span class="home-mini-title">✦ Mémoire longue &amp; Promesses</span>
+        <span class="home-mini-desc">Lieu, blessures/états, moments &amp; promesses par personnage, journal et résumé automatique.</span>
       </div>
       <div class="home-mini-card">
-        <span class="home-mini-title">✦ Contrôle narratif total</span>
-        <span class="home-mini-desc">Modifie tes messages, régénère la suite, donne une directive ou fais avancer la scène.</span>
+        <span class="home-mini-title">✦ Salons Anime &amp; Jeu vidéo</span>
+        <span class="home-mini-desc">Sépare tes aventures Anime et Jeu vidéo tout en gardant le rangement par univers.</span>
       </div>
       <div class="home-mini-card">
-        <span class="home-mini-title">✦ Bascule automatique &amp; Sauvegarde</span>
-        <span class="home-mini-desc">Secours automatique en cas de limite modèle + export/import JSON de tes parties.</span>
+        <span class="home-mini-title">✦ Contrôle narratif &amp; Sauvegarde</span>
+        <span class="home-mini-desc">Modifie, régénère, donne une directive, fais continuer ou exporte/importe en JSON.</span>
       </div>
     </div>
   </div>
@@ -146,8 +152,12 @@ li{margin-bottom:6px;font-size:14px}
 
 <div id="setup">
 <p>Choisis un univers, un moment, un rôle. Les personnages se souviendront de tout.</p>
+<div class="mode-switch" id="mode-switch">
+  <button type="button" class="active" data-mode="anime">Anime</button>
+  <button type="button" data-mode="jeu">Jeu vidéo</button>
+</div>
 <label>Titre de l'histoire (optionnel)</label><input id="tt" placeholder="Ex : Le pacte des Saiyans">
-<label>Univers / Anime</label><input id="u" value="Dragon Ball">
+<label id="lbl-uni">Univers / Anime</label><input id="u" value="Dragon Ball">
 <label>Moment d'arrivée</label><input id="e" value="Juste avant l'arrivée de Raditz sur Terre">
 <label>Ton rôle</label><input id="r" value="Un humain inconnu, sans pouvoir au départ">
 <label>Description de ton personnage (optionnel)</label><input id="desc" placeholder="Ex : Apparence, caractère, manies, capacités ou limites...">
@@ -199,7 +209,7 @@ li{margin-bottom:6px;font-size:14px}
 <script>
 var STORE_KEY="nemesis_saves_v1",ACTIVE_KEY="nemesis_active_id_v1",LEGACY_KEY="nemesis_v1",KK="nemesis_key",KM="nemesis_model",KBG="nemesis_bg_dim";
 var COMMON_GAME_BG="./IMG_20261205_131828.jpg";
-var DB={saves:[]},S=null,busy=false,confirmReset=false,viewMode="home";
+var DB={saves:[]},S=null,busy=false,confirmReset=false,viewMode="home",selectedMediaMode="anime",saveTab="anime";
 
 var FALLBACK_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite"];
 var COOLDOWN_MS=20000;
@@ -249,11 +259,15 @@ function normalizeSave(raw){
       var val=raw.rel[k];
       if(!k||!val||typeof val!=="object")return;
       var cNum=Number(val.confiance);
+      var mList=Array.isArray(val.moments)
+        ?val.moments.map(function(m){return typeof m==="string"?m.trim():"";}).filter(Boolean).slice(0,12)
+        :[];
       cleanRel[k]={
         confiance:(!isNaN(cNum)&&isFinite(cNum))?Math.max(-100,Math.min(100,Math.round(cNum))):0,
         avis:typeof val.avis==="string"?val.avis:"",
         statut:typeof val.statut==="string"?val.statut:"",
-        present:typeof val.present==="boolean"?val.present:true
+        present:typeof val.present==="boolean"?val.present:true,
+        moments:mList
       };
     });
   }
@@ -261,6 +275,7 @@ function normalizeSave(raw){
   return {
     id:raw.id||makeId(),
     title:title,
+    mediaType:(raw.mediaType==="jeu")?"jeu":"anime",
     uni:uni,
     entry:entry,
     role:(raw.role||"").trim(),
@@ -279,6 +294,29 @@ function normalizeSave(raw){
     journal:Array.isArray(raw.journal)?raw.journal.filter(function(j){return typeof j==="string"&&j.trim()}):[],
     world:typeof raw.world==="string"?raw.world:""
   };
+}
+
+function applySetupMediaMode(mode){
+  selectedMediaMode=(mode==="jeu")?"jeu":"anime";
+  var setupEl=$("setup");
+  var uLabel=$("lbl-uni");
+  if(setupEl){
+    setupEl.classList.toggle("mode-game",selectedMediaMode==="jeu");
+  }
+  if(uLabel){
+    uLabel.textContent=(selectedMediaMode==="jeu")?"Jeu vidéo":"Univers / Anime";
+  }
+  if($("u")&&!$("u").dataset.touched){
+    $("u").value=(selectedMediaMode==="jeu")?"The Witcher 3":"Dragon Ball";
+  }
+  if($("e")&&!$("e").dataset.touched){
+    $("e").value=(selectedMediaMode==="jeu")
+      ?"À Velen, juste avant la rencontre avec le Baron Sanglant"
+      :"Juste avant l'arrivée de Raditz sur Terre";
+  }
+  document.querySelectorAll("#mode-switch button").forEach(function(btn){
+    btn.classList.toggle("active",btn.getAttribute("data-mode")===selectedMediaMode);
+  });
 }
 
 function isBgDimmed(){
@@ -352,7 +390,7 @@ function saveDB(){
     }else{
       alert("Stockage saturé : supprime quelques anciennes parties.");
     }
-  }
+    }
   refreshHome();
 }
 
@@ -394,9 +432,16 @@ function showView(mode){
     $("log").scrollTop=1e9;
   }else if(mode==="home"){
     refreshHome();
+  }else if(mode==="setup"){
+    applySetupMediaMode(selectedMediaMode);
   }else if(mode==="saves"){
     renderSaves();
   }
+}
+
+function openSavesTab(tab){
+  saveTab=(tab==="jeu")?"jeu":"anime";
+  showView("saves");
 }
 
 function buildRelContext(s, actionText){
@@ -415,8 +460,11 @@ function buildRelContext(s, actionText){
     var o=rel[k]||{};
     var pres=(o.present===false)?"absent":"présent";
     var st=o.statut?(" · "+o.statut):"";
-    return k+" ["+pres+st+", confiance "+(o.confiance||0)+"]: "+(o.avis||"");
-  }).join(" | ");
+    var mom=(Array.isArray(o.moments)&&o.moments.length)
+      ?" | Promesses/Moments : "+o.moments.slice(-4).join(" ; ")
+      :"";
+    return k+" ["+pres+st+", confiance "+(o.confiance||0)+"]: "+(o.avis||"")+mom;
+  }).join(" || ");
 }
 
 function prompt_(actionText){
@@ -428,12 +476,17 @@ function prompt_(actionText){
 
   var journalSummary=(Array.isArray(s.journal)?s.journal.slice(-6):[]).join(" | ");
   var flagsSummary=(Array.isArray(s.flags)&&s.flags.length)?s.flags.join(", "):"Aucun état particulier.";
+  var modeRule=(s.mediaType==="jeu")
+    ?"Mode Jeu vidéo : gère zones, objectifs/quêtes, factions, réputation, choix de route et règles du jeu avec réalisme."
+    :"Mode Anime / Manga : gère scènes, tensions émotionnelles, personnalités canoniques, pouvoirs et arcs narratifs.";
 
   return [
     "Tu es Némésis, moteur narratif d'un RPG interactif en français.",
+    modeRule,
     "Règles absolues d'immersion, de cohérence et de rythme :",
     "- Respecte la personnalité réelle, le passé, les capacités et les limites des personnages ainsi que la fiche du joueur.",
     "- Cohérence spatiale et physique : ne fais pas réagir un personnage absent sans justification d'arrivée, et respecte le lieu actuel ainsi que les blessures/états actifs.",
+    "- Mémoire personnelle : tiens compte des promesses, serments, dettes et moments propres à chaque personnage lorsqu'il est présent ou concerné ; rappelle-les naturellement si la situation s'y prête.",
     "- Effet papillon : fais diverger l'histoire de façon crédible dès que les actes du joueur changent la situation ; n'impose jamais de choix ou de paroles à la place du joueur.",
     "- Conventions : *astérisques* = gestes/actions/postures ; guillemets ou texte hors astérisques = paroles/répliques ; [HRP : ...] = consigne hors-RP du joueur à appliquer pour la mise en scène sans l'intégrer telle quelle comme parole d'un personnage.",
     "- Anti-répétition : ne paraphrase pas les messages récents ; enchaîne directement sur la conséquence et la réaction.",
@@ -444,12 +497,12 @@ function prompt_(actionText){
     "États / blessures / contraintes actifs : "+flagsSummary,
     "État du monde : "+(s.world||"Inchangé."),
     s.recap?("Résumé scènes anciennes : "+s.recap):"",
-    "Relations clés : "+buildRelContext(s,actionText),
+    "Relations & moments clés : "+buildRelContext(s,actionText),
     "Journal récent : "+(journalSummary||"Aucun."),
     recentTurns?"Historique récent :\n"+recentTurns:"Début de partie.",
     "Entrée actuelle du joueur : "+actionText,
     "Réponds UNIQUEMENT avec un objet JSON valide respectant exactement ce schéma :",
-    '{"narration":"texte narratif vivant en français (obligatoire)","location":"lieu actuel ou vide","flags":["état actif"],"rel_updates":{"Nom":{"confiance":-100,"avis":"court avis","statut":"rôle/attitude","present":true}},"world":"nouvel état du monde ou vide","journal_entry":"fait marquant court ou vide"}'
+    '{"narration":"texte narratif vivant en français (obligatoire)","location":"lieu actuel ou vide","flags":["état actif"],"rel_updates":{"Nom":{"confiance":-100,"avis":"court avis","statut":"rôle/attitude","present":true,"moment_cle":"promesse ou moment marquant ou vide"}},"world":"nouvel état du monde ou vide","journal_entry":"fait marquant court ou vide"}'
   ].filter(Boolean).join("\n");
 }
 
@@ -602,7 +655,8 @@ function applyResult(res){
       if(!cleanName)return;
       var upd=obj.rel_updates[charName];
       if(!upd||typeof upd!=="object")return;
-      var prev=S.rel[cleanName]||{confiance:0,avis:"",statut:"",present:true};
+      var prev=S.rel[cleanName]||{confiance:0,avis:"",statut:"",present:true,moments:[]};
+      var prevMoments=Array.isArray(prev.moments)?prev.moments.slice():[];
       var rawConf=Number(upd.confiance);
       var nextConf=(!isNaN(rawConf)&&isFinite(rawConf))
         ?Math.max(-100,Math.min(100,Math.round(rawConf)))
@@ -610,7 +664,20 @@ function applyResult(res){
       var nextAvis=(typeof upd.avis==="string"&&upd.avis.trim())?upd.avis.trim():prev.avis;
       var nextStatut=(typeof upd.statut==="string"&&upd.statut.trim())?upd.statut.trim():prev.statut;
       var nextPresent=(typeof upd.present==="boolean")?upd.present:prev.present;
-      S.rel[cleanName]={confiance:nextConf,avis:nextAvis,statut:nextStatut,present:nextPresent};
+      if(typeof upd.moment_cle==="string"&&upd.moment_cle.trim()){
+        var mc=upd.moment_cle.trim();
+        if(prevMoments[prevMoments.length-1]!==mc){
+          prevMoments.push(mc);
+          if(prevMoments.length>12)prevMoments=prevMoments.slice(-12);
+  }
+   }
+      S.rel[cleanName]={
+        confiance:nextConf,
+        avis:nextAvis,
+        statut:nextStatut,
+        present:nextPresent,
+        moments:prevMoments
+      };
     });
   }
 
@@ -630,7 +697,7 @@ function applyResult(res){
   saveDB();
   renderLog();
   maybeUpdateRecap();
-  }
+}
 
 async function regenerateLastTurn(){
   if(!S||busy||!S.turns.length)return;
@@ -781,7 +848,9 @@ function renderLog(){
 function renderMem(){
   var m=$("mem");m.innerHTML="";
   if(!S)return;
-  var hTop=document.createElement("h3");hTop.textContent="Histoire : "+S.title+" ("+S.uni+")";m.appendChild(hTop);
+  var hTop=document.createElement("h3");
+  hTop.textContent="Histoire : "+S.title+" ("+S.uni+" · "+(S.mediaType==="jeu"?"Jeu vidéo":"Anime")+")";
+  m.appendChild(hTop);
 
   var hLoc=document.createElement("h3");hLoc.textContent="Lieu & États actifs";m.appendChild(hLoc);
   var locBox=document.createElement("div");locBox.className="r";
@@ -796,13 +865,14 @@ function renderMem(){
   };
   locBox.appendChild(locIn);locBox.appendChild(flIn);locBox.appendChild(locSave);m.appendChild(locBox);
 
-  var h=document.createElement("h3");h.textContent="Relations";m.appendChild(h);
+  var h=document.createElement("h3");h.textContent="Relations, Promesses & Moments";m.appendChild(h);
   var ks=Object.keys(S.rel);
   if(!ks.length){var p=document.createElement("p");p.className="t";p.textContent="Personne ne te connaît encore.";m.appendChild(p)}
   ks.forEach(function(k){
     var o=S.rel[k]||{};
     var rawC=Number(o.confiance);
     var c=isNaN(rawC)?0:Math.max(-100,Math.min(100,Math.round(rawC)));
+    var moments=Array.isArray(o.moments)?o.moments:[];
     var d=document.createElement("div");d.className="r";
     var b=document.createElement("b");
     b.textContent=k+"  ("+c+")"+(o.statut?" · "+o.statut:"")+(o.present===false?" · Absent":"");
@@ -816,14 +886,52 @@ function renderMem(){
     var okB=document.createElement("button");okB.className="sm";okB.textContent="OK";
     okB.onclick=function(){
       var nc=Math.max(-100,Math.min(100,Math.round(Number(cIn.value)||0)));
-      S.rel[k]={confiance:nc,avis:(avIn.value||"").trim(),statut:(stIn.value||"").trim(),present:o.present!==false};
+      S.rel[k]={
+        confiance:nc,
+        avis:(avIn.value||"").trim(),
+        statut:(stIn.value||"").trim(),
+        present:o.present!==false,
+        moments:moments.slice()
+      };
       saveDB();renderMem();
     };
     var rmB=document.createElement("button");rmB.className="sm dg";rmB.textContent="✕";
     rmB.onclick=function(){delete S.rel[k];saveDB();renderMem();};
     row.appendChild(cIn);row.appendChild(stIn);row.appendChild(avIn);row.appendChild(okB);row.appendChild(rmB);
 
-    d.appendChild(b);d.appendChild(bar);d.appendChild(s);d.appendChild(row);m.appendChild(d);
+    d.appendChild(b);d.appendChild(bar);d.appendChild(s);d.appendChild(row);
+
+    if(moments.length){
+      var ulM=document.createElement("ul");ulM.className="moments-list";
+      moments.forEach(function(momText,mIdx){
+        var liM=document.createElement("li");
+        liM.textContent=momText+" ";
+        var delM=document.createElement("button");delM.className="sm dg";delM.textContent="✕";
+        delM.onclick=function(){
+          var nextM=moments.slice();
+          nextM.splice(mIdx,1);
+          S.rel[k].moments=nextM;
+          saveDB();renderMem();
+        };
+        liM.appendChild(delM);ulM.appendChild(liM);
+      });
+      d.appendChild(ulM);
+    }
+
+    var addMRow=document.createElement("div");addMRow.className="inline-row";
+    var mIn=document.createElement("input");mIn.placeholder="Ajouter une promesse, secret ou moment clé avec "+k+"...";
+    var addMBtn=document.createElement("button");addMBtn.className="sm";addMBtn.textContent="+ Moment";
+    addMBtn.onclick=function(){
+      var txt=(mIn.value||"").trim();
+      if(!txt)return;
+      if(!Array.isArray(S.rel[k].moments))S.rel[k].moments=[];
+      S.rel[k].moments.push(txt);
+      saveDB();renderMem();
+    };
+    addMRow.appendChild(mIn);addMRow.appendChild(addMBtn);
+    d.appendChild(addMRow);
+
+    m.appendChild(d);
   });
 
   var h2=document.createElement("h3");h2.textContent="État du monde & Résumé";m.appendChild(h2);
@@ -864,8 +972,8 @@ function exportSavesJson(){
     setTimeout(function(){URL.revokeObjectURL(url)},1000);
   }catch(e){
     alert("Impossible d'exporter les sauvegardes.");
+       }
   }
-}
 
 function importSavesJsonFile(file){
   if(!file)return;
@@ -900,7 +1008,7 @@ function renderSaves(){
   var head=document.createElement("div");
   head.style.display="flex";head.style.justifyContent="space-between";head.style.alignItems="center";head.style.gap="8px";head.style.marginBottom="10px";head.style.flexWrap="wrap";
   var title=document.createElement("h3");title.style.margin="0";title.style.color="var(--tx)";
-  title.textContent="Bibliothèque des histoires ("+DB.saves.length+")";
+  title.textContent=(saveTab==="jeu")?"Salon Jeu vidéo":"Salon Anime";
 
   var tools=document.createElement("div");tools.style.display="flex";tools.style.gap="6px";tools.style.flexWrap="wrap";
   var expBtn=document.createElement("button");expBtn.className="sm";expBtn.textContent="Exporter JSON";expBtn.onclick=exportSavesJson;
@@ -913,18 +1021,40 @@ function renderSaves(){
   tools.appendChild(expBtn);tools.appendChild(impBtn);tools.appendChild(fileIn);tools.appendChild(closeBtn);
   head.appendChild(title);head.appendChild(tools);box.appendChild(head);
 
-  var info=document.createElement("p");info.className="t";info.style.marginTop="0";info.style.fontSize="13px";
-  info.textContent="Classées par ordre alphabétique d'univers (ex. Dragon Ball dans D).";
+  var switchBar=document.createElement("div");switchBar.className="mode-switch";
+  var tabAnime=document.createElement("button");
+  tabAnime.type="button";
+  tabAnime.className=(saveTab==="anime")?"active":"";
+  tabAnime.textContent="Anime";
+  tabAnime.onclick=function(){openSavesTab("anime");};
+
+  var tabJeu=document.createElement("button");
+  tabJeu.type="button";
+  tabJeu.className=(saveTab==="jeu")?"active":"";
+  tabJeu.textContent="Jeu vidéo";
+  tabJeu.onclick=function(){openSavesTab("jeu");};
+
+  switchBar.appendChild(tabAnime);switchBar.appendChild(tabJeu);box.appendChild(switchBar);
+
+  var filtered=DB.saves.filter(function(item){
+    var m=(item.mediaType==="jeu")?"jeu":"anime";
+    return m===saveTab;
+  });
+
+  var info=document.createElement("p");info.className="t";info.style.marginTop="4px";info.style.fontSize="13px";
+  info.textContent=filtered.length+" histoire(s) · Classées par ordre alphabétique d'univers.";
   box.appendChild(info);
 
-  if(!DB.saves.length){
+  if(!filtered.length){
     var empty=document.createElement("p");empty.className="t";
-    empty.textContent="Aucune histoire enregistrée pour le moment. Clique sur + Nouvelle pour commencer.";
+    empty.textContent=(saveTab==="jeu")
+      ?"Aucune partie Jeu vidéo pour le moment. Clique sur + Nouvelle pour en créer une."
+      :"Aucune histoire Anime pour le moment. Clique sur + Nouvelle pour en créer une.";
     box.appendChild(empty);return;
   }
 
   var groups={};
-  DB.saves.forEach(function(item){
+  filtered.forEach(function(item){
     var key=(item.uni||"Sans univers").trim()||"Sans univers";
     if(!groups[key])groups[key]=[];
     groups[key].push(item);
@@ -1076,6 +1206,12 @@ document.querySelectorAll("#quick-marks button").forEach(function(btn){
   };
 });
 
+document.querySelectorAll("#mode-switch button").forEach(function(btn){
+  btn.onclick=function(){applySetupMediaMode(btn.getAttribute("data-mode"));};
+});
+if($("u"))$("u").addEventListener("input",function(){$("u").dataset.touched="1";});
+if($("e"))$("e").addEventListener("input",function(){$("e").dataset.touched="1";});
+
 if($("dir-in")){
   $("dir-in").addEventListener("input",function(){
     if(S){S.directive=$("dir-in").value||"";saveDB();}
@@ -1088,12 +1224,18 @@ if($("bg-toggle")){
     try{localStorage.setItem(KBG,next?"1":"0");}catch(e){}
     applyGameBg();
   };
-  }
+}
 
 $("logo-home").onclick=function(){showView("home")};
-$("bs").onclick=function(){showView("saves")};
-$("bn").onclick=function(){showView("setup")};
-$("btn-new-home").onclick=function(){showView("setup")};
+$("bs").onclick=function(){openSavesTab(saveTab)};
+$("bn").onclick=function(){
+  applySetupMediaMode(viewMode==="saves"?saveTab:selectedMediaMode);
+  showView("setup");
+};
+$("btn-new-home").onclick=function(){
+  applySetupMediaMode(selectedMediaMode);
+  showView("setup");
+};
 $("btn-resume").onclick=function(){if(S)start()};
 
 $("bk").onclick=function(){
@@ -1176,6 +1318,7 @@ $("go").onclick=function(){
   S=normalizeSave({
     id:makeId(),
     title:titleVal,
+    mediaType:selectedMediaMode,
     uni:uniVal,
     entry:entryVal,
     desc:descVal,
@@ -1190,6 +1333,7 @@ $("go").onclick=function(){
     journal:[],
     world:""
   });
+  saveTab=selectedMediaMode;
   saveDB();
   start();
 };
@@ -1204,6 +1348,7 @@ $("in").addEventListener("keydown",function(e){
 });
 
 loadDB();
+if(S&&S.mediaType==="jeu")saveTab="jeu";
 try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem(KM)||"gemini-3.5-flash-lite"}catch(e){}
 showView("home");
 
@@ -1224,7 +1369,7 @@ showView("home");
   }catch(e){}
 
   if("serviceWorker"in navigator&&(location.protocol==="http:"||location.protocol==="https:")){
-    var swCode="var C='nemesis-v4';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
+    var swCode="var C='nemesis-v5';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
     try{
       var swBlob=new Blob([swCode],{type:"application/javascript"});
       navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function(){});
