@@ -105,7 +105,10 @@ h3{margin:16px 0 8px;font-size:15px;color:var(--mu)}
 li{margin-bottom:6px;font-size:14px}
 .inline-row{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
 .inline-row input{flex:1;min-width:120px;padding:6px 9px;font-size:13px}
-#app button:not(.dg):not(.mode-switch button):not([data-mode="jeu"]):not(.keep-solid){
+#app button:not(.dg):not(.mode-switch button):not([data-mode="jeu"]):not(.keep-solid),
+#app input:not([type="checkbox"]):not([type="radio"]),
+#app select,
+#app textarea{
   background:rgba(20,14,36,.28) !important;
   backdrop-filter:blur(8px) !important;
   border:1px solid rgba(192,132,252,.24) !important;
@@ -116,7 +119,7 @@ li{margin-bottom:6px;font-size:14px}
   backdrop-filter:blur(8px) !important;
   border:1px solid rgba(255,165,180,.35) !important;
   color:#fff !important;
-}
+  }
 </style>
 </head>
 <body>
