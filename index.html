@@ -353,8 +353,7 @@ function isBgDimmed(){
 function applyGameBg(){
   var g=$("game");
   if(!g)return;
-  var isGameMode=(typeof S!=="undefined"&&S&&S.mediaMode==="jeu");
-  var bgUrl=isGameMode?"./IMG_20261212_171015.jpg":COMMON_GAME_BG;
+  var bgUrl=(typeof S!=="undefined"&&S&&S.mediaType==="jeu")?"./IMG_20261212_171015.jpg":"./IMG_20261205_131828.jpg";
   if(isBgDimmed()){
     g.style.backgroundImage='linear-gradient(180deg,rgba(14,10,26,.78),rgba(14,10,26,.90)),url("'+bgUrl+'")';
   }else{
