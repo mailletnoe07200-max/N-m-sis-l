@@ -68,7 +68,10 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 
 #game{display:none;flex:1;min-height:0;flex-direction:column;background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat}
 .scene-bar{display:flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(14,14,19,.82);border-bottom:1px solid rgba(255,255,255,.07);font-size:12px;color:var(--mu);flex-wrap:wrap}
-.scene-bar input{flex:1;min-width:140px;padding:5px 9px;font-size:12px;border-radius:8px;background:rgba(24,24,34,.85)}
+.scene-bar input{flex:1;min-width:120px;padding:5px 9px;font-size:12px;border-radius:8px;background:rgba(24,24,34,.85)}
+.scene-bar select{width:auto;min-width:106px;padding:5px 8px;font-size:12px;border-radius:8px}
+.scene-sub{display:flex;align-items:center;gap:6px;padding:5px 14px;background:rgba(14,10,26,.76);border-bottom:1px solid rgba(192,132,252,.12);font-size:11.5px;color:#d8c8f5;flex-wrap:wrap}
+.scene-sub span.pill{padding:2px 7px;border-radius:999px;background:rgba(192,132,252,.14);border:1px solid rgba(192,132,252,.22)}
 #log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .m{padding:10px 14px;border-radius:14px;max-width:92%;white-space:pre-wrap;word-break:break-word}
 .n{background:rgba(24,24,34,.62);backdrop-filter:blur(7px);align-self:flex-start}
@@ -119,7 +122,7 @@ li{margin-bottom:6px;font-size:14px}
   backdrop-filter:blur(8px) !important;
   border:1px solid rgba(255,165,180,.35) !important;
   color:#fff !important;
-  }
+}
 #app.mode-game,
 #app[data-mode="jeu"],
 #game.mode-game,
@@ -131,7 +134,7 @@ li{margin-bottom:6px;font-size:14px}
   background-image:linear-gradient(180deg,rgba(14,10,26,.55),rgba(14,10,26,.78)),url("./IMG_20261212_171015.jpg") !important;
   background-size:cover !important;
   background-position:center !important;
-            }
+}
 </style>
 </head>
 <body>
@@ -208,6 +211,26 @@ li{margin-bottom:6px;font-size:14px}
     </select>
   </div>
 </div>
+<div class="row2">
+  <div>
+    <label>Difficulté de l'histoire</label>
+    <select id="df">
+      <option value="Facile">Facile</option>
+      <option value="Normal" selected>Normal</option>
+      <option value="Difficile">Difficile</option>
+      <option value="Démon">Démon</option>
+    </select>
+  </div>
+  <div>
+    <label>Rythme de départ</label>
+    <select id="ry">
+      <option value="Évolutif (suit la scène et l'univers)" selected>Évolutif</option>
+      <option value="Montée lente &amp; tension">Montée lente</option>
+      <option value="Soutenu &amp; sous pression">Soutenu</option>
+      <option value="Brutal &amp; sans temps mort">Brutal</option>
+    </select>
+  </div>
+</div>
 <label>Clé API Gemini (gratuite, reste sur ton téléphone)</label><input id="k" type="password" placeholder="AIza...">
 <label>Modèle</label><input id="md" value="gemini-3.5-flash-lite">
 <p style="margin-top:20px"><button class="p" id="go" style="width:100%">Entrer dans l'histoire</button></p>
@@ -217,8 +240,15 @@ li{margin-bottom:6px;font-size:14px}
 <div class="scene-bar">
   <span>Directive :</span>
   <input id="dir-in" placeholder="Ex : tension max, dialogue tendu, pas de combat...">
+  <select id="diff-in" title="Difficulté">
+    <option value="Facile">Facile</option>
+    <option value="Normal">Normal</option>
+    <option value="Difficile">Difficile</option>
+    <option value="Démon">Démon</option>
+  </select>
   <button type="button" class="sm" id="bg-toggle" title="Fond">Fond</button>
 </div>
+<div class="scene-sub" id="scene-sub"></div>
 <div id="log"></div>
 <div id="mem"></div>
 <div id="quick-marks" class="quick-marks">
@@ -243,6 +273,8 @@ var COOLDOWN_MS=20000;
 var REQUEST_TIMEOUT_MS=28000;
 var modelCooldowns=new Map();
 
+var VALID_DIFFS=["Facile","Normal","Difficile","Démon"];
+
 function $(i){return document.getElementById(i)}
 
 function isCoolingDown(model){
@@ -266,6 +298,15 @@ function makeId(){
 function turnText(t){
   if(!t)return "";
   return typeof t.t==="string"?t.t:(typeof t.txt==="string"?t.txt:"");
+}
+
+function normalizeDiff(val){
+  if(typeof val!=="string")return "Normal";
+  var low=val.trim().toLowerCase();
+  if(low==="facile"||low==="easy")return "Facile";
+  if(low==="difficile"||low==="hard")return "Difficile";
+  if(low==="démon"||low==="demon"||low==="démons")return "Démon";
+  return "Normal";
 }
 
 function normalizeSave(raw){
@@ -310,6 +351,10 @@ function normalizeSave(raw){
     name:(raw.name||"Inconnu").trim()||"Inconnu",
     style:(typeof raw.style==="string"&&raw.style.trim())?raw.style.trim():"Immersion cinématographique équilibrée",
     length:(typeof raw.length==="string"&&raw.length.trim())?raw.length.trim():"Équilibrée (1 à 2 paragraphes vivants)",
+    difficulty:normalizeDiff(raw.difficulty),
+    rhythm:(typeof raw.rhythm==="string"&&raw.rhythm.trim())?raw.rhythm.trim():"Évolutif (suit la scène et l'univers)",
+    stakes:typeof raw.stakes==="string"?raw.stakes:"",
+    secrets:Array.isArray(raw.secrets)?raw.secrets.filter(function(x){return typeof x==="string"&&x.trim()}):[],
     directive:typeof raw.directive==="string"?raw.directive:"",
     location:typeof raw.location==="string"?raw.location:"",
     flags:Array.isArray(raw.flags)?raw.flags.filter(function(f){return typeof f==="string"&&f.trim()}):[],
@@ -358,6 +403,34 @@ function applyGameBg(){
     g.style.backgroundImage='linear-gradient(180deg,rgba(14,10,26,.78),rgba(14,10,26,.90)),url("'+bgUrl+'")';
   }else{
     g.style.backgroundImage='linear-gradient(180deg,rgba(14,10,26,.55),rgba(14,10,26,.78)),url("'+bgUrl+'")';
+  }
+}
+
+function renderSceneSub(){
+  var sub=$("scene-sub");
+  if(!sub||!S)return;
+  sub.innerHTML="";
+  var p1=document.createElement("span");
+  p1.className="pill";
+  p1.textContent="Lieu : "+(S.location||S.entry||"Non défini");
+
+  var p2=document.createElement("span");
+  p2.className="pill";
+  p2.textContent="Niveau : "+(S.difficulty||"Normal");
+
+  var p3=document.createElement("span");
+  p3.className="pill";
+  p3.textContent="Rythme : "+(S.rhythm||"Évolutif").split("(")[0].trim();
+
+  sub.appendChild(p1);
+  sub.appendChild(p2);
+  sub.appendChild(p3);
+
+  if(S.stakes){
+    var p4=document.createElement("span");
+    p4.className="pill";
+    p4.textContent="Enjeu : "+S.stakes.slice(0,55);
+    sub.appendChild(p4);
   }
 }
 
@@ -418,8 +491,9 @@ function saveDB(){
     }else{
       alert("Stockage saturé : supprime quelques anciennes parties.");
     }
-    }
+  }
   refreshHome();
+  renderSceneSub();
 }
 
 function refreshHome(){
@@ -428,7 +502,7 @@ function refreshHome(){
   if(!meta||!btn)return;
   if(S){
     btn.disabled=false;
-    meta.textContent="Dernière partie : "+S.title+" ("+S.turns.length+" messages)";
+    meta.textContent="Dernière partie : "+S.title+" · "+S.turns.length+" messages ("+(S.difficulty||"Normal")+")";
   }else{
     btn.disabled=true;
     meta.textContent="Aucune histoire commencée pour le moment.";
@@ -449,6 +523,8 @@ function showView(mode){
   if(inGame){
     applyGameBg();
     if($("dir-in")&&S)$("dir-in").value=S.directive||"";
+    if($("diff-in")&&S)$("diff-in").value=normalizeDiff(S.difficulty);
+    renderSceneSub();
     $("mem").style.display="none";
     $("log").style.display="flex";
     $("quick-marks").style.display="flex";
@@ -472,6 +548,33 @@ function openSavesTab(tab){
   showView("saves");
 }
 
+function getDifficultyRule(s){
+  var diff=normalizeDiff(s.difficulty);
+  var uniText=((s.uni||"")+" "+(s.entry||"")+" "+(s.stakes||"")).toLowerCase();
+  var isRomanceOrCom=false;
+  ["romance","âme sœur","ames soeurs","100 petites amies","comédie","comedie","slice of life","tranche de vie","école","ecole","harem"].forEach(function(kw){
+    if(uniText.indexOf(kw)>=0)isRomanceOrCom=true;
+  });
+
+  var baseRules={
+    "Facile":"Adversaires et personnages ont des réactions accessibles, laissent des ouvertures visibles, hésitent ou sous-estiment parfois le joueur ; les revers restent légers et récupérables.",
+    "Normal":"Réactions réalistes et cohérentes : chaque personnage agit selon sa logique, son expérience et l'environnement, avec des risques clairs mais des marges d'action intelligentes.",
+    "Difficile":"IA tactique et exigeante : les adversaires lisent les ouvertures, exploitent le décor et les failles, ne pardonnent pas l'imprudence et imposent de vrais coûts.",
+    "Démon":"IA impitoyable et redoutable : anticipation rapide, pression constante, exploitation sans faille de l'environnement, des états et des erreurs, conséquences lourdes et durables."
+  };
+
+  var domainNote="";
+  if(isRomanceOrCom){
+    domainNote=" Adapte la dureté aux codes d'un univers de romance/comédie : la pression se traduit par des situations excessives, jalousies, tensions émotionnelles, dilemmes, quiproquos et réactions vives sans forcer une boucherie gratuite hors-sujet.";
+  }else if(s.mediaType==="jeu"){
+    domainNote=" Applique cette difficulté aux règles du jeu/univers : gestion de l'espace, patterns, ressources, risques tactiques et conséquences concrètes.";
+  }else{
+    domainNote=" Applique cette difficulté à l'intensité de la scène et aux affrontements/tensions de l'anime selon ce qui est cohérent avec le décor et l'instant.";
+  }
+
+  return "Niveau de difficulté ["+diff+"] : "+baseRules[diff]+domainNote;
+}
+
 function buildRelContext(s, actionText){
   var rel=s.rel||{};
   var keys=Object.keys(rel);
@@ -493,9 +596,9 @@ function buildRelContext(s, actionText){
       :"";
     return k+" ["+pres+st+", confiance "+(o.confiance||0)+"]: "+(o.avis||"")+mom;
   }).join(" || ");
-}
+  }
 
-function prompt_(actionText){
+function prompt_(actionText, rewriteAngle){
   var s=S||{};
   var recentTurns=(Array.isArray(s.turns)?s.turns.slice(-10):[]).map(function(item){
     var who=(item.w==="y")?(s.name||"Joueur"):"Némésis";
@@ -504,23 +607,33 @@ function prompt_(actionText){
 
   var journalSummary=(Array.isArray(s.journal)?s.journal.slice(-6):[]).join(" | ");
   var flagsSummary=(Array.isArray(s.flags)&&s.flags.length)?s.flags.join(", "):"Aucun état particulier.";
+  var secretsSummary=(Array.isArray(s.secrets)&&s.secrets.length)?s.secrets.join(" | "):"Aucun secret verrouillé.";
   var modeRule=(s.mediaType==="jeu")
-    ?"Mode Jeu vidéo : gère zones, objectifs/quêtes, factions, réputation, choix de route et règles du jeu avec réalisme."
-    :"Mode Anime / Manga : gère scènes, tensions émotionnelles, personnalités canoniques, pouvoirs et arcs narratifs.";
+    ?"Mode Jeu vidéo : gère zones, environnement exploitable, objectifs/quêtes, factions, réputation, choix de route et règles du jeu avec réalisme."
+    :"Mode Anime / Manga : gère scènes, tensions émotionnelles, personnalités canoniques, pouvoirs, mise en scène et arcs narratifs.";
+
+  var rewriteInstruction=rewriteAngle
+    ?("MODE RÉÉCRITURE CIBLÉE : réécris cette suite avec l'angle suivant -> "+rewriteAngle+". Garde la continuité des faits, du lieu et des personnages.")
+    :"";
 
   return [
     "Tu es Némésis, moteur narratif d'un RPG interactif en français.",
     modeRule,
-    "Règles absolues d'immersion, de cohérence et de rythme :",
-    "- Respecte la personnalité réelle, le passé, les capacités et les limites des personnages ainsi que la fiche du joueur.",
-    "- Cohérence spatiale et physique : ne fais pas réagir un personnage absent sans justification d'arrivée, et respecte le lieu actuel ainsi que les blessures/états actifs.",
-    "- Mémoire personnelle : tiens compte des promesses, serments, dettes et moments propres à chaque personnage lorsqu'il est présent ou concerné ; rappelle-les naturellement si la situation s'y prête.",
-    "- Effet papillon : fais diverger l'histoire de façon crédible dès que les actes du joueur changent la situation ; n'impose jamais de choix ou de paroles à la place du joueur.",
+    getDifficultyRule(s),
+    "Rythme de scène souhaité : "+(s.rhythm||"Évolutif (suit la scène et l'univers)")+". Adapte la cadence des phrases et l'intensité à l'environnement et à l'instant (vif dans l'urgence, posé ou chargé de sous-texte dans les moments calmes).",
+    "Moteur indomptable :",
+    "- Résistance psychologique : les personnages ne cèdent pas facilement à la persuasion, à l'intimidation ou aux aveux sans raison crédible, rapport de force ou lien solide.",
+    "- Conséquences & environnement : chaque action a un impact concret sur le décor (espace, bruit, lumière, obstacles), les états/blessures et les opportunités ou risques suivants.",
+    "- Asymétrie & secrets : respecte ce que chaque personnage sait, ignore ou cache ; glisse des indices ou non-dits cohérents au lieu de tout dévoiler trop tôt.",
+    "- Anti-clichés : évite les formules creuses, les répétitions d'images ou de fins dramatiques artificielles ; montre par l'action, les gestes et les répliques.",
+    "- Règles de base : respecte la fiche du joueur, n'impose jamais de paroles ou décisions à la place du joueur, et ne fais pas intervenir un personnage absent sans arrivée justifiée.",
     "- Conventions : *astérisques* = gestes/actions/postures ; guillemets ou texte hors astérisques = paroles/répliques ; [HRP : ...] = consigne hors-RP du joueur à appliquer pour la mise en scène sans l'intégrer telle quelle comme parole d'un personnage.",
-    "- Anti-répétition : ne paraphrase pas les messages récents ; enchaîne directement sur la conséquence et la réaction.",
     "- Style demandé : "+(s.style||"Immersion cinématographique équilibrée")+" | Longueur cible : "+(s.length||"Équilibrée (1 à 2 paragraphes vivants)")+".",
+    rewriteInstruction,
     s.directive?("Directive active de scène : "+s.directive):"",
     "Univers : "+(s.uni||"Libre")+" | Moment : "+(s.entry||"Début")+" | Lieu actuel : "+(s.location||"Non précisé"),
+    s.stakes?("Enjeu actif : "+s.stakes):"",
+    "Secrets / dettes en jeu : "+secretsSummary,
     "Joueur : "+(s.name||"Inconnu")+" ("+(s.role||"Aventurier")+")"+(s.desc?" — "+s.desc:""),
     "États / blessures / contraintes actifs : "+flagsSummary,
     "État du monde : "+(s.world||"Inchangé."),
@@ -530,7 +643,7 @@ function prompt_(actionText){
     recentTurns?"Historique récent :\n"+recentTurns:"Début de partie.",
     "Entrée actuelle du joueur : "+actionText,
     "Réponds UNIQUEMENT avec un objet JSON valide respectant exactement ce schéma :",
-    '{"narration":"texte narratif vivant en français (obligatoire)","location":"lieu actuel ou vide","flags":["état actif"],"rel_updates":{"Nom":{"confiance":-100,"avis":"court avis","statut":"rôle/attitude","present":true,"moment_cle":"promesse ou moment marquant ou vide"}},"world":"nouvel état du monde ou vide","journal_entry":"fait marquant court ou vide"}'
+    '{"narration":"texte narratif vivant en français (obligatoire)","location":"lieu actuel ou vide","stakes":"enjeu immédiat de la scène ou vide","secret_update":"nouveau secret/dette à retenir ou vide","flags":["état actif"],"rel_updates":{"Nom":{"confiance":-100,"avis":"court avis","statut":"rôle/attitude","present":true,"moment_cle":"promesse ou moment marquant ou vide"}},"world":"nouvel état du monde ou vide","journal_entry":"fait marquant court ou vide"}'
   ].filter(Boolean).join("\n");
 }
 
@@ -611,7 +724,7 @@ async function ask(fullPrompt){
         headers:{"Content-Type":"application/json"},
         body:JSON.stringify({
           contents:[{role:"user",parts:[{text:fullPrompt}]}],
-          generationConfig:{temperature:0.8,responseMimeType:"application/json"}
+          generationConfig:{temperature:0.82,responseMimeType:"application/json"}
         })
       },REQUEST_TIMEOUT_MS);
       if(!resp.ok){
@@ -672,6 +785,19 @@ function applyResult(res){
     S.location=obj.location.trim();
   }
 
+  if(typeof obj.stakes==="string"&&obj.stakes.trim()){
+    S.stakes=obj.stakes.trim();
+  }
+
+  if(typeof obj.secret_update==="string"&&obj.secret_update.trim()){
+    var secClean=obj.secret_update.trim();
+    if(!Array.isArray(S.secrets))S.secrets=[];
+    if(S.secrets[S.secrets.length-1]!==secClean){
+      S.secrets.push(secClean);
+      if(S.secrets.length>15)S.secrets=S.secrets.slice(-15);
+    }
+  }
+
   if(Array.isArray(obj.flags)){
     var cleanFlags=obj.flags.map(function(f){return typeof f==="string"?f.trim():"";}).filter(Boolean).slice(0,12);
     if(cleanFlags.length)S.flags=cleanFlags;
@@ -697,8 +823,8 @@ function applyResult(res){
         if(prevMoments[prevMoments.length-1]!==mc){
           prevMoments.push(mc);
           if(prevMoments.length>12)prevMoments=prevMoments.slice(-12);
-  }
-   }
+        }
+      }
       S.rel[cleanName]={
         confiance:nextConf,
         avis:nextAvis,
@@ -727,7 +853,7 @@ function applyResult(res){
   maybeUpdateRecap();
 }
 
-async function regenerateLastTurn(){
+async function regenerateLastTurn(rewriteAngle){
   if(!S||busy||!S.turns.length)return;
   var last=S.turns[S.turns.length-1];
   if(last.w!=="n")return;
@@ -752,9 +878,9 @@ async function regenerateLastTurn(){
   }
 
   busy=true;
-  var wait=add("t","Némésis tente une autre suite..");
+  var wait=add("t",rewriteAngle?("Némésis réécrit ("+rewriteAngle+").."):("Némésis tente une autre suite.."));
   try{
-    var res=await ask(prompt_(actionForPrompt));
+    var res=await ask(prompt_(actionForPrompt,rewriteAngle||""));
     if(wait&&wait.remove)wait.remove();
     applyResult(res);
   }catch(err){
@@ -822,12 +948,27 @@ function add(kind,text,turnObj){
   }else if(kind==="n"&&turnObj&&S&&S.turns[S.turns.length-1]===turnObj){
     var nBar=document.createElement("div");
     nBar.className="turn-acts";
+
     var regenBtn=document.createElement("button");
     regenBtn.type="button";
     regenBtn.className="edit-btn";
     regenBtn.textContent="Régénérer";
-    regenBtn.onclick=function(){regenerateLastTurn()};
+    regenBtn.onclick=function(){regenerateLastTurn("")};
     nBar.appendChild(regenBtn);
+
+    [
+      {label:"Plus tendu",angle:"Plus tendu, pression accrue et conséquences immédiates"},
+      {label:"Plus psychologique",angle:"Plus psychologique, sous-texte, résistance mentale et non-dits"},
+      {label:"Plus incisif",angle:"Plus incisif, phrases plus tranchantes et zéro remplissage"}
+    ].forEach(function(opt){
+      var b=document.createElement("button");
+      b.type="button";
+      b.className="edit-btn";
+      b.textContent=opt.label;
+      b.onclick=function(){regenerateLastTurn(opt.angle)};
+      nBar.appendChild(b);
+    });
+
     d.appendChild(nBar);
   }
 
@@ -877,21 +1018,49 @@ function renderMem(){
   var m=$("mem");m.innerHTML="";
   if(!S)return;
   var hTop=document.createElement("h3");
-  hTop.textContent="Histoire : "+S.title+" ("+S.uni+" · "+(S.mediaType==="jeu"?"Jeu vidéo":"Anime")+")";
+  hTop.textContent="Histoire : "+S.title+" ("+S.uni+" · "+(S.mediaType==="jeu"?"Jeu vidéo":"Anime")+" · "+(S.difficulty||"Normal")+")";
   m.appendChild(hTop);
 
-  var hLoc=document.createElement("h3");hLoc.textContent="Lieu & États actifs";m.appendChild(hLoc);
+  var hLoc=document.createElement("h3");hLoc.textContent="Scène, Enjeu & États actifs";m.appendChild(hLoc);
   var locBox=document.createElement("div");locBox.className="r";
   var locIn=document.createElement("input");locIn.value=S.location||"";locIn.placeholder="Lieu actuel...";
+  var stInMain=document.createElement("input");stInMain.style.marginTop="8px";stInMain.value=S.stakes||"";stInMain.placeholder="Enjeu immédiat de la scène...";
   var flIn=document.createElement("input");flIn.style.marginTop="8px";flIn.value=(S.flags||[]).join(", ");flIn.placeholder="Blessures / états / contraintes (séparés par virgule)";
-  var locSave=document.createElement("button");locSave.className="sm p";locSave.style.marginTop="8px";locSave.textContent="Enregistrer lieu & états";
+  var locSave=document.createElement("button");locSave.className="sm p";locSave.style.marginTop="8px";locSave.textContent="Enregistrer scène & états";
   locSave.onclick=function(){
     S.location=(locIn.value||"").trim();
+    S.stakes=(stInMain.value||"").trim();
     S.flags=(flIn.value||"").split(",").map(function(x){return x.trim()}).filter(Boolean);
     saveDB();
     renderMem();
   };
-  locBox.appendChild(locIn);locBox.appendChild(flIn);locBox.appendChild(locSave);m.appendChild(locBox);
+  locBox.appendChild(locIn);locBox.appendChild(stInMain);locBox.appendChild(flIn);locBox.appendChild(locSave);m.appendChild(locBox);
+
+  var hSec=document.createElement("h3");hSec.textContent="Secrets & Dettes en jeu";m.appendChild(hSec);
+  var secBox=document.createElement("div");secBox.className="r";
+  var ulSec=document.createElement("ul");ulSec.className="moments-list";
+  (S.secrets||[]).forEach(function(secTxt,sIdx){
+    var liS=document.createElement("li");
+    liS.textContent=secTxt+" ";
+    var delS=document.createElement("button");delS.className="sm dg";delS.textContent="✕";
+    delS.onclick=function(){
+      S.secrets.splice(sIdx,1);
+      saveDB();renderMem();
+    };
+    liS.appendChild(delS);ulSec.appendChild(liS);
+  });
+  var addSecRow=document.createElement("div");addSecRow.className="inline-row";
+  var secIn=document.createElement("input");secIn.placeholder="Ajouter un secret, indice ou dette...";
+  var secBtn=document.createElement("button");secBtn.className="sm";secBtn.textContent="+ Secret";
+  secBtn.onclick=function(){
+    var v=(secIn.value||"").trim();
+    if(!v)return;
+    if(!Array.isArray(S.secrets))S.secrets=[];
+    S.secrets.push(v);
+    saveDB();renderMem();
+  };
+  addSecRow.appendChild(secIn);addSecRow.appendChild(secBtn);
+  secBox.appendChild(ulSec);secBox.appendChild(addSecRow);m.appendChild(secBox);
 
   var h=document.createElement("h3");h.textContent="Relations, Promesses & Moments";m.appendChild(h);
   var ks=Object.keys(S.rel);
@@ -1000,8 +1169,8 @@ function exportSavesJson(){
     setTimeout(function(){URL.revokeObjectURL(url)},1000);
   }catch(e){
     alert("Impossible d'exporter les sauvegardes.");
-       }
   }
+}
 
 function importSavesJsonFile(file){
   if(!file)return;
@@ -1113,7 +1282,7 @@ function renderSaves(){
         var bdg=document.createElement("span");bdg.className="badge";bdg.textContent="Active";tEl.appendChild(bdg);
       }
       var mEl=document.createElement("div");mEl.className="save-meta";
-      mEl.textContent="Date : "+(item.updatedAt||item.createdAt)+" · "+item.turns.length+" messages · Rôle : "+item.name;
+      mEl.textContent="Date : "+(item.updatedAt||item.createdAt)+" · "+item.turns.length+" messages · "+(item.difficulty||"Normal")+" · Rôle : "+item.name;
       tDiv.appendChild(tEl);tDiv.appendChild(mEl);top.appendChild(tDiv);card.appendChild(top);
 
       var acts=document.createElement("div");acts.className="save-actions";
@@ -1232,7 +1401,7 @@ document.querySelectorAll("#quick-marks button").forEach(function(btn){
   btn.onclick=function(){
     insertPair(btn.getAttribute("data-open")||"*",btn.getAttribute("data-close")||"*");
   };
-});
+  });
 
 document.querySelectorAll("#mode-switch button").forEach(function(btn){
   btn.onclick=function(){applySetupMediaMode(btn.getAttribute("data-mode"));};
@@ -1243,6 +1412,15 @@ if($("e"))$("e").addEventListener("input",function(){$("e").dataset.touched="1";
 if($("dir-in")){
   $("dir-in").addEventListener("input",function(){
     if(S){S.directive=$("dir-in").value||"";saveDB();}
+  });
+}
+
+if($("diff-in")){
+  $("diff-in").addEventListener("change",function(){
+    if(S){
+      S.difficulty=normalizeDiff($("diff-in").value);
+      saveDB();
+    }
   });
 }
 
@@ -1319,6 +1497,8 @@ $("br").onclick=function(){
   S.turns=[];
   S.rel={};
   S.journal=[];
+  S.secrets=[];
+  S.stakes="";
   S.world="";
   S.recap="";
   S.flags=[];
@@ -1342,6 +1522,8 @@ $("go").onclick=function(){
   var titleVal=($("tt").value||"").trim()||(entryVal?uniVal+" — "+entryVal.slice(0,36):uniVal);
   var styleVal=$("st")?$("st").value:"Immersion cinématographique équilibrée";
   var lenVal=$("ln")?$("ln").value:"Équilibrée (1 à 2 paragraphes vivants)";
+  var diffVal=$("df")?normalizeDiff($("df").value):"Normal";
+  var rhythmVal=$("ry")?$("ry").value:"Évolutif (suit la scène et l'univers)";
 
   S=normalizeSave({
     id:makeId(),
@@ -1354,11 +1536,15 @@ $("go").onclick=function(){
     name:nameVal,
     style:styleVal,
     length:lenVal,
+    difficulty:diffVal,
+    rhythm:rhythmVal,
     createdAt:nowLabel(),
     updatedAt:nowLabel(),
     turns:[],
     rel:{},
     journal:[],
+    secrets:[],
+    stakes:"",
     world:""
   });
   saveTab=selectedMediaMode;
