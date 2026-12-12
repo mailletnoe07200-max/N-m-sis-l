@@ -24,10 +24,12 @@ button{font:inherit;border:0;border-radius:10px;padding:9px 12px;background:var(
 button.p{background:var(--ac);color:#fff;font-weight:600}
 button.sm{padding:6px 10px;font-size:13px;border-radius:8px}
 button.dg{background:rgba(224,51,76,.18);color:#ff7b8e}
-button:disabled{opacity:.5;cursor:not-allowed}
+button:disabled{opacity:.45;cursor:not-allowed}
 input,textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--me);background:var(--card);color:var(--tx)}
 label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+.row6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 
 #home{
   position:relative;
@@ -68,14 +70,20 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 
 #game{display:none;flex:1;min-height:0;flex-direction:column;background-color:var(--bg);background-position:center;background-size:cover;background-repeat:no-repeat}
 .scene-bar{display:flex;align-items:center;gap:6px;padding:6px 14px;background:rgba(14,14,19,.82);border-bottom:1px solid rgba(255,255,255,.07);font-size:12px;color:var(--mu);flex-wrap:wrap}
-.scene-bar input{flex:1;min-width:120px;padding:5px 9px;font-size:12px;border-radius:8px;background:rgba(24,24,34,.85)}
-.scene-bar select{width:auto;min-width:106px;padding:5px 8px;font-size:12px;border-radius:8px}
+.scene-bar input{flex:1;min-width:110px;padding:5px 9px;font-size:12px;border-radius:8px;background:rgba(24,24,34,.85)}
+.scene-bar select{width:auto;min-width:100px;padding:5px 8px;font-size:12px;border-radius:8px}
 .scene-sub{display:flex;align-items:center;gap:6px;padding:5px 14px;background:rgba(14,10,26,.76);border-bottom:1px solid rgba(192,132,252,.12);font-size:11.5px;color:#d8c8f5;flex-wrap:wrap}
 .scene-sub span.pill{padding:2px 7px;border-radius:999px;background:rgba(192,132,252,.14);border:1px solid rgba(192,132,252,.22)}
+.scene-sub span.pill.enemy{background:rgba(224,51,76,.18);border-color:rgba(224,51,76,.35);color:#fecdd3}
+.dice-bar{display:flex;align-items:center;gap:6px;padding:5px 14px;background:rgba(14,14,19,.85);border-bottom:1px solid rgba(255,255,255,.06);font-size:12px;flex-wrap:wrap}
+.dice-bar select{width:auto;padding:4px 7px;font-size:12px;border-radius:8px}
 #log{flex:1;overflow:auto;padding:14px 16px;display:flex;flex-direction:column;gap:12px}
 .m{padding:10px 14px;border-radius:14px;max-width:92%;white-space:pre-wrap;word-break:break-word}
 .n{background:rgba(24,24,34,.62);backdrop-filter:blur(7px);align-self:flex-start}
 .y{background:var(--ac);color:#fff;align-self:flex-end}
+.roll-badge{display:block;margin-bottom:6px;padding:4px 8px;border-radius:8px;font-size:12px;font-weight:600;background:rgba(192,132,252,.16);border:1px solid rgba(192,132,252,.3);color:#f3e8ff}
+.roll-badge.crit-ok{background:rgba(62,194,143,.22);border-color:rgba(62,194,143,.5);color:#86efac}
+.roll-badge.crit-fail{background:rgba(224,51,76,.24);border-color:rgba(224,51,76,.5);color:#fca5a5}
 .m.y,.m.n{position:relative}
 .turn-acts{margin-top:6px;display:flex;gap:6px;flex-wrap:wrap}
 .edit-btn{display:inline-block;padding:2px 8px;border-radius:7px;font-size:11px;background:rgba(255,255,255,.16);color:#fff;vertical-align:middle}
@@ -87,7 +95,12 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 .quick-marks button{padding:5px 9px;font-size:12px;border-radius:8px;background:var(--card);border:1px solid var(--me)}
 #bar{display:flex;gap:8px;padding:8px 16px 10px;background:rgba(14,14,19,.88);backdrop-filter:blur(6px)}
 #bar textarea{resize:none;height:46px}
-#mem,#saves{display:none;padding:14px 16px;overflow:auto;flex:1}
+#mem,#rpg,#saves{display:none;padding:14px 16px;overflow:auto;flex:1}
+.stat-box{text-align:center;padding:8px 4px;border-radius:10px;background:rgba(24,24,34,.72);border:1px solid rgba(192,132,252,.2)}
+.stat-box small{display:block;font-size:11px;color:var(--mu)}
+.stat-box b{display:block;font-size:15px;color:#fff;margin-top:2px}
+.skill-card,.bag-card{padding:9px 11px;border-radius:10px;background:rgba(20,14,36,.45);border:1px solid rgba(192,132,252,.18);margin-bottom:8px}
+.skill-card.unlocked,.bag-card.equipped{border-color:rgba(62,194,143,.55);background:rgba(62,194,143,.1)}
 .r{background:var(--card);border:1px solid var(--me);border-radius:12px;padding:10px 12px;margin-bottom:10px}
 .r b{display:block}
 .r small{color:var(--mu);display:block;margin-top:2px}
@@ -107,7 +120,7 @@ h3{margin:16px 0 8px;font-size:15px;color:var(--mu)}
 .badge{display:inline-block;font-size:11px;padding:2px 7px;border-radius:999px;background:rgba(62,194,143,.16);color:var(--ok);margin-left:6px}
 li{margin-bottom:6px;font-size:14px}
 .inline-row{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
-.inline-row input{flex:1;min-width:120px;padding:6px 9px;font-size:13px}
+.inline-row input,.inline-row select{flex:1;min-width:110px;padding:6px 9px;font-size:13px}
 #app button:not(.dg):not(.mode-switch button):not([data-mode="jeu"]):not(.keep-solid),
 #app input:not([type="checkbox"]):not([type="radio"]),
 #app select,
@@ -144,6 +157,7 @@ li{margin-bottom:6px;font-size:14px}
   <button id="bs">Parties</button>
   <button id="bn">+ Nouvelle</button>
   <button id="bk">Clé</button>
+  <button id="bpg" style="display:none">Fiche RPG</button>
   <button id="bm" style="display:none">Mémoire</button>
   <button id="br" style="display:none">Reset</button>
 </header>
@@ -249,8 +263,29 @@ li{margin-bottom:6px;font-size:14px}
   <button type="button" class="sm" id="bg-toggle" title="Fond">Fond</button>
 </div>
 <div class="scene-sub" id="scene-sub"></div>
+<div class="dice-bar">
+  <span>Dé :</span>
+  <select id="roll-mode" title="Jet de dé">
+    <option value="auto">Auto (selon l'action)</option>
+    <option value="none">Sans jet (libre)</option>
+    <option value="force">d20 + Force</option>
+    <option value="agilite">d20 + Agilité</option>
+    <option value="esprit">d20 + Esprit</option>
+    <option value="charisme">d20 + Charisme</option>
+    <option value="volonte">d20 + Volonté</option>
+    <option value="mana">d20 + Mana</option>
+  </select>
+  <span>Tâche :</span>
+  <select id="task-diff" title="Complexité de l'action">
+    <option value="simple">Simple</option>
+    <option value="moyen" selected>Moyen</option>
+    <option value="difficile">Difficile</option>
+    <option value="heroique">Héroïque</option>
+  </select>
+</div>
 <div id="log"></div>
 <div id="mem"></div>
+<div id="rpg"></div>
 <div id="quick-marks" class="quick-marks">
   <button type="button" data-open="*" data-close="*">* Geste *</button>
   <button type="button" data-open='"' data-close='"'>" Parole "</button>
@@ -265,7 +300,6 @@ li{margin-bottom:6px;font-size:14px}
 
 <script>
 var STORE_KEY="nemesis_saves_v1",ACTIVE_KEY="nemesis_active_id_v1",LEGACY_KEY="nemesis_v1",KK="nemesis_key",KM="nemesis_model",KBG="nemesis_bg_dim";
-var COMMON_GAME_BG="./IMG_20261205_131828.jpg";
 var DB={saves:[]},S=null,busy=false,confirmReset=false,viewMode="home",selectedMediaMode="anime",saveTab="anime";
 
 var FALLBACK_MODELS=["gemini-3.5-flash-lite","gemini-3.8-flash","gemini-3.1-flash-lite"];
@@ -273,7 +307,23 @@ var COOLDOWN_MS=20000;
 var REQUEST_TIMEOUT_MS=28000;
 var modelCooldowns=new Map();
 
-var VALID_DIFFS=["Facile","Normal","Difficile","Démon"];
+var STAT_KEYS=["force","agilite","esprit","charisme","volonte","mana"];
+var STAT_LABELS={
+  force:"Force",
+  agilite:"Agilité",
+  esprit:"Esprit",
+  charisme:"Charisme",
+  volonte:"Volonté",
+  mana:"Mana"
+};
+
+var THREAT_TIERS=[
+  {key:"sbire",label:"Sbire",xpBase:22,hpBase:32,xpMult:0.85},
+  {key:"notable",label:"Notable",xpBase:48,hpBase:85,xpMult:1.05},
+  {key:"commandant",label:"Commandant",xpBase:95,hpBase:210,xpMult:1.35},
+  {key:"fleau",label:"Fléau",xpBase:190,hpBase:480,xpMult:1.75},
+  {key:"mythique",label:"Mythique",xpBase:380,hpBase:1150,xpMult:2.4}
+];
 
 function $(i){return document.getElementById(i)}
 
@@ -309,6 +359,385 @@ function normalizeDiff(val){
   return "Normal";
 }
 
+function isRomanceContext(s){
+  if(!s)return false;
+  var txt=((s.uni||"")+" "+(s.entry||"")+" "+(s.stakes||"")+" "+(s.role||"")).toLowerCase();
+  return ["romance","âme sœur","ames soeurs","100 petites amies","comédie","comedie","slice of life","tranche de vie","école","ecole","harem","rendez-vous"].some(function(k){
+    return txt.indexOf(k)>=0;
+  });
+}
+
+function isMagicContext(s){
+  if(!s)return false;
+  var txt=((s.uni||"")+" "+(s.entry||"")+" "+(s.role||"")+" "+(s.desc||"")).toLowerCase();
+  return ["fairy tail","witcher","sorcier","magie","magic","mana","éther","ether","mage","sort","grimoire","fantasy"].some(function(k){
+    return txt.indexOf(k)>=0;
+  });
+}
+
+function getThreatConfig(tierKey){
+  var k=(tierKey||"notable").toLowerCase();
+  if(k==="minor"||k==="low"||k==="sbire")return THREAT_TIERS[0];
+  if(k==="normal"||k==="notable")return THREAT_TIERS[1];
+  if(k==="high"||k==="major"||k==="commandant")return THREAT_TIERS[2];
+  if(k==="fleau"||k==="fléau"||k==="legendary")return THREAT_TIERS[3];
+  if(k==="boss"||k==="mythique"||k==="cataclysme")return THREAT_TIERS[4];
+  return THREAT_TIERS[1];
+}
+
+function generateBaseSkillsFromRoll(rollNum, s){
+  var r=Math.max(1,Math.min(20,Number(rollNum)||10));
+  var rom=isRomanceContext(s);
+  var mag=isMagicContext(s);
+  var tierLabel=(r===20)?"Éveil suprême (20)":(r>=15)?"Tirage remarquable ("+r+")":(r>=8)?"Tirage équilibré ("+r+")":"Tirage âpre ("+r+")";
+
+  if(rom){
+    return [
+      {id:"b1",branch:tierLabel,name:"Écoute & justesse",bonusStat:"charisme",bonusVal:r>=14?2:1,unlocked:true,desc:"Compétence de base ("+r+"/20) : +" +(r>=14?2:1)+" Charisme sur les échanges et déclarations."},
+      {id:"b2",branch:tierLabel,name:"Lecture émotionnelle",bonusStat:"esprit",bonusVal:r>=10?1:0,unlocked:r>=6,desc:"Compétence de base : repère les hésitations et non-dits."},
+      {id:"b3",branch:tierLabel,name:"Calme intérieur",bonusStat:"volonte",bonusVal:r>=18?2:1,unlocked:r>=12,desc:"Compétence de base : garde son sang-froid dans les scènes tendues."}
+    ];
+  }
+  if(mag){
+    return [
+      {id:"b1",branch:tierLabel,name:"Canalisation d'origine",bonusStat:"mana",bonusVal:r>=14?2:1,unlocked:true,desc:"Compétence de base ("+r+"/20) : +" +(r>=14?2:1)+" Mana ; stabilise l'afflux magique."},
+      {id:"b2",branch:tierLabel,name:"Trame & lecture arcanique",bonusStat:"esprit",bonusVal:r>=10?1:0,unlocked:r>=6,desc:"Compétence de base : perçoit mieux les sorts et failles magiques."},
+      {id:"b3",branch:tierLabel,name:"Cœur d'épreuve",bonusStat:"volonte",bonusVal:r>=18?2:1,unlocked:r>=12,desc:"Compétence de base : résiste aux contrecoups d'énergie."}
+    ];
+  }
+  return [
+    {id:"b1",branch:tierLabel,name:"Instinct d'engagement",bonusStat:"agilite",bonusVal:r>=14?2:1,unlocked:true,desc:"Compétence de base ("+r+"/20) : +" +(r>=14?2:1)+" Agilité sur les réflexes et esquives."},
+    {id:"b2",branch:tierLabel,name:"Frappe d'ouverture",bonusStat:"force",bonusVal:r>=10?1:0,unlocked:r>=6,desc:"Compétence de base : appuie les impacts directs et brise-gardes."},
+    {id:"b3",branch:tierLabel,name:"Résilience tenace",bonusStat:"volonte",bonusVal:r>=18?2:1,unlocked:r>=12,desc:"Compétence de base : tient bon face à la pression."}
+  ];
+}
+
+function getDefaultBag(s){
+  var rom=isRomanceContext(s);
+  var mag=isMagicContext(s);
+  if(rom){
+    return [
+      {id:"it_1",name:"Écharpe tissée",category:"Écharpe",rarity:"Commun",equipped:true,edgePct:0,statBoosts:{charisme:1,volonte:1},manaBoost:0,manaRestore:0,dmgPct:0,desc:"Douce et soignée, aide à garder contenance et élégance."},
+      {id:"it_2",name:"Bague gravée",category:"Bague",rarity:"Rare",equipped:false,edgePct:0,statBoosts:{esprit:1},manaBoost:0,manaRestore:0,dmgPct:0,desc:"Un petit détail qui attire l'attention et les souvenirs."}
+    ];
+  }
+  if(mag){
+    return [
+      {id:"it_1",name:"Lame / Bâton d'initiation",category:"Arme",rarity:"Commun",equipped:true,edgePct:5,statBoosts:{esprit:1},manaBoost:10,manaRestore:0,dmgPct:0,desc:"Arête initiale (+5 % tranchant) et légère réserve d'énergie."},
+      {id:"it_2",name:"Collier de cristal",category:"Collier",rarity:"Magique",equipped:true,edgePct:0,statBoosts:{mana:1},manaBoost:20,manaRestore:0,dmgPct:0,desc:"Amplifie la réserve de Mana et la résonance magique."},
+      {id:"it_3",name:"Fiole d'Éther / Mana",category:"Consommable Mana",rarity:"Commun",equipped:false,edgePct:0,statBoosts:{},manaBoost:0,manaRestore:35,dmgPct:0,desc:"Restaure 35 Mana immédiatement lorsqu'utilisée depuis le sac."},
+      {id:"it_4",name:"Gants de précision",category:"Gants",rarity:"Commun",equipped:false,edgePct:0,statBoosts:{agilite:1},manaBoost:0,manaRestore:0,dmgPct:5,desc:"Améliore la prise en main et +5 % de dégâts."}
+    ];
+  }
+  return [
+    {id:"it_1",name:"Lame d'entraînement",category:"Arme",rarity:"Commun",equipped:true,edgePct:5,statBoosts:{force:1},manaBoost:0,manaRestore:0,dmgPct:0,desc:"Arête initiale (+5 % tranchant) pour les frappes directes."},
+    {id:"it_2",name:"Bottes de marche",category:"Chaussures",rarity:"Commun",equipped:true,edgePct:0,statBoosts:{agilite:1},manaBoost:0,manaRestore:0,dmgPct:0,desc:"Appuis sûrs et déplacements réactifs."},
+    {id:"it_3",name:"Talisman de garde",category:"Talisman",rarity:"Rare",equipped:false,edgePct:0,statBoosts:{volonte:1,mana:1},manaBoost:15,manaRestore:0,dmgPct:0,desc:"Soutien mental et petite réserve d'énergie."}
+  ];
+}
+
+function getDefaultRpg(s){
+  var rom=isRomanceContext(s);
+  var mag=isMagicContext(s);
+  var baseMana=mag?10:(rom?4:6);
+  var maxManaBase=mag?120:(rom?50:70);
+  var rollInit=10;
+  return {
+    level:1,
+    xp:0,
+    sp:1,
+    mana:maxManaBase,
+    maxMana:maxManaBase,
+    stats:{
+      force:rom?4:6,
+      agilite:rom?5:6,
+      esprit:mag?7:6,
+      charisme:rom?8:5,
+      volonte:rom?7:6,
+      mana:baseMana
+    },
+    baseRoll:rollInit,
+    rerollsLeft:5,
+    rerollsUsed:0,
+    rollLocked:false,
+    skills:generateBaseSkillsFromRoll(rollInit,s),
+    bag:getDefaultBag(s),
+    evolutions:rom?[]:["Éveil initial"]
+  };
+}
+
+function normalizeRpg(rawRpg, s){
+  var def=getDefaultRpg(s);
+  var src=(rawRpg&&typeof rawRpg==="object"&&!Array.isArray(rawRpg))?rawRpg:{};
+  var lvl=Math.max(1,Math.min(99,Math.round(Number(src.level)||def.level)));
+  var xp=Math.max(0,Math.round(Number(src.xp)||0));
+  var sp=Math.max(0,Math.round(Number(src.sp)||0));
+  var maxMana=Math.max(20,Math.round(Number(src.maxMana)||def.maxMana));
+  var mana=Math.max(0,Math.min(maxMana,Math.round(Number(src.mana!==undefined?src.mana:maxMana))));
+
+  var stObj={};
+  STAT_KEYS.forEach(function(k){
+    var v=Number(src.stats&&src.stats[k]);
+    stObj[k]=(!isNaN(v)&&isFinite(v))?Math.max(1,Math.min(40,Math.round(v))):def.stats[k];
+  });
+
+  var baseRoll=Math.max(1,Math.min(20,Math.round(Number(src.baseRoll)||def.baseRoll)));
+  var rerollsUsed=Math.max(0,Math.min(5,Math.round(Number(src.rerollsUsed)||0)));
+  var rerollsLeft=Math.max(0,5-rerollsUsed);
+  var rollLocked=Boolean(src.rollLocked)||(rerollsUsed>=5);
+
+  var skList=Array.isArray(src.skills)&&src.skills.length
+    ?src.skills.map(function(sk,idx){
+      if(!sk||typeof sk!=="object")return null;
+      return {
+        id:sk.id||("sk_"+idx),
+        branch:typeof sk.branch==="string"?sk.branch:"Base",
+        name:typeof sk.name==="string"?sk.name:"Compétence",
+        bonusStat:STAT_KEYS.indexOf(sk.bonusStat)>=0?sk.bonusStat:"esprit",
+        bonusVal:Math.max(0,Math.min(5,Math.round(Number(sk.bonusVal)||0))),
+        unlocked:Boolean(sk.unlocked),
+        desc:typeof sk.desc==="string"?sk.desc:""
+      };
+    }).filter(Boolean)
+    :def.skills;
+
+  var bagList=Array.isArray(src.bag)&&src.bag.length
+    ?src.bag.map(function(it,idx){
+      if(!it||typeof it!=="object")return null;
+      var sb={};
+      STAT_KEYS.forEach(function(k){
+        var bv=Number(it.statBoosts&&it.statBoosts[k]);
+        if(!isNaN(bv)&&isFinite(bv)&&bv!==0)sb[k]=Math.max(-10,Math.min(15,Math.round(bv)));
+      });
+      return {
+        id:it.id||("it_"+idx+"_"+Math.random().toString(36).slice(2,5)),
+        name:typeof it.name==="string"&&it.name.trim()?it.name.trim():"Objet",
+        category:typeof it.category==="string"&&it.category.trim()?it.category.trim():"Accessoire",
+        rarity:typeof it.rarity==="string"&&it.rarity.trim()?it.rarity.trim():"Commun",
+        equipped:Boolean(it.equipped),
+        edgePct:Math.max(0,Math.min(40,Math.round(Number(it.edgePct)||0))),
+        statBoosts:sb,
+        manaBoost:Math.max(0,Math.min(200,Math.round(Number(it.manaBoost)||0))),
+        manaRestore:Math.max(0,Math.min(200,Math.round(Number(it.manaRestore)||0))),
+        dmgPct:Math.max(0,Math.min(40,Math.round(Number(it.dmgPct)||0))),
+        desc:typeof it.desc==="string"?it.desc:""
+      };
+    }).filter(Boolean)
+    :def.bag;
+
+  var evList=Array.isArray(src.evolutions)
+    ?src.evolutions.map(function(x){return typeof x==="string"?x.trim():"";}).filter(Boolean).slice(0,12)
+    :def.evolutions.slice();
+
+  return {
+    level:lvl,
+    xp:xp,
+    sp:sp,
+    mana:mana,
+    maxMana:maxMana,
+    stats:stObj,
+    baseRoll:baseRoll,
+    rerollsLeft:rerollsLeft,
+    rerollsUsed:rerollsUsed,
+    rollLocked:rollLocked,
+    skills:skList,
+    bag:bagList,
+    evolutions:evList
+  };
+}
+
+function getXpNeededForLevel(level){
+  var lv=Math.max(1,Number(level)||1);
+  return Math.round(100*Math.pow(lv,1.25));
+}
+
+function getEquippedBonuses(rpg){
+  var statBonuses={force:0,agilite:0,esprit:0,charisme:0,volonte:0,mana:0};
+  var edgePctTotal=0;
+  var dmgPctTotal=0;
+  var manaMaxBonus=0;
+  if(!rpg||!Array.isArray(rpg.bag))return {statBonuses:statBonuses,edgePctTotal:0,dmgPctTotal:0,manaMaxBonus:0};
+
+  rpg.bag.forEach(function(it){
+    if(!it||!it.equipped)return;
+    edgePctTotal+=(Number(it.edgePct)||0);
+    dmgPctTotal+=(Number(it.dmgPct)||0);
+    manaMaxBonus+=(Number(it.manaBoost)||0);
+    if(it.statBoosts){
+      STAT_KEYS.forEach(function(k){
+        statBonuses[k]+=(Number(it.statBoosts[k])||0);
+      });
+    }
+  });
+
+  edgePctTotal=Math.min(45,edgePctTotal);
+  dmgPctTotal=Math.min(45,dmgPctTotal);
+  return {
+    statBonuses:statBonuses,
+    edgePctTotal:edgePctTotal,
+    dmgPctTotal:dmgPctTotal,
+    manaMaxBonus:manaMaxBonus
+  };
+}
+
+function getEffectiveStat(rpg, statKey){
+  if(!rpg||!rpg.stats)return 5;
+  var base=Number(rpg.stats[statKey]||5);
+  var eq=getEquippedBonuses(rpg);
+  return base+(eq.statBonuses[statKey]||0);
+}
+
+function getStatMod(rpg, statKey){
+  var eff=getEffectiveStat(rpg,statKey);
+  var baseMod=Math.floor((eff-5)/2);
+  var skMod=0;
+  if(rpg&&Array.isArray(rpg.skills)){
+    rpg.skills.forEach(function(sk){
+      if(sk.unlocked&&sk.bonusStat===statKey){
+        skMod+=(Number(sk.bonusVal)||0);
+      }
+    });
+  }
+  return baseMod+skMod;
+}
+
+function getEffectiveMaxMana(rpg){
+  if(!rpg)return 100;
+  var eq=getEquippedBonuses(rpg);
+  var lvlBonus=((rpg.level||1)-1)*8;
+  var manaStatBonus=Math.max(0,(getEffectiveStat(rpg,"mana")-5)*5);
+  return Math.max(20,(Number(rpg.maxMana)||100)+eq.manaMaxBonus+lvlBonus+manaStatBonus);
+}
+
+function calculateBalancedDamage(s, statKey, roll){
+  var rpg=s.rpg||getDefaultRpg(s);
+  var eq=getEquippedBonuses(rpg);
+  var mod=getStatMod(rpg,statKey);
+  var levelBonus=Math.round(((rpg.level||1)-1)*1.4);
+  var dieRoll=Math.floor(Math.random()*8)+1; // 1d8 équilibré
+  var raw=(dieRoll+mod+levelBonus)*1.25;
+  var pctFactor=1+((eq.edgePctTotal+eq.dmgPctTotal)/100);
+  var dmg=Math.max(4,Math.round(raw*pctFactor));
+
+  if(roll&&roll.crit==="crit-fail")return 0;
+  if(roll&&roll.crit==="crit-ok")return Math.round(dmg*1.85);
+  if(roll&&roll.outcome==="Échec")return Math.max(1,Math.round(dmg*0.25));
+  return dmg;
+}
+
+function getTaskDc(s, taskKey){
+  var diff=normalizeDiff(s&&s.difficulty);
+  var diffOffset={"Facile":-2,"Normal":0,"Difficile":2,"Démon":4}[diff]||0;
+  var taskBase={"simple":8,"moyen":12,"difficile":16,"heroique":20}[taskKey]||12;
+  var progBonus=Math.min(6,Math.floor(((s&&s.rpg&&s.rpg.level)||1)/5));
+  return Math.max(5,taskBase+diffOffset+progBonus);
+}
+
+function detectStatForAction(text, s){
+  var low=(text||"").toLowerCase();
+  if(isRomanceContext(s)){
+    if(["embrass","souri","avou","sédui","sedu","charme","compliment","déclar","declar","parle","dis"].some(function(k){return low.indexOf(k)>=0;}))return "charisme";
+    if(["remarqu","devin","observe","comprend","analyse","jalous"].some(function(k){return low.indexOf(k)>=0;}))return "esprit";
+    if(["esquiv","rattrap","cours","saut","évit","evit"].some(function(k){return low.indexOf(k)>=0;}))return "agilite";
+    if(["résist","resist","calme","tient","sang-froid"].some(function(k){return low.indexOf(k)>=0;}))return "volonte";
+    return "charisme";
+  }
+  if(["sort","magie","éther","ether","mana","incant","grimoire","foudre","feu magique"].some(function(k){return low.indexOf(k)>=0;}))return "mana";
+  if(["frapp","frappe","coup","épée","epee","poing","pouss","brise","attaque","charge"].some(function(k){return low.indexOf(k)>=0;}))return "force";
+  if(["esquiv","évit","evit","saut","cours","fuis","faufil","vise","lance"].some(function(k){return low.indexOf(k)>=0;}))return "agilite";
+  if(["analyse","trouve","fouill","lis","observe","piège","piege"].some(function(k){return low.indexOf(k)>=0;}))return "esprit";
+  if(["convainc","marchand","intimid","négoci","negoci","charme"].some(function(k){return low.indexOf(k)>=0;}))return "charisme";
+  return "volonte";
+}
+
+function performDiceRoll(s, actionText){
+  var modeEl=$("roll-mode");
+  var taskEl=$("task-diff");
+  var mode=(modeEl&&modeEl.value)||"auto";
+  var task=(taskEl&&taskEl.value)||"moyen";
+
+  if(mode==="none")return null;
+  var statKey=(mode==="auto")?detectStatForAction(actionText,s):mode;
+  if(STAT_KEYS.indexOf(statKey)===-1)statKey="esprit";
+
+  var d20=Math.floor(Math.random()*20)+1;
+  var mod=getStatMod(s.rpg,statKey);
+  var dc=getTaskDc(s,task);
+  var total=d20+mod;
+
+  var outcome="Réussite";
+  var crit="normal";
+  if(d20===20){
+    outcome="Réussite critique (20 naturel)";
+    crit="crit-ok";
+  }else if(d20===1){
+    outcome="Échec critique (1 naturel)";
+    crit="crit-fail";
+  }else if(total>=dc){
+    outcome="Réussite";
+  }else{
+    outcome="Échec";
+  }
+
+  var estDamage=calculateBalancedDamage(s,statKey,{outcome:outcome,crit:crit});
+
+  return {
+    statKey:statKey,
+    statLabel:STAT_LABELS[statKey]||statKey,
+    d20:d20,
+    mod:mod,
+    total:total,
+    dc:dc,
+    task:task,
+    outcome:outcome,
+    crit:crit,
+    estDamage:estDamage
+  };
+}
+
+function computeXpGain(s, xpEvent, threatTier, roll){
+  var ev=(xpEvent||"none").toLowerCase();
+  if(ev==="none"||ev==="aucun")return 0;
+
+  var tier=getThreatConfig(threatTier);
+  var base=tier.xpBase;
+  if(ev==="minor"||ev==="bond")base=Math.round(tier.xpBase*0.6);
+  else if(ev==="major"||ev==="milestone")base=Math.round(tier.xpBase*1.25);
+  else if(ev==="boss"||ev==="climax")base=Math.max(tier.xpBase,Math.round(tier.xpBase*1.6));
+
+  var diffMultMap={"Facile":0.85,"Normal":1.0,"Difficile":1.25,"Démon":1.55};
+  var dMult=diffMultMap[normalizeDiff(s.difficulty)]||1.0;
+
+  var lvl=(s.rpg&&s.rpg.level)||1;
+  var turnCount=Array.isArray(s.turns)?s.turns.length:0;
+  var arcBonus=1+((lvl-1)*0.12)+(Math.floor(turnCount/60)*0.1);
+
+  var rollMult=1.0;
+  if(roll){
+    if(roll.crit==="crit-ok")rollMult=1.3;
+    else if(roll.crit==="crit-fail")rollMult=0.45;
+    else if(roll.outcome==="Échec")rollMult=0.65;
+  }
+
+  return Math.max(5,Math.round(base*tier.xpMult*dMult*arcBonus*rollMult));
+}
+
+function grantXp(s, amount){
+  if(!s||!s.rpg||!amount||amount<=0)return [];
+  var leveled=[];
+  s.rpg.xp=(s.rpg.xp||0)+amount;
+  while(s.rpg.xp>=getXpNeededForLevel(s.rpg.level)){
+    s.rpg.xp-=getXpNeededForLevel(s.rpg.level);
+    s.rpg.level=(s.rpg.level||1)+1;
+    s.rpg.sp=(s.rpg.sp||0)+1;
+    var nextMax=getEffectiveMaxMana(s.rpg);
+    s.rpg.maxMana=nextMax;
+    s.rpg.mana=nextMax;
+    leveled.push(s.rpg.level);
+  }
+  return leveled;
+}
+
 function normalizeSave(raw){
   if(!raw||typeof raw!=="object")return null;
   var uni=(raw.uni||"Sans univers").trim()||"Sans univers";
@@ -318,7 +747,7 @@ function normalizeSave(raw){
   var normTurns=rawTurns.map(function(item){
     if(!item||typeof item!=="object")return null;
     var text=typeof item.t==="string"?item.t:(typeof item.txt==="string"?item.txt:"");
-    return {w:item.w==="y"?"y":"n",t:text};
+    return {w:item.w==="y"?"y":"n",t:text,roll:item.roll||null};
   }).filter(function(x){return x&&x.t.trim()!==""});
 
   var cleanRel={};
@@ -340,7 +769,19 @@ function normalizeSave(raw){
     });
   }
 
-  return {
+  var enemyObj=null;
+  if(raw.enemy&&typeof raw.enemy==="object"&&raw.enemy.name){
+    var eHpMax=Math.max(10,Math.round(Number(raw.enemy.hpMax)||100));
+    var eHp=Math.max(0,Math.min(eHpMax,Math.round(Number(raw.enemy.hp!==undefined?raw.enemy.hp:eHpMax))));
+    enemyObj={
+      name:String(raw.enemy.name).trim(),
+      tier:getThreatConfig(raw.enemy.tier).key,
+      hp:eHp,
+      hpMax:eHpMax
+    };
+  }
+
+  var baseObj={
     id:raw.id||makeId(),
     title:title,
     mediaType:(raw.mediaType==="jeu")?"jeu":"anime",
@@ -364,8 +805,11 @@ function normalizeSave(raw){
     turns:normTurns,
     rel:cleanRel,
     journal:Array.isArray(raw.journal)?raw.journal.filter(function(j){return typeof j==="string"&&j.trim()}):[],
-    world:typeof raw.world==="string"?raw.world:""
+    world:typeof raw.world==="string"?raw.world:"",
+    enemy:enemyObj
   };
+  baseObj.rpg=normalizeRpg(raw.rpg,baseObj);
+  return baseObj;
 }
 
 function applySetupMediaMode(mode){
@@ -410,29 +854,39 @@ function renderSceneSub(){
   var sub=$("scene-sub");
   if(!sub||!S)return;
   sub.innerHTML="";
-  var p1=document.createElement("span");
-  p1.className="pill";
-  p1.textContent="Lieu : "+(S.location||S.entry||"Non défini");
+  var rpg=S.rpg||getDefaultRpg(S);
+  var need=getXpNeededForLevel(rpg.level);
+  var effMaxMana=getEffectiveMaxMana(rpg);
 
-  var p2=document.createElement("span");
-  p2.className="pill";
-  p2.textContent="Niveau : "+(S.difficulty||"Normal");
+  var pLvl=document.createElement("span");
+  pLvl.className="pill";
+  pLvl.textContent="Niv."+rpg.level+" ("+rpg.xp+"/"+need+" XP · "+rpg.sp+" pt)";
 
-  var p3=document.createElement("span");
-  p3.className="pill";
-  p3.textContent="Rythme : "+(S.rhythm||"Évolutif").split("(")[0].trim();
+  var pMana=document.createElement("span");
+  pMana.className="pill";
+  pMana.textContent="Mana : "+rpg.mana+"/"+effMaxMana;
 
-  sub.appendChild(p1);
-  sub.appendChild(p2);
-  sub.appendChild(p3);
-
-  if(S.stakes){
-    var p4=document.createElement("span");
-    p4.className="pill";
-    p4.textContent="Enjeu : "+S.stakes.slice(0,55);
-    sub.appendChild(p4);
+  if(S.enemy&&!isRomanceContext(S)){
+    var pEnm=document.createElement("span");
+    pEnm.className="pill enemy";
+    var tCfg=getThreatConfig(S.enemy.tier);
+    pEnm.textContent=S.enemy.name+" ["+tCfg.label+"] : "+S.enemy.hp+"/"+S.enemy.hpMax+" PV";
+    sub.appendChild(pEnm);
   }
-}
+
+  var pDiff=document.createElement("span");
+  pDiff.className="pill";
+  pDiff.textContent="Diff : "+(S.difficulty||"Normal");
+
+  var pLoc=document.createElement("span");
+  pLoc.className="pill";
+  pLoc.textContent="Lieu : "+(S.location||S.entry||"Non défini");
+
+  sub.appendChild(pLvl);
+  sub.appendChild(pMana);
+  sub.appendChild(pDiff);
+  sub.appendChild(pLoc);
+  }
 
 function syncSendLabel(){
   var sd=$("sd"),inEl=$("in");
@@ -502,11 +956,22 @@ function refreshHome(){
   if(!meta||!btn)return;
   if(S){
     btn.disabled=false;
-    meta.textContent="Dernière partie : "+S.title+" · "+S.turns.length+" messages ("+(S.difficulty||"Normal")+")";
+    var lv=(S.rpg&&S.rpg.level)||1;
+    meta.textContent="Dernière partie : "+S.title+" · Niv."+lv+" · "+S.turns.length+" messages";
   }else{
     btn.disabled=true;
     meta.textContent="Aucune histoire commencée pour le moment.";
   }
+}
+
+function hideGameSubPanels(){
+  $("mem").style.display="none";
+  $("rpg").style.display="none";
+  $("log").style.display="flex";
+  $("quick-marks").style.display="flex";
+  $("bar").style.display="flex";
+  $("bm").textContent="Mémoire";
+  $("bpg").textContent="Fiche RPG";
 }
 
 function showView(mode){
@@ -517,6 +982,7 @@ function showView(mode){
   $("saves").style.display=(mode==="saves")?"block":"none";
 
   var inGame=(mode==="game");
+  $("bpg").style.display=inGame?"inline-block":"none";
   $("bm").style.display=inGame?"inline-block":"none";
   $("br").style.display=inGame?"inline-block":"none";
 
@@ -525,11 +991,7 @@ function showView(mode){
     if($("dir-in")&&S)$("dir-in").value=S.directive||"";
     if($("diff-in")&&S)$("diff-in").value=normalizeDiff(S.difficulty);
     renderSceneSub();
-    $("mem").style.display="none";
-    $("log").style.display="flex";
-    $("quick-marks").style.display="flex";
-    $("bar").style.display="flex";
-    $("bm").textContent="Mémoire";
+    hideGameSubPanels();
     confirmReset=false;
     $("br").textContent="Reset";
     syncSendLabel();
@@ -550,27 +1012,20 @@ function openSavesTab(tab){
 
 function getDifficultyRule(s){
   var diff=normalizeDiff(s.difficulty);
-  var uniText=((s.uni||"")+" "+(s.entry||"")+" "+(s.stakes||"")).toLowerCase();
-  var isRomanceOrCom=false;
-  ["romance","âme sœur","ames soeurs","100 petites amies","comédie","comedie","slice of life","tranche de vie","école","ecole","harem"].forEach(function(kw){
-    if(uniText.indexOf(kw)>=0)isRomanceOrCom=true;
-  });
+  var rom=isRomanceContext(s);
 
   var baseRules={
-    "Facile":"Adversaires et personnages ont des réactions accessibles, laissent des ouvertures visibles, hésitent ou sous-estiment parfois le joueur ; les revers restent légers et récupérables.",
-    "Normal":"Réactions réalistes et cohérentes : chaque personnage agit selon sa logique, son expérience et l'environnement, avec des risques clairs mais des marges d'action intelligentes.",
-    "Difficile":"IA tactique et exigeante : les adversaires lisent les ouvertures, exploitent le décor et les failles, ne pardonnent pas l'imprudence et imposent de vrais coûts.",
-    "Démon":"IA impitoyable et redoutable : anticipation rapide, pression constante, exploitation sans faille de l'environnement, des états et des erreurs, conséquences lourdes et durables."
+    "Facile":"Réactions accessibles, ouvertures visibles et revers modérés ; progression fluide.",
+    "Normal":"Réactions réalistes et cohérentes : chaque personnage agit selon sa logique, son rang, le décor et la difficulté.",
+    "Difficile":"IA tactique et exigeante : exploite ouvertures, erreurs et environnement ; les menaces et enjeux pèsent davantage.",
+    "Démon":"IA impitoyable et redoutable : pression constante, anticipation rapide et conséquences lourdes."
   };
 
-  var domainNote="";
-  if(isRomanceOrCom){
-    domainNote=" Adapte la dureté aux codes d'un univers de romance/comédie : la pression se traduit par des situations excessives, jalousies, tensions émotionnelles, dilemmes, quiproquos et réactions vives sans forcer une boucherie gratuite hors-sujet.";
-  }else if(s.mediaType==="jeu"){
-    domainNote=" Applique cette difficulté aux règles du jeu/univers : gestion de l'espace, patterns, ressources, risques tactiques et conséquences concrètes.";
-  }else{
-    domainNote=" Applique cette difficulté à l'intensité de la scène et aux affrontements/tensions de l'anime selon ce qui est cohérent avec le décor et l'instant.";
-  }
+  var domainNote=rom
+    ?" Adapte cette difficulté à un univers romance/social : pression émotionnelle, jalousies, quiproquos et résistance des personnages."
+    :(s.mediaType==="jeu"
+      ?" Applique cette difficulté aux règles du jeu/univers : tactique, placement, ressources, PV et évolutions."
+      :" Applique cette difficulté à l'intensité de la scène, aux affrontements/magie et à la mise en scène de l'anime.");
 
   return "Niveau de difficulté ["+diff+"] : "+baseRules[diff]+domainNote;
 }
@@ -596,10 +1051,13 @@ function buildRelContext(s, actionText){
       :"";
     return k+" ["+pres+st+", confiance "+(o.confiance||0)+"]: "+(o.avis||"")+mom;
   }).join(" || ");
-  }
+}
 
-function prompt_(actionText, rewriteAngle){
+function prompt_(actionText, rewriteAngle, roll){
   var s=S||{};
+  var rpg=s.rpg||getDefaultRpg(s);
+  var eq=getEquippedBonuses(rpg);
+  var effMaxMana=getEffectiveMaxMana(rpg);
   var recentTurns=(Array.isArray(s.turns)?s.turns.slice(-10):[]).map(function(item){
     var who=(item.w==="y")?(s.name||"Joueur"):"Némésis";
     return who+" : "+turnText(item);
@@ -608,44 +1066,56 @@ function prompt_(actionText, rewriteAngle){
   var journalSummary=(Array.isArray(s.journal)?s.journal.slice(-6):[]).join(" | ");
   var flagsSummary=(Array.isArray(s.flags)&&s.flags.length)?s.flags.join(", "):"Aucun état particulier.";
   var secretsSummary=(Array.isArray(s.secrets)&&s.secrets.length)?s.secrets.join(" | "):"Aucun secret verrouillé.";
-  var modeRule=(s.mediaType==="jeu")
-    ?"Mode Jeu vidéo : gère zones, environnement exploitable, objectifs/quêtes, factions, réputation, choix de route et règles du jeu avec réalisme."
-    :"Mode Anime / Manga : gère scènes, tensions émotionnelles, personnalités canoniques, pouvoirs, mise en scène et arcs narratifs.";
+  var eqItems=Array.isArray(rpg.bag)?rpg.bag.filter(function(x){return x.equipped;}).map(function(x){
+    return x.name+(x.edgePct?(" [Arête +"+x.edgePct+"%]"):"");
+  }).join(", "):"";
+  var skSummary=(Array.isArray(rpg.skills)?rpg.skills.filter(function(x){return x.unlocked;}).map(function(x){return x.name;}).join(", "):"");
+
+  var statsStr=STAT_KEYS.map(function(k){
+    return STAT_LABELS[k]+" "+getEffectiveStat(rpg,k)+" (mod "+getStatMod(rpg,k)+")";
+  }).join(", ");
+
+  var enemyStr=(s.enemy&&!isRomanceContext(s))
+    ?("Adversaire actif : "+s.enemy.name+" (Rang "+getThreatConfig(s.enemy.tier).label+", "+s.enemy.hp+"/"+s.enemy.hpMax+" PV)")
+    :"Aucun adversaire actif en combat.";
+
+  var rollBlock=roll
+    ?("RÉSULTAT DU JET DE DÉ : "+roll.statLabel+" -> d20("+roll.d20+") "+(roll.mod>=0?("+"+roll.mod):roll.mod)+" = "+roll.total+" / Seuil "+roll.dc+" -> "+roll.outcome+" (dégâts estimés : "+roll.estDamage+", arête/dégâts bonus : +"+(eq.edgePctTotal+eq.dmgPctTotal)+"%).")
+    :"Aucun jet de dé tiré pour cette entrée.";
 
   var rewriteInstruction=rewriteAngle
-    ?("MODE RÉÉCRITURE CIBLÉE : réécris cette suite avec l'angle suivant -> "+rewriteAngle+". Garde la continuité des faits, du lieu et des personnages.")
+    ?("MODE RÉÉCRITURE CIBLÉE : réécris cette suite avec l'angle suivant -> "+rewriteAngle+".")
     :"";
 
   return [
     "Tu es Némésis, moteur narratif d'un RPG interactif en français.",
-    modeRule,
+    (s.mediaType==="jeu")?"Mode Jeu vidéo : gère zones, quêtes, équipements, PV, tactique et règles du jeu.":"Mode Anime / Manga : gère scènes, émotions, pouvoirs/magie, arcs et mise en scène.",
     getDifficultyRule(s),
-    "Rythme de scène souhaité : "+(s.rhythm||"Évolutif (suit la scène et l'univers)")+". Adapte la cadence des phrases et l'intensité à l'environnement et à l'instant (vif dans l'urgence, posé ou chargé de sous-texte dans les moments calmes).",
-    "Moteur indomptable :",
-    "- Résistance psychologique : les personnages ne cèdent pas facilement à la persuasion, à l'intimidation ou aux aveux sans raison crédible, rapport de force ou lien solide.",
-    "- Conséquences & environnement : chaque action a un impact concret sur le décor (espace, bruit, lumière, obstacles), les états/blessures et les opportunités ou risques suivants.",
-    "- Asymétrie & secrets : respecte ce que chaque personnage sait, ignore ou cache ; glisse des indices ou non-dits cohérents au lieu de tout dévoiler trop tôt.",
-    "- Anti-clichés : évite les formules creuses, les répétitions d'images ou de fins dramatiques artificielles ; montre par l'action, les gestes et les répliques.",
-    "- Règles de base : respecte la fiche du joueur, n'impose jamais de paroles ou décisions à la place du joueur, et ne fais pas intervenir un personnage absent sans arrivée justifiée.",
-    "- Conventions : *astérisques* = gestes/actions/postures ; guillemets ou texte hors astérisques = paroles/répliques ; [HRP : ...] = consigne hors-RP du joueur à appliquer pour la mise en scène sans l'intégrer telle quelle comme parole d'un personnage.",
-    "- Style demandé : "+(s.style||"Immersion cinématographique équilibrée")+" | Longueur cible : "+(s.length||"Équilibrée (1 à 2 paragraphes vivants)")+".",
+    "Rythme de scène : "+(s.rhythm||"Évolutif (suit la scène et l'univers)")+".",
+    "Rangs de menace possibles : sbire, notable, commandant, fleau, mythique. Si une action inflige des dégâts ou affronte un ennemi/boss, indique enemy_name, enemy_tier et enemy_hp_delta (négatif pour les dégâts infligés, ou nouveau nom/PV si un boss apparaît).",
+    "Moteur indomptable : résistance psychologique crédible, conséquences concrètes sur le décor et l'état, respect des équipements/compétences/secrets, anti-clichés, jamais de paroles/choix imposés au joueur.",
+    "Conventions : *astérisques* = gestes/actions ; guillemets = paroles ; [HRP : ...] = consigne hors-RP.",
+    "Style : "+(s.style||"Immersion cinématographique équilibrée")+" | Longueur : "+(s.length||"Équilibrée (1 à 2 paragraphes vivants)")+".",
     rewriteInstruction,
-    s.directive?("Directive active de scène : "+s.directive):"",
-    "Univers : "+(s.uni||"Libre")+" | Moment : "+(s.entry||"Début")+" | Lieu actuel : "+(s.location||"Non précisé"),
+    s.directive?("Directive active : "+s.directive):"",
+    "Univers : "+(s.uni||"Libre")+" | Moment : "+(s.entry||"Début")+" | Lieu : "+(s.location||"Non précisé"),
     s.stakes?("Enjeu actif : "+s.stakes):"",
-    "Secrets / dettes en jeu : "+secretsSummary,
-    "Joueur : "+(s.name||"Inconnu")+" ("+(s.role||"Aventurier")+")"+(s.desc?" — "+s.desc:""),
-    "États / blessures / contraintes actifs : "+flagsSummary,
+    "Secrets / dettes : "+secretsSummary,
+    "Fiche RPG ("+(s.name||"Inconnu")+", Niv."+rpg.level+", Mana "+rpg.mana+"/"+effMaxMana+") : "+statsStr,
+    enemyStr,
+    "Équipement porté : "+(eqItems||"Aucun")+(skSummary?(" | Compétences : "+skSummary):""),
+    "États / blessures : "+flagsSummary,
     "État du monde : "+(s.world||"Inchangé."),
     s.recap?("Résumé scènes anciennes : "+s.recap):"",
     "Relations & moments clés : "+buildRelContext(s,actionText),
     "Journal récent : "+(journalSummary||"Aucun."),
     recentTurns?"Historique récent :\n"+recentTurns:"Début de partie.",
+    rollBlock,
     "Entrée actuelle du joueur : "+actionText,
     "Réponds UNIQUEMENT avec un objet JSON valide respectant exactement ce schéma :",
-    '{"narration":"texte narratif vivant en français (obligatoire)","location":"lieu actuel ou vide","stakes":"enjeu immédiat de la scène ou vide","secret_update":"nouveau secret/dette à retenir ou vide","flags":["état actif"],"rel_updates":{"Nom":{"confiance":-100,"avis":"court avis","statut":"rôle/attitude","present":true,"moment_cle":"promesse ou moment marquant ou vide"}},"world":"nouvel état du monde ou vide","journal_entry":"fait marquant court ou vide"}'
+    '{"narration":"texte narratif vivant en français (obligatoire)","location":"lieu actuel ou vide","stakes":"enjeu immédiat ou vide","secret_update":"secret/dette ou vide","xp_event":"none|minor|normal|major|boss|bond|milestone|climax","threat_tier":"sbire|notable|commandant|fleau|mythique","mana_delta":0,"enemy_name":"","enemy_tier":"sbire|notable|commandant|fleau|mythique","enemy_hp_delta":0,"evolution_unlocked":"","flags":["état actif"],"rel_updates":{"Nom":{"confiance":-100,"avis":"court avis","statut":"rôle/attitude","present":true,"moment_cle":"promesse ou moment marquant ou vide"}},"world":"nouvel état du monde ou vide","journal_entry":"fait marquant court ou vide"}'
   ].filter(Boolean).join("\n");
-}
+  }
 
 function parseJsonLoose(rawText){
   if(!rawText||typeof rawText!=="string")return {narration:"La scène se poursuit..."};
@@ -776,19 +1246,18 @@ async function maybeUpdateRecap(){
   }catch(e){}
 }
 
-function applyResult(res){
+function applyResult(res, roll){
   if(!S)return;
+  if(!S.rpg)S.rpg=normalizeRpg(null,S);
   var obj=(res&&typeof res==="object"&&!Array.isArray(res))?res:{narration:String(res||"")};
   var narr=(typeof obj.narration==="string"&&obj.narration.trim())?obj.narration.trim():"La scène se poursuit...";
 
   if(typeof obj.location==="string"&&obj.location.trim()){
     S.location=obj.location.trim();
   }
-
   if(typeof obj.stakes==="string"&&obj.stakes.trim()){
     S.stakes=obj.stakes.trim();
   }
-
   if(typeof obj.secret_update==="string"&&obj.secret_update.trim()){
     var secClean=obj.secret_update.trim();
     if(!Array.isArray(S.secrets))S.secrets=[];
@@ -797,10 +1266,73 @@ function applyResult(res){
       if(S.secrets.length>15)S.secrets=S.secrets.slice(-15);
     }
   }
-
   if(Array.isArray(obj.flags)){
     var cleanFlags=obj.flags.map(function(f){return typeof f==="string"?f.trim():"";}).filter(Boolean).slice(0,12);
     if(cleanFlags.length)S.flags=cleanFlags;
+  }
+
+  var effMaxMana=getEffectiveMaxMana(S.rpg);
+  var mDelta=Number(obj.mana_delta);
+  if(!isNaN(mDelta)&&isFinite(mDelta)&&mDelta!==0){
+    var clampedMana=Math.max(-45,Math.min(45,Math.round(mDelta)));
+    S.rpg.mana=Math.max(0,Math.min(effMaxMana,(S.rpg.mana||effMaxMana)+clampedMana));
+  }else if(roll&&roll.statKey==="mana"&&roll.outcome.indexOf("Réussite")===0){
+    S.rpg.mana=Math.max(0,S.rpg.mana-8);
+  }
+
+  var metaNotes=[];
+
+  if(!isRomanceContext(S)&&typeof obj.enemy_name==="string"&&obj.enemy_name.trim()){
+    var eName=obj.enemy_name.trim();
+    var tCfg=getThreatConfig(obj.enemy_tier||obj.threat_tier);
+    var diffHpMult={"Facile":0.8,"Normal":1.0,"Difficile":1.3,"Démon":1.65}[normalizeDiff(S.difficulty)]||1.0;
+    var computedMaxHp=Math.max(20,Math.round(tCfg.hpBase*diffHpMult));
+
+    if(!S.enemy||S.enemy.name.toLowerCase()!==eName.toLowerCase()){
+      S.enemy={
+        name:eName,
+        tier:tCfg.key,
+        hpMax:computedMaxHp,
+        hp:computedMaxHp
+      };
+    }else{
+      S.enemy.tier=tCfg.key;
+      S.enemy.hpMax=Math.max(S.enemy.hpMax||computedMaxHp,computedMaxHp);
+    }
+
+    var hpDelta=Number(obj.enemy_hp_delta);
+    var dmgApplied=(!isNaN(hpDelta)&&isFinite(hpDelta)&&hpDelta<0)
+      ?Math.abs(Math.round(hpDelta))
+      :(roll?roll.estDamage:0);
+
+    if(dmgApplied>0){
+      var capDmg=Math.min(dmgApplied,Math.max(6,Math.round(S.enemy.hpMax*0.55)));
+      S.enemy.hp=Math.max(0,S.enemy.hp-capDmg);
+      metaNotes.push("-"+capDmg+" PV sur "+S.enemy.name+" ("+S.enemy.hp+"/"+S.enemy.hpMax+")");
+      if(S.enemy.hp<=0){
+        metaNotes.push(S.enemy.name+" vaincu !");
+        S.enemy=null;
+      }
+    }
+  }
+
+  if(typeof obj.evolution_unlocked==="string"&&obj.evolution_unlocked.trim()){
+    var evName=obj.evolution_unlocked.trim();
+    if(!Array.isArray(S.rpg.evolutions))S.rpg.evolutions=[];
+    if(S.rpg.evolutions.indexOf(evName)===-1){
+      S.rpg.evolutions.push(evName);
+      if(S.rpg.evolutions.length>12)S.rpg.evolutions=S.rpg.evolutions.slice(-12);
+    }
+  }
+
+  var tierForXp=(S.enemy&&S.enemy.tier)?S.enemy.tier:(obj.enemy_tier||obj.threat_tier||"notable");
+  var xpGain=computeXpGain(S,obj.xp_event,tierForXp,roll);
+  var levelsGained=grantXp(S,xpGain);
+
+  if(xpGain>0)metaNotes.push("+"+xpGain+" XP");
+  if(levelsGained.length)metaNotes.push("Niveau "+levelsGained[levelsGained.length-1]+" atteint (+1 pt de compétence)");
+  if(metaNotes.length){
+    narr=narr+"\n\n["+metaNotes.join(" · ")+"]";
   }
 
   if(obj.rel_updates&&typeof obj.rel_updates==="object"&&!Array.isArray(obj.rel_updates)){
@@ -833,7 +1365,7 @@ function applyResult(res){
         moments:prevMoments
       };
     });
-  }
+    }
 
   if(typeof obj.world==="string"&&obj.world.trim()){
     S.world=obj.world.trim();
@@ -846,7 +1378,7 @@ function applyResult(res){
     }
   }
 
-  var turnObj={w:"n",t:narr};
+  var turnObj={w:"n",t:narr,roll:null};
   S.turns.push(turnObj);
   saveDB();
   renderLog();
@@ -866,6 +1398,7 @@ async function regenerateLastTurn(rewriteAngle){
     }
   }
   var actionForPrompt=prevUserTurn?turnText(prevUserTurn):"Poursuis la scène de façon alternative et cohérente.";
+  var prevRoll=(prevUserTurn&&prevUserTurn.roll)?prevUserTurn.roll:null;
 
   S.turns.pop();
   saveDB();
@@ -880,9 +1413,9 @@ async function regenerateLastTurn(rewriteAngle){
   busy=true;
   var wait=add("t",rewriteAngle?("Némésis réécrit ("+rewriteAngle+").."):("Némésis tente une autre suite.."));
   try{
-    var res=await ask(prompt_(actionForPrompt,rewriteAngle||""));
+    var res=await ask(prompt_(actionForPrompt,rewriteAngle||"",prevRoll));
     if(wait&&wait.remove)wait.remove();
-    applyResult(res);
+    applyResult(res,prevRoll);
   }catch(err){
     if(wait&&wait.remove)wait.remove();
     add("t","Erreur lors de la régénération ("+formatApiError(err)+")");
@@ -894,6 +1427,15 @@ async function regenerateLastTurn(rewriteAngle){
 function add(kind,text,turnObj){
   var d=document.createElement("div");
   d.className="m "+(kind==="y"?"y":(kind==="t"?"t":"n"));
+
+  if(kind==="y"&&turnObj&&turnObj.roll){
+    var r=turnObj.roll;
+    var badge=document.createElement("span");
+    badge.className="roll-badge "+(r.crit||"");
+    var sign=r.mod>=0?("+"+r.mod):String(r.mod);
+    badge.textContent="🎲 "+r.statLabel+" : d20("+r.d20+") "+sign+" = "+r.total+" / Seuil "+r.dc+" → "+r.outcome;
+    d.appendChild(badge);
+  }
 
   var txtSpan=document.createElement("span");
   txtSpan.textContent=text;
@@ -981,7 +1523,7 @@ async function editTurnAt(index,newText){
   if(!S||busy||index<0||index>=S.turns.length)return;
 
   S.turns=S.turns.slice(0,index);
-  var editedTurn={w:"y",t:newText};
+  var editedTurn={w:"y",t:newText,roll:null};
   S.turns.push(editedTurn);
   saveDB();
   renderLog();
@@ -997,7 +1539,7 @@ async function editTurnAt(index,newText){
   try{
     var res=await ask(prompt_(newText));
     if(wait&&wait.remove)wait.remove();
-    applyResult(res);
+    applyResult(res,null);
   }catch(err){
     if(wait&&wait.remove)wait.remove();
     add("t","Erreur lors de la réécriture ("+formatApiError(err)+")");
@@ -1014,12 +1556,235 @@ function renderLog(){
   });
 }
 
+function renderRpg(){
+  var box=$("rpg");box.innerHTML="";
+  if(!S)return;
+  if(!S.rpg)S.rpg=normalizeRpg(null,S);
+  var rpg=S.rpg;
+  var need=getXpNeededForLevel(rpg.level);
+  var effMaxMana=getEffectiveMaxMana(rpg);
+  var eqBonuses=getEquippedBonuses(rpg);
+
+  var top=document.createElement("h3");
+  top.textContent=S.name+" · Niv."+rpg.level+" ("+rpg.xp+"/"+need+" XP) · Mana "+rpg.mana+"/"+effMaxMana+" · "+rpg.sp+" pt(s)";
+  box.appendChild(top);
+
+  var xpBar=document.createElement("div");xpBar.className="bar";
+  var xpFill=document.createElement("i");
+  xpFill.style.width=Math.min(100,Math.round((rpg.xp/Math.max(1,need))*100))+"%";
+  xpBar.appendChild(xpFill);
+  box.appendChild(xpBar);
+
+  var stGrid=document.createElement("div");stGrid.className="row6";
+  STAT_KEYS.forEach(function(sk){
+    var cell=document.createElement("div");cell.className="stat-box";
+    var sm=document.createElement("small");sm.textContent=STAT_LABELS[sk];
+    var valB=document.createElement("b");
+    var eff=getEffectiveStat(rpg,sk);
+    var mod=getStatMod(rpg,sk);
+    valB.textContent=eff+" ("+(mod>=0?("+"+mod):mod)+")";
+    cell.appendChild(sm);cell.appendChild(valB);
+    if(rpg.sp>0){
+      var upB=document.createElement("button");
+      upB.className="sm p";
+      upB.style.marginTop="4px";
+      upB.style.padding="2px 6px";
+      upB.style.fontSize="11px";
+      upB.textContent="+1";
+      upB.onclick=function(){
+        rpg.stats[sk]=(rpg.stats[sk]||5)+1;
+        rpg.sp=Math.max(0,rpg.sp-1);
+        rpg.maxMana=getEffectiveMaxMana(rpg);
+        saveDB();renderRpg();
+      };
+      cell.appendChild(upB);
+    }
+    stGrid.appendChild(cell);
+  });
+  box.appendChild(stGrid);
+
+  var rollBox=document.createElement("div");rollBox.className="r";rollBox.style.marginTop="12px";
+  var rollTitle=document.createElement("b");
+  rollTitle.textContent="Tirage initial des compétences de base (Dé 1–20 · "+rpg.rerollsLeft+"/5 relance(s))";
+  var rollSub=document.createElement("small");
+  rollSub.textContent="Dé actuel : "+rpg.baseRoll+"/20 · Arête/dégâts bonus équipés : +"+(eqBonuses.edgePctTotal+eqBonuses.dmgPctTotal)+"%"+(rpg.rollLocked?" · Verrouillé (5 relances atteintes)":"");
+
+  var rollBtn=document.createElement("button");
+  rollBtn.className="sm p";
+  rollBtn.style.marginTop="8px";
+  rollBtn.disabled=Boolean(rpg.rollLocked);
+  rollBtn.textContent=rpg.rollLocked
+    ?"Tirage verrouillé (5/5 relances)"
+    :(rpg.rerollsUsed===0?"Lancer le dé (1–20)":"Relancer le dé ("+rpg.rerollsLeft+" restante(s))");
+  rollBtn.onclick=function(){
+    if(rpg.rollLocked)return;
+    var nextRoll=Math.floor(Math.random()*20)+1;
+    rpg.baseRoll=nextRoll;
+    if(rpg.rerollsUsed<5){
+      rpg.rerollsUsed+=1;
+      rpg.rerollsLeft=Math.max(0,5-rpg.rerollsUsed);
+      if(rpg.rerollsUsed>=5)rpg.rollLocked=true;
+    }
+    rpg.skills=generateBaseSkillsFromRoll(nextRoll,S);
+    saveDB();renderRpg();
+  };
+  rollBox.appendChild(rollTitle);rollBox.appendChild(rollSub);rollBox.appendChild(rollBtn);
+  box.appendChild(rollBox);
+
+  var hSk=document.createElement("h3");hSk.textContent="Compétences de base ("+S.uni+")";box.appendChild(hSk);
+  (rpg.skills||[]).forEach(function(sk){
+    var card=document.createElement("div");
+    card.className="skill-card"+(sk.unlocked?" unlocked":"");
+    var bName=document.createElement("strong");
+    bName.textContent=sk.name+" ("+sk.branch+")";
+    var desc=document.createElement("small");
+    desc.style.display="block";desc.style.marginTop="3px";desc.style.color="var(--mu)";
+    desc.textContent=sk.desc+(sk.unlocked?" · Actif":" · Débloqué au tirage supérieur");
+    card.appendChild(bName);card.appendChild(desc);
+    box.appendChild(card);
+  });
+
+  var hBag=document.createElement("h3");hBag.textContent="Sac d'équipement, Arêtes (%) & Accessoires";box.appendChild(hBag);
+  (rpg.bag||[]).forEach(function(it,idx){
+    var card=document.createElement("div");
+    card.className="bag-card"+(it.equipped?" equipped":"");
+    var topRow=document.createElement("div");
+    topRow.style.display="flex";topRow.style.justifyContent="space-between";topRow.style.alignItems="center";topRow.style.gap="8px";
+    var nm=document.createElement("strong");
+    nm.textContent=it.name+" · "+it.category+(it.edgePct>0?(" [Arête +"+it.edgePct+"%]"):"");
+    topRow.appendChild(nm);
+
+    var actRow=document.createElement("div");actRow.style.display="flex";actRow.style.gap="6px";
+    if(it.manaRestore>0){
+      var useBtn=document.createElement("button");
+      useBtn.className="sm p";
+      useBtn.textContent="Boire (+"+it.manaRestore+" Mana)";
+      useBtn.onclick=function(){
+        var curMax=getEffectiveMaxMana(rpg);
+        rpg.mana=Math.min(curMax,(rpg.mana||0)+it.manaRestore);
+        rpg.bag.splice(idx,1);
+        saveDB();renderRpg();
+      };
+      actRow.appendChild(useBtn);
+    }else{
+      var eqBtn=document.createElement("button");
+      eqBtn.className=it.equipped?"sm":"sm p";
+      eqBtn.textContent=it.equipped?"Retirer":"Équiper";
+      eqBtn.onclick=function(){
+        it.equipped=!it.equipped;
+        rpg.maxMana=getEffectiveMaxMana(rpg);
+        rpg.mana=Math.min(rpg.maxMana,rpg.mana);
+        saveDB();renderRpg();
+      };
+      actRow.appendChild(eqBtn);
+    }
+
+    if(it.category==="Arme"){
+      var sharpBtn=document.createElement("button");
+      sharpBtn.className="sm";
+      sharpBtn.textContent="Affûter +5%";
+      sharpBtn.disabled=(it.edgePct||0)>=40;
+      sharpBtn.onclick=function(){
+        it.edgePct=Math.min(40,(it.edgePct||0)+5);
+        saveDB();renderRpg();
+      };
+      actRow.appendChild(sharpBtn);
+    }
+    topRow.appendChild(actRow);
+    card.appendChild(topRow);
+
+    var boostParts=[];
+    if(it.statBoosts){
+      STAT_KEYS.forEach(function(k){
+        if(it.statBoosts[k])boostParts.push((it.statBoosts[k]>0?"+":"")+it.statBoosts[k]+" "+STAT_LABELS[k]);
+      });
+    }
+    if(it.manaBoost)boostParts.push("+"+it.manaBoost+" Mana max");
+    if(it.dmgPct)boostParts.push("+"+it.dmgPct+"% dégâts");
+    var sub=document.createElement("small");
+    sub.style.display="block";sub.style.marginTop="4px";sub.style.color="var(--mu)";
+    sub.textContent=(boostParts.length?boostParts.join(" · ")+" — ":"")+it.desc;
+    card.appendChild(sub);
+    box.appendChild(card);
+  });
+
+  var addBox=document.createElement("div");addBox.className="r";
+  var addRow1=document.createElement("div");addRow1.className="inline-row";
+  var nIn=document.createElement("input");nIn.placeholder="Nom (ex : Cape d'ombre, Talisman...)";
+  var cSel=document.createElement("select");
+  ["Arme","Cape","Gants","Chaussures","Écharpe","Collier","Talisman","Bague","Consommable Mana"].forEach(function(cat){
+    var op=document.createElement("option");op.value=cat;op.textContent=cat;cSel.appendChild(op);
+  });
+  var addRow2=document.createElement("div");addRow2.className="inline-row";
+  var sSel=document.createElement("select");
+  STAT_KEYS.forEach(function(k){
+    var op=document.createElement("option");op.value=k;op.textContent="Boost +1 "+STAT_LABELS[k];sSel.appendChild(op);
+  });
+  var mRestoreIn=document.createElement("input");mRestoreIn.type="number";mRestoreIn.placeholder="Soin Mana (ex: 30)";
+  var addItemBtn=document.createElement("button");addItemBtn.className="sm p";addItemBtn.textContent="+ Ajouter au sac";
+  addItemBtn.onclick=function(){
+    var itemName=(nIn.value||"").trim();
+    if(!itemName)return;
+    var catVal=cSel.value;
+    var mrVal=Math.max(0,Math.round(Number(mRestoreIn.value)||0));
+    var sb={};
+    if(catVal!=="Consommable Mana")sb[sSel.value]=1;
+    rpg.bag.push({
+      id:"it_"+Date.now(),
+      name:itemName,
+      category:catVal,
+      rarity:"Personnalisé",
+      equipped:catVal!=="Consommable Mana",
+      edgePct:catVal==="Arme"?5:0,
+      statBoosts:sb,
+      manaBoost:catVal==="Collier"||catVal==="Talisman"?15:0,
+      manaRestore:mrVal,
+      dmgPct:0,
+      desc:catVal==="Consommable Mana"?("Restaure "+mrVal+" Mana"):("Objet ajouté dans "+S.uni+".")
+    });
+    saveDB();renderRpg();
+  };
+  addRow1.appendChild(nIn);addRow1.appendChild(cSel);
+  addRow2.appendChild(sSel);addRow2.appendChild(mRestoreIn);addRow2.appendChild(addItemBtn);
+  addBox.appendChild(addRow1);addBox.appendChild(addRow2);
+  box.appendChild(addBox);
+  }
+
 function renderMem(){
   var m=$("mem");m.innerHTML="";
   if(!S)return;
   var hTop=document.createElement("h3");
   hTop.textContent="Histoire : "+S.title+" ("+S.uni+" · "+(S.mediaType==="jeu"?"Jeu vidéo":"Anime")+" · "+(S.difficulty||"Normal")+")";
   m.appendChild(hTop);
+
+  if(!isRomanceContext(S)){
+    var hEnm=document.createElement("h3");hEnm.textContent="Adversaire / Boss actif (5 rangs de menace)";m.appendChild(hEnm);
+    var enmBox=document.createElement("div");enmBox.className="r";
+    var enmNameIn=document.createElement("input");
+    enmNameIn.value=(S.enemy&&S.enemy.name)||"";
+    enmNameIn.placeholder="Ex : Acnologia, Raditz, Garde...";
+    var enmTierSel=document.createElement("select");enmTierSel.style.marginTop="8px";
+    THREAT_TIERS.forEach(function(t){
+      var op=document.createElement("option");
+      op.value=t.key;
+      op.textContent=t.label+" (base "+t.hpBase+" PV)";
+      if(S.enemy&&S.enemy.tier===t.key)op.selected=true;
+      enmTierSel.appendChild(op);
+    });
+    var enmSaveBtn=document.createElement("button");enmSaveBtn.className="sm p";enmSaveBtn.style.marginTop="8px";
+    enmSaveBtn.textContent="Définir / Mettre à jour l'adversaire";
+    enmSaveBtn.onclick=function(){
+      var nmVal=(enmNameIn.value||"").trim();
+      if(!nmVal){S.enemy=null;saveDB();renderMem();return;}
+      var cfg=getThreatConfig(enmTierSel.value);
+      var diffHpMult={"Facile":0.8,"Normal":1.0,"Difficile":1.3,"Démon":1.65}[normalizeDiff(S.difficulty)]||1.0;
+      var maxHp=Math.max(20,Math.round(cfg.hpBase*diffHpMult));
+      S.enemy={name:nmVal,tier:cfg.key,hpMax:maxHp,hp:maxHp};
+      saveDB();renderMem();renderSceneSub();
+    };
+    enmBox.appendChild(enmNameIn);enmBox.appendChild(enmTierSel);enmBox.appendChild(enmSaveBtn);
+    m.appendChild(enmBox);
+  }
 
   var hLoc=document.createElement("h3");hLoc.textContent="Scène, Enjeu & États actifs";m.appendChild(hLoc);
   var locBox=document.createElement("div");locBox.className="r";
@@ -1282,7 +2047,8 @@ function renderSaves(){
         var bdg=document.createElement("span");bdg.className="badge";bdg.textContent="Active";tEl.appendChild(bdg);
       }
       var mEl=document.createElement("div");mEl.className="save-meta";
-      mEl.textContent="Date : "+(item.updatedAt||item.createdAt)+" · "+item.turns.length+" messages · "+(item.difficulty||"Normal")+" · Rôle : "+item.name;
+      var lv=(item.rpg&&item.rpg.level)||1;
+      mEl.textContent="Date : "+(item.updatedAt||item.createdAt)+" · Niv."+lv+" · "+item.turns.length+" messages · "+(item.difficulty||"Normal")+" · Rôle : "+item.name;
       tDiv.appendChild(tEl);tDiv.appendChild(mEl);top.appendChild(tDiv);card.appendChild(top);
 
       var acts=document.createElement("div");acts.className="save-actions";
@@ -1332,9 +2098,9 @@ async function start(){
     busy=true;
     var wait=add("t","Ouverture de l'histoire..");
     try{
-      var res=await ask(prompt_("Démarre l'histoire à l'instant d'arrivée indiqué et présente la première scène."));
+      var res=await ask(prompt_("Démarre l'histoire à l'instant d'arrivée indiqué et présente la première scène.", "", null));
       if(wait&&wait.remove)wait.remove();
-      applyResult(res);
+      applyResult(res,null);
     }catch(err){
       if(wait&&wait.remove)wait.remove();
       add("t","Impossible de démarrer l'histoire ("+formatApiError(err)+")");
@@ -1350,11 +2116,13 @@ async function sendAction(){
   var clean=(ta.value||"").trim();
   var isContinue=!clean;
   var promptAction=isContinue?"Fais avancer la scène naturellement et poursuis la narration en cours.":clean;
+  var roll=null;
 
   if(!isContinue){
+    roll=performDiceRoll(S,clean);
     ta.value="";
     syncSendLabel();
-    var userTurn={w:"y",t:clean};
+    var userTurn={w:"y",t:clean,roll:roll};
     S.turns.push(userTurn);
     saveDB();
     add("y",clean,userTurn);
@@ -1368,9 +2136,9 @@ async function sendAction(){
   busy=true;
   var wait=add("t",isContinue?"Némésis poursuit la scène..":"Némésis écrit la suite..");
   try{
-    var res=await ask(prompt_(promptAction));
+    var res=await ask(prompt_(promptAction,"",roll));
     if(wait&&wait.remove)wait.remove();
-    applyResult(res);
+    applyResult(res,roll);
   }catch(err){
     if(wait&&wait.remove)wait.remove();
     add("t","Erreur lors de la réponse ("+formatApiError(err)+")");
@@ -1401,7 +2169,7 @@ document.querySelectorAll("#quick-marks button").forEach(function(btn){
   btn.onclick=function(){
     insertPair(btn.getAttribute("data-open")||"*",btn.getAttribute("data-close")||"*");
   };
-  });
+});
 
 document.querySelectorAll("#mode-switch button").forEach(function(btn){
   btn.onclick=function(){applySetupMediaMode(btn.getAttribute("data-mode"));};
@@ -1459,23 +2227,35 @@ $("bk").onclick=function(){
   }
 };
 
+$("bpg").onclick=function(){
+  if(!S)return;
+  var rpgVisible=$("rpg").style.display==="block";
+  hideGameSubPanels();
+  if(!rpgVisible){
+    renderRpg();
+    $("rpg").style.display="block";
+    $("log").style.display="none";
+    $("quick-marks").style.display="none";
+    $("bar").style.display="none";
+    $("bpg").textContent="Histoire";
+  }else{
+    $("log").scrollTop=1e9;
+  }
+};
+
 $("bm").onclick=function(){
   if(!S)return;
   var memVisible=$("mem").style.display==="block";
-  if(memVisible){
-    $("mem").style.display="none";
-    $("log").style.display="flex";
-    $("quick-marks").style.display="flex";
-    $("bar").style.display="flex";
-    $("bm").textContent="Mémoire";
-    $("log").scrollTop=1e9;
-  }else{
+  hideGameSubPanels();
+  if(!memVisible){
     renderMem();
     $("mem").style.display="block";
     $("log").style.display="none";
     $("quick-marks").style.display="none";
     $("bar").style.display="none";
     $("bm").textContent="Histoire";
+  }else{
+    $("log").scrollTop=1e9;
   }
 };
 
@@ -1502,6 +2282,8 @@ $("br").onclick=function(){
   S.world="";
   S.recap="";
   S.flags=[];
+  S.enemy=null;
+  S.rpg=getDefaultRpg(S);
   saveDB();
   start();
 };
@@ -1525,7 +2307,7 @@ $("go").onclick=function(){
   var diffVal=$("df")?normalizeDiff($("df").value):"Normal";
   var rhythmVal=$("ry")?$("ry").value:"Évolutif (suit la scène et l'univers)";
 
-  S=normalizeSave({
+  var created=normalizeSave({
     id:makeId(),
     title:titleVal,
     mediaType:selectedMediaMode,
@@ -1547,6 +2329,8 @@ $("go").onclick=function(){
     stakes:"",
     world:""
   });
+  created.rpg=getDefaultRpg(created);
+  S=created;
   saveTab=selectedMediaMode;
   saveDB();
   start();
