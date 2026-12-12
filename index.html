@@ -28,7 +28,6 @@ button:disabled{opacity:.45;cursor:not-allowed}
 input,textarea,select{font:inherit;width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--me);background:var(--card);color:var(--tx)}
 label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.row3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 .row6{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
 
 #home{
@@ -45,9 +44,10 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 }
 #setup{padding:18px 16px;overflow:auto;flex:1;background-image:linear-gradient(180deg,rgba(14,10,26,.55),rgba(14,10,26,.72)),url("./Sky des mondes en ruines.png");background-size:cover;background-position:center top;background-attachment:local}
 #setup.mode-game{background-image:linear-gradient(180deg,rgba(14,10,26,.55),rgba(14,10,26,.78)),url("./IMG_20261212_163327.jpg");background-size:cover;background-position:center}
+#setup.mode-dnd{background-image:linear-gradient(180deg,rgba(18,12,30,.58),rgba(14,10,24,.82)),url("./Sky des mondes en ruines.png");background-size:cover;background-position:center}
 #home p,#setup p{color:var(--mu)}
-.mode-switch{display:flex;gap:8px;margin:10px 0 6px}
-.mode-switch button{flex:1;padding:9px 12px;border-radius:10px;background:rgba(24,24,34,.75);border:1px solid rgba(192,132,252,.22)}
+.mode-switch{display:flex;gap:6px;margin:10px 0 6px;flex-wrap:wrap}
+.mode-switch button{flex:1;min-width:96px;padding:9px 10px;border-radius:10px;background:rgba(24,24,34,.75);border:1px solid rgba(192,132,252,.22);font-size:13px}
 .mode-switch button.active{background:var(--ac);color:#fff;border-color:rgba(255,165,180,.4);font-weight:700}
 .hero-logo{display:none}
 .home-kicker{text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#f5eaff;text-shadow:0 2px 16px rgba(168,85,247,.85);margin:265px auto 3px}
@@ -121,7 +121,7 @@ h3{margin:16px 0 8px;font-size:15px;color:var(--mu)}
 li{margin-bottom:6px;font-size:14px}
 .inline-row{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}
 .inline-row input,.inline-row select{flex:1;min-width:110px;padding:6px 9px;font-size:13px}
-#app button:not(.dg):not(.mode-switch button):not([data-mode="jeu"]):not(.keep-solid),
+#app button:not(.dg):not(.mode-switch button):not([data-mode="jeu"]):not([data-mode="dnd"]):not(.keep-solid),
 #app input:not([type="checkbox"]):not([type="radio"]),
 #app select,
 #app textarea{
@@ -130,7 +130,7 @@ li{margin-bottom:6px;font-size:14px}
   border:1px solid rgba(192,132,252,.24) !important;
   color:#f5ebff !important;
 }
-#app button.p:not(.dg):not(.mode-switch button):not([data-mode="jeu"]):not(.keep-solid){
+#app button.p:not(.dg):not(.mode-switch button):not([data-mode="jeu"]):not([data-mode="dnd"]):not(.keep-solid){
   background:rgba(224,51,76,.34) !important;
   backdrop-filter:blur(8px) !important;
   border:1px solid rgba(255,165,180,.35) !important;
@@ -179,8 +179,8 @@ li{margin-bottom:6px;font-size:14px}
         <span class="home-mini-desc">Lieu, blessures/états, moments &amp; promesses par personnage, journal et résumé automatique.</span>
       </div>
       <div class="home-mini-card">
-        <span class="home-mini-title">✦ Salons Anime &amp; Jeu vidéo</span>
-        <span class="home-mini-desc">Sépare tes aventures Anime et Jeu vidéo tout en gardant le rangement par univers.</span>
+        <span class="home-mini-title">✦ Salons Anime, Jeu vidéo &amp; Donjons &amp; Dragons</span>
+        <span class="home-mini-desc">Choisis ton mode en un clic et garde tes aventures rangées par univers.</span>
       </div>
       <div class="home-mini-card">
         <span class="home-mini-title">✦ Contrôle narratif &amp; Sauvegarde</span>
@@ -195,10 +195,11 @@ li{margin-bottom:6px;font-size:14px}
 </div>
 
 <div id="setup">
-<p>Choisis un univers, un moment, un rôle. Les personnages se souviendront de tout.</p>
+<p>Choisis un mode, un univers, un moment, un rôle. Les personnages se souviendront de tout.</p>
 <div class="mode-switch" id="mode-switch">
   <button type="button" class="active" data-mode="anime">Anime</button>
   <button type="button" data-mode="jeu">Jeu vidéo</button>
+  <button type="button" data-mode="dnd">Donjons &amp; Dragons</button>
 </div>
 <label>Titre de l'histoire (optionnel)</label><input id="tt" placeholder="Ex : Le pacte des Saiyans">
 <label id="lbl-uni">Univers / Anime</label><input id="u" value="Dragon Ball">
@@ -325,12 +326,25 @@ var THREAT_TIERS=[
   {key:"mythique",label:"Mythique",xpBase:380,hpBase:1150,xpMult:2.4}
 ];
 
+function normalizeMediaMode(m){
+  if(m==="jeu")return "jeu";
+  if(m==="dnd")return "dnd";
+  return "anime";
+}
+
+function getMediaLabel(m){
+  var mode=normalizeMediaMode(m);
+  if(mode==="jeu")return "Jeu vidéo";
+  if(mode==="dnd")return "Donjons & Dragons";
+  return "Anime";
+}
+
 function $(i){return document.getElementById(i)}
 
 function isCoolingDown(model){
   var until=modelCooldowns.get(model)||0;
   if(Date.now()>=until){
-    modelCooldowns.delete(model);
+ modelCooldowns.delete(model);
     return false;
   }
   return true;
@@ -369,8 +383,9 @@ function isRomanceContext(s){
 
 function isMagicContext(s){
   if(!s)return false;
+  if(normalizeMediaMode(s.mediaType)==="dnd")return true;
   var txt=((s.uni||"")+" "+(s.entry||"")+" "+(s.role||"")+" "+(s.desc||"")).toLowerCase();
-  return ["fairy tail","witcher","sorcier","magie","magic","mana","éther","ether","mage","sort","grimoire","fantasy"].some(function(k){
+  return ["fairy tail","witcher","sorcier","magie","magic","mana","éther","ether","mage","sort","grimoire","fantasy","donjon","dragon"].some(function(k){
     return txt.indexOf(k)>=0;
   });
 }
@@ -393,20 +408,20 @@ function generateBaseSkillsFromRoll(rollNum, s){
 
   if(rom){
     return [
-      {id:"b1",branch:tierLabel,name:"Écoute & justesse",bonusStat:"charisme",bonusVal:r>=14?2:1,unlocked:true,desc:"Compétence de base ("+r+"/20) : +" +(r>=14?2:1)+" Charisme sur les échanges et déclarations."},
+      {id:"b1",branch:tierLabel,name:"Écoute & justesse",bonusStat:"charisme",bonusVal:r>=14?2:1,unlocked:true,desc:"Compétence de base ("+r+"/20) : +"+(r>=14?2:1)+" Charisme sur les échanges et déclarations."},
       {id:"b2",branch:tierLabel,name:"Lecture émotionnelle",bonusStat:"esprit",bonusVal:r>=10?1:0,unlocked:r>=6,desc:"Compétence de base : repère les hésitations et non-dits."},
       {id:"b3",branch:tierLabel,name:"Calme intérieur",bonusStat:"volonte",bonusVal:r>=18?2:1,unlocked:r>=12,desc:"Compétence de base : garde son sang-froid dans les scènes tendues."}
     ];
   }
   if(mag){
     return [
-      {id:"b1",branch:tierLabel,name:"Canalisation d'origine",bonusStat:"mana",bonusVal:r>=14?2:1,unlocked:true,desc:"Compétence de base ("+r+"/20) : +" +(r>=14?2:1)+" Mana ; stabilise l'afflux magique."},
+      {id:"b1",branch:tierLabel,name:"Canalisation d'origine",bonusStat:"mana",bonusVal:r>=14?2:1,unlocked:true,desc:"Compétence de base ("+r+"/20) : +"+(r>=14?2:1)+" Mana ; stabilise l'afflux magique."},
       {id:"b2",branch:tierLabel,name:"Trame & lecture arcanique",bonusStat:"esprit",bonusVal:r>=10?1:0,unlocked:r>=6,desc:"Compétence de base : perçoit mieux les sorts et failles magiques."},
       {id:"b3",branch:tierLabel,name:"Cœur d'épreuve",bonusStat:"volonte",bonusVal:r>=18?2:1,unlocked:r>=12,desc:"Compétence de base : résiste aux contrecoups d'énergie."}
     ];
   }
   return [
-    {id:"b1",branch:tierLabel,name:"Instinct d'engagement",bonusStat:"agilite",bonusVal:r>=14?2:1,unlocked:true,desc:"Compétence de base ("+r+"/20) : +" +(r>=14?2:1)+" Agilité sur les réflexes et esquives."},
+    {id:"b1",branch:tierLabel,name:"Instinct d'engagement",bonusStat:"agilite",bonusVal:r>=14?2:1,unlocked:true,desc:"Compétence de base ("+r+"/20) : +"+(r>=14?2:1)+" Agilité sur les réflexes et esquives."},
     {id:"b2",branch:tierLabel,name:"Frappe d'ouverture",bonusStat:"force",bonusVal:r>=10?1:0,unlocked:r>=6,desc:"Compétence de base : appuie les impacts directs et brise-gardes."},
     {id:"b3",branch:tierLabel,name:"Résilience tenace",bonusStat:"volonte",bonusVal:r>=18?2:1,unlocked:r>=12,desc:"Compétence de base : tient bon face à la pression."}
   ];
@@ -578,7 +593,7 @@ function getEquippedBonuses(rpg){
     dmgPctTotal:dmgPctTotal,
     manaMaxBonus:manaMaxBonus
   };
-}
+  }
 
 function getEffectiveStat(rpg, statKey){
   if(!rpg||!rpg.stats)return 5;
@@ -614,7 +629,7 @@ function calculateBalancedDamage(s, statKey, roll){
   var eq=getEquippedBonuses(rpg);
   var mod=getStatMod(rpg,statKey);
   var levelBonus=Math.round(((rpg.level||1)-1)*1.4);
-  var dieRoll=Math.floor(Math.random()*8)+1; // 1d8 équilibré
+  var dieRoll=Math.floor(Math.random()*8)+1;
   var raw=(dieRoll+mod+levelBonus)*1.25;
   var pctFactor=1+((eq.edgePctTotal+eq.dmgPctTotal)/100);
   var dmg=Math.max(4,Math.round(raw*pctFactor));
@@ -784,7 +799,7 @@ function normalizeSave(raw){
   var baseObj={
     id:raw.id||makeId(),
     title:title,
-    mediaType:(raw.mediaType==="jeu")?"jeu":"anime",
+    mediaType:normalizeMediaMode(raw.mediaType),
     uni:uni,
     entry:entry,
     role:(raw.role||"").trim(),
@@ -813,22 +828,25 @@ function normalizeSave(raw){
 }
 
 function applySetupMediaMode(mode){
-  selectedMediaMode=(mode==="jeu")?"jeu":"anime";
+  selectedMediaMode=normalizeMediaMode(mode);
   var setupEl=$("setup");
   var uLabel=$("lbl-uni");
   if(setupEl){
     setupEl.classList.toggle("mode-game",selectedMediaMode==="jeu");
+    setupEl.classList.toggle("mode-dnd",selectedMediaMode==="dnd");
   }
   if(uLabel){
-    uLabel.textContent=(selectedMediaMode==="jeu")?"Jeu vidéo":"Univers / Anime";
+    uLabel.textContent=selectedMediaMode==="jeu"?"Jeu vidéo":(selectedMediaMode==="dnd"?"Campagne / Univers Donjons & Dragons":"Univers / Anime");
   }
   if($("u")&&!$("u").dataset.touched){
-    $("u").value=(selectedMediaMode==="jeu")?"The Witcher 3":"Dragon Ball";
+    $("u").value=selectedMediaMode==="jeu"?"The Witcher 3":(selectedMediaMode==="dnd"?"Royaumes Oubliés (D&D)":"Dragon Ball");
   }
   if($("e")&&!$("e").dataset.touched){
-    $("e").value=(selectedMediaMode==="jeu")
+    $("e").value=selectedMediaMode==="jeu"
       ?"À Velen, juste avant la rencontre avec le Baron Sanglant"
-      :"Juste avant l'arrivée de Raditz sur Terre";
+      :(selectedMediaMode==="dnd"
+        ?"À l'entrée d'une taverne de Phandalin avant de descendre dans les ruines"
+        :"Juste avant l'arrivée de Raditz sur Terre");
   }
   document.querySelectorAll("#mode-switch button").forEach(function(btn){
     btn.classList.toggle("active",btn.getAttribute("data-mode")===selectedMediaMode);
@@ -842,7 +860,8 @@ function isBgDimmed(){
 function applyGameBg(){
   var g=$("game");
   if(!g)return;
-  var bgUrl=(typeof S!=="undefined"&&S&&S.mediaType==="jeu")?"./IMG_20261212_171015.jpg":"./IMG_20261212_174242.jpg";
+  var mode=(typeof S!=="undefined"&&S)?normalizeMediaMode(S.mediaType):"anime";
+  var bgUrl=mode==="jeu"?"./IMG_20261212_171015.jpg":(mode==="dnd"?"./Sky des mondes en ruines.png":"./IMG_20261212_174242.jpg");
   if(isBgDimmed()){
     g.style.backgroundImage='linear-gradient(180deg,rgba(14,10,26,.78),rgba(14,10,26,.90)),url("'+bgUrl+'")';
   }else{
@@ -886,7 +905,7 @@ function renderSceneSub(){
   sub.appendChild(pMana);
   sub.appendChild(pDiff);
   sub.appendChild(pLoc);
-  }
+}
 
 function syncSendLabel(){
   var sd=$("sd"),inEl=$("in");
@@ -906,8 +925,8 @@ function loadDB(){
           var n=normalizeSave(item);
           if(n)list.push(n);
         });
+  }
       }
-    }
     var legacy=localStorage.getItem(LEGACY_KEY);
     if(legacy){
       var legObj=normalizeSave(JSON.parse(legacy));
@@ -1006,7 +1025,7 @@ function showView(mode){
 }
 
 function openSavesTab(tab){
-  saveTab=(tab==="jeu")?"jeu":"anime";
+  saveTab=normalizeMediaMode(tab);
   showView("saves");
 }
 
@@ -1025,7 +1044,9 @@ function getDifficultyRule(s){
     ?" Adapte cette difficulté à un univers romance/social : pression émotionnelle, jalousies, quiproquos et résistance des personnages."
     :(s.mediaType==="jeu"
       ?" Applique cette difficulté aux règles du jeu/univers : tactique, placement, ressources, PV et évolutions."
-      :" Applique cette difficulté à l'intensité de la scène, aux affrontements/magie et à la mise en scène de l'anime.");
+      :(s.mediaType==="dnd"
+        ?" Applique cette difficulté à une campagne Donjons & Dragons : jets d20, classes/sorts, pièges, donjons, monstres et enjeux de campagne."
+        :" Applique cette difficulté à l'intensité de la scène, aux affrontements/magie et à la mise en scène de l'anime."));
 
   return "Niveau de difficulté ["+diff+"] : "+baseRules[diff]+domainNote;
 }
@@ -1087,9 +1108,15 @@ function prompt_(actionText, rewriteAngle, roll){
     ?("MODE RÉÉCRITURE CIBLÉE : réécris cette suite avec l'angle suivant -> "+rewriteAngle+".")
     :"";
 
+  var modeLine=(s.mediaType==="jeu")
+    ?"Mode Jeu vidéo : gère zones, quêtes, équipements, PV, tactique et règles du jeu."
+    :(s.mediaType==="dnd")
+      ?"Mode Donjons & Dragons : maître du jeu JDR sur table, jets d20, classes/sorts, donjons, pièges, rencontres et loot."
+      :"Mode Anime / Manga : gère scènes, émotions, pouvoirs/magie, arcs et mise en scène.";
+
   return [
     "Tu es Némésis, moteur narratif d'un RPG interactif en français.",
-    (s.mediaType==="jeu")?"Mode Jeu vidéo : gère zones, quêtes, équipements, PV, tactique et règles du jeu.":"Mode Anime / Manga : gère scènes, émotions, pouvoirs/magie, arcs et mise en scène.",
+    modeLine,
     getDifficultyRule(s),
     "Rythme de scène : "+(s.rhythm||"Évolutif (suit la scène et l'univers)")+".",
     "Rangs de menace possibles : sbire, notable, commandant, fleau, mythique. Si une action inflige des dégâts ou affronte un ennemi/boss, indique enemy_name, enemy_tier et enemy_hp_delta (négatif pour les dégâts infligés, ou nouveau nom/PV si un boss apparaît).",
@@ -1115,7 +1142,7 @@ function prompt_(actionText, rewriteAngle, roll){
     "Réponds UNIQUEMENT avec un objet JSON valide respectant exactement ce schéma :",
     '{"narration":"texte narratif vivant en français (obligatoire)","location":"lieu actuel ou vide","stakes":"enjeu immédiat ou vide","secret_update":"secret/dette ou vide","xp_event":"none|minor|normal|major|boss|bond|milestone|climax","threat_tier":"sbire|notable|commandant|fleau|mythique","mana_delta":0,"enemy_name":"","enemy_tier":"sbire|notable|commandant|fleau|mythique","enemy_hp_delta":0,"evolution_unlocked":"","flags":["état actif"],"rel_updates":{"Nom":{"confiance":-100,"avis":"court avis","statut":"rôle/attitude","present":true,"moment_cle":"promesse ou moment marquant ou vide"}},"world":"nouvel état du monde ou vide","journal_entry":"fait marquant court ou vide"}'
   ].filter(Boolean).join("\n");
-  }
+}
 
 function parseJsonLoose(rawText){
   if(!rawText||typeof rawText!=="string")return {narration:"La scène se poursuit..."};
@@ -1169,7 +1196,7 @@ async function fetchWithTimeout(url,options,timeoutMs){
   }finally{
     clearTimeout(timer);
   }
-}
+  }
 
 async function ask(fullPrompt){
   var apiKey=(localStorage.getItem(KK)||"").trim();
@@ -1365,7 +1392,7 @@ function applyResult(res, roll){
         moments:prevMoments
       };
     });
-    }
+  }
 
   if(typeof obj.world==="string"&&obj.world.trim()){
     S.world=obj.world.trim();
@@ -1475,7 +1502,7 @@ function add(kind,text,turnObj){
           var nextClean=(ta.value||"").trim();
           if(!nextClean)return;
           editTurnAt(idx,nextClean);
-        };
+  };
 
         acts.appendChild(cancelBtn);
         acts.appendChild(saveBtn);
@@ -1748,13 +1775,13 @@ function renderRpg(){
   addRow2.appendChild(sSel);addRow2.appendChild(mRestoreIn);addRow2.appendChild(addItemBtn);
   addBox.appendChild(addRow1);addBox.appendChild(addRow2);
   box.appendChild(addBox);
-  }
+}
 
 function renderMem(){
   var m=$("mem");m.innerHTML="";
   if(!S)return;
   var hTop=document.createElement("h3");
-  hTop.textContent="Histoire : "+S.title+" ("+S.uni+" · "+(S.mediaType==="jeu"?"Jeu vidéo":"Anime")+" · "+(S.difficulty||"Normal")+")";
+  hTop.textContent="Histoire : "+S.title+" ("+S.uni+" · "+getMediaLabel(S.mediaType)+" · "+(S.difficulty||"Normal")+")";
   m.appendChild(hTop);
 
   if(!isRomanceContext(S)){
@@ -1762,7 +1789,7 @@ function renderMem(){
     var enmBox=document.createElement("div");enmBox.className="r";
     var enmNameIn=document.createElement("input");
     enmNameIn.value=(S.enemy&&S.enemy.name)||"";
-    enmNameIn.placeholder="Ex : Acnologia, Raditz, Garde...";
+    enmNameIn.placeholder="Ex : Acnologia, Raditz, Dragon rouge...";
     var enmTierSel=document.createElement("select");enmTierSel.style.marginTop="8px";
     THREAT_TIERS.forEach(function(t){
       var op=document.createElement("option");
@@ -1784,7 +1811,7 @@ function renderMem(){
     };
     enmBox.appendChild(enmNameIn);enmBox.appendChild(enmTierSel);enmBox.appendChild(enmSaveBtn);
     m.appendChild(enmBox);
-  }
+    }
 
   var hLoc=document.createElement("h3");hLoc.textContent="Scène, Enjeu & États actifs";m.appendChild(hLoc);
   var locBox=document.createElement("div");locBox.className="r";
@@ -1970,7 +1997,7 @@ function renderSaves(){
   var head=document.createElement("div");
   head.style.display="flex";head.style.justifyContent="space-between";head.style.alignItems="center";head.style.gap="8px";head.style.marginBottom="10px";head.style.flexWrap="wrap";
   var title=document.createElement("h3");title.style.margin="0";title.style.color="var(--tx)";
-  title.textContent=(saveTab==="jeu")?"Salon Jeu vidéo":"Salon Anime";
+  title.textContent="Salon "+getMediaLabel(saveTab);
 
   var tools=document.createElement("div");tools.style.display="flex";tools.style.gap="6px";tools.style.flexWrap="wrap";
   var expBtn=document.createElement("button");expBtn.className="sm";expBtn.textContent="Exporter JSON";expBtn.onclick=exportSavesJson;
@@ -1984,23 +2011,18 @@ function renderSaves(){
   head.appendChild(title);head.appendChild(tools);box.appendChild(head);
 
   var switchBar=document.createElement("div");switchBar.className="mode-switch";
-  var tabAnime=document.createElement("button");
-  tabAnime.type="button";
-  tabAnime.className=(saveTab==="anime")?"active":"";
-  tabAnime.textContent="Anime";
-  tabAnime.onclick=function(){openSavesTab("anime");};
-
-  var tabJeu=document.createElement("button");
-  tabJeu.type="button";
-  tabJeu.className=(saveTab==="jeu")?"active":"";
-  tabJeu.textContent="Jeu vidéo";
-  tabJeu.onclick=function(){openSavesTab("jeu");};
-
-  switchBar.appendChild(tabAnime);switchBar.appendChild(tabJeu);box.appendChild(switchBar);
+  ["anime","jeu","dnd"].forEach(function(mKey){
+    var tabBtn=document.createElement("button");
+    tabBtn.type="button";
+    tabBtn.className=(saveTab===mKey)?"active":"";
+    tabBtn.textContent=getMediaLabel(mKey);
+    tabBtn.onclick=function(){openSavesTab(mKey);};
+    switchBar.appendChild(tabBtn);
+  });
+  box.appendChild(switchBar);
 
   var filtered=DB.saves.filter(function(item){
-    var m=(item.mediaType==="jeu")?"jeu":"anime";
-    return m===saveTab;
+    return normalizeMediaMode(item.mediaType)===saveTab;
   });
 
   var info=document.createElement("p");info.className="t";info.style.marginTop="4px";info.style.fontSize="13px";
@@ -2009,9 +2031,7 @@ function renderSaves(){
 
   if(!filtered.length){
     var empty=document.createElement("p");empty.className="t";
-    empty.textContent=(saveTab==="jeu")
-      ?"Aucune partie Jeu vidéo pour le moment. Clique sur + Nouvelle pour en créer une."
-      :"Aucune histoire Anime pour le moment. Clique sur + Nouvelle pour en créer une.";
+    empty.textContent="Aucune partie "+getMediaLabel(saveTab)+" pour le moment. Clique sur + Nouvelle pour en créer une.";
     box.appendChild(empty);return;
   }
 
@@ -2080,7 +2100,7 @@ function renderSaves(){
       box.appendChild(card);
     });
   });
-}
+  }
 
 async function start(){
   if(!S)return;
@@ -2346,7 +2366,7 @@ $("in").addEventListener("keydown",function(e){
 });
 
 loadDB();
-if(S&&S.mediaType==="jeu")saveTab="jeu";
+if(S)saveTab=normalizeMediaMode(S.mediaType);
 try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem(KM)||"gemini-3.5-flash-lite"}catch(e){}
 showView("home");
 
