@@ -181,7 +181,7 @@ li{margin-bottom:6px;font-size:14px}
       </div>
       <div class="home-mini-card">
         <span class="home-mini-title">✦ Salons Anime, Jeu vidéo &amp; Donjons &amp; Dragons</span>
-        <span class="home-mini-desc">Dés, compétences, sac d'équipement et XP réservés à Donjons &amp; Dragons ; mana uniquement si pertinent.</span>
+        <span class="home-mini-desc">Dés, compétences liées au rôle, sac d'équipement et XP réservés à Donjons &amp; Dragons ; mana uniquement si l'univers en a.</span>
       </div>
       <div class="home-mini-card">
         <span class="home-mini-title">✦ Contrôle narratif &amp; Sauvegarde</span>
@@ -340,6 +340,17 @@ function isDndMode(s){
 function getMediaLabel(m){
   var mode=normalizeMediaMode(m);
   if(mode==="jeu")return "Jeu vidéo";
+  if(mode==="dnd")return "dnd";
+  return "anime";
+}
+
+function isDndMode(s){
+  return Boolean(s&&normalizeMediaMode(s.mediaType)==="dnd");
+}
+
+function getMediaLabel(m){
+  var mode=normalizeMediaMode(m);
+  if(mode==="jeu")return "Jeu vidéo";
   if(mode==="dnd")return "Donjons & Dragons";
   return "Anime";
 }
@@ -389,16 +400,30 @@ function isRomanceContext(s){
 function hasManaContext(s){
   if(!s)return false;
   var combined=((s.uni||"")+" "+(s.entry||"")+" "+(s.role||"")+" "+(s.desc||"")+" "+(s.stakes||"")).toLowerCase();
-  if(["one piece","romance","âme sœur","ames soeurs","harem","épéiste","epeiste","escrimeur","bretteur","samouraï","samourai","tireur","ninja","shinobi","martial"].some(function(k){
-    return combined.indexOf(k)>=0;
-  })&&!["mage","magicien","sorcier","ensorceleur","occultiste","druide","clerc","paladin","mana","éther","ether","sortilège","sortilege"].some(function(m){
-    return combined.indexOf(m)>=0;
-  })){
-    return false;
-  }
-  return ["mana","magie","magic","sort","sortilège","sortilege","mage","magicien","sorcier","ensorceleur","occultiste","druide","clerc","éther","ether","arcan"].some(function(k){
+  if(isRomanceContext(s))return false;
+  return ["mana","magie","magic","sort","sortilège","sortilege","mage","magicien","sorcier","ensorceleur","occultiste","druide","clerc","éther","ether","arcan","fairy tail","harry potter","frieren","mushoku"].some(function(k){
     return combined.indexOf(k)>=0;
   });
+}
+
+function detectRoleArchetype(s, usesMana){
+  var txt=((s&&(s.role||""))+" "+(s&&(s.desc||""))+" "+(s&&(s.uni||""))+" "+(s&&(s.entry||""))).toLowerCase();
+  if(usesMana&&["mage","magicien","sorcier","ensorceleur","occultiste","druide","clerc","mana","sort","arcan"].some(function(k){return txt.indexOf(k)>=0;})){
+    return "arcaniste";
+  }
+  if(["guerrier","chevalier","combattant","épéiste","epeiste","bretteur","samouraï","samourai","barbare","cogneur","mercenaire","chasseur"].some(function(k){return txt.indexOf(k)>=0;})){
+    return "combattant";
+  }
+  if(["éclaireur","eclaireur","voleur","assassin","furtif","ranger","rodeur","rôdeur","pisteur","espion","ninja","shinobi","agile"].some(function(k){return txt.indexOf(k)>=0;})){
+    return "eclaireur";
+  }
+  if(["stratège","stratege","érudit","erudit","enquêteur","enqueteur","médecin","medecin","ingénieur","ingenieur","tacticien","analyste"].some(function(k){return txt.indexOf(k)>=0;})){
+    return "stratege";
+  }
+  if(["diplomate","négociateur","negociateur","orateur","chef","meneur","aubergiste","marchand","charismatique"].some(function(k){return txt.indexOf(k)>=0;})){
+    return "diplomate";
+  }
+  return "survivant";
 }
 
 function getActiveStatKeys(s){
@@ -417,40 +442,147 @@ function getThreatConfig(tierKey){
   return THREAT_TIERS[1];
 }
 
-function generateBaseSkillsFromRoll(rollNum, s){
-  if(!isDndMode(s))return [];
+function getRollTierInfo(rollNum){
   var r=Math.max(1,Math.min(20,Number(rollNum)||10));
+  if(r===1)return {label:"Jet 1 (début âpre)",pointDelta:-2,modDelta:0,unlockedCount:1};
+  if(r<=7)return {label:"Jet "+r+" (début serré)",pointDelta:0,modDelta:0,unlockedCount:1};
+  if(r<=14)return {label:"Jet "+r+" (début équilibré)",pointDelta:2,modDelta:1,unlockedCount:2};
+  if(r<=19)return {label:"Jet "+r+" (début affûté)",pointDelta:4,modDelta:1,unlockedCount:3};
+  return {label:"Jet 20 (début éclatant)",pointDelta:6,modDelta:2,unlockedCount:3};
+}
+
+function buildStatsFromRoll(rollNum, s){
   var usesMana=hasManaContext(s);
-  var tierLabel=(r===20)?"Éveil suprême (20)":(r>=15)?"Tirage remarquable ("+r+")":(r>=8)?"Tirage équilibré ("+r+")":"Tirage âpre ("+r+")";
-  if(usesMana){
+  var arch=detectRoleArchetype(s,usesMana);
+  var info=getRollTierInfo(rollNum);
+
+  var base={
+    force:6,
+    agilite:6,
+    esprit:6,
+    charisme:5,
+    volonte:6,
+    mana:usesMana?6:0
+  };
+
+  if(arch==="combattant"){
+    base.force=8;base.volonte=7;base.agilite=6;base.esprit=5;base.charisme=5;
+  }else if(arch==="eclaireur"){
+    base.agilite=8;base.esprit=7;base.force=5;base.volonte=6;base.charisme=5;
+  }else if(arch==="stratege"){
+    base.esprit=8;base.volonte=7;base.charisme=6;base.agilite=5;base.force=5;
+  }else if(arch==="diplomate"){
+    base.charisme=8;base.esprit=7;base.volonte=6;base.agilite=5;base.force=5;
+  }else if(arch==="arcaniste"&&usesMana){
+    base.mana=8;base.esprit=7;base.volonte=7;base.agilite=5;base.force=4;
+  }else{
+    base.volonte=7;base.esprit=6;base.agilite=6;base.charisme=6;base.force=5;
+  }
+
+  var priorityMap={
+    combattant:["force","volonte","agilite","esprit","charisme"],
+    eclaireur:["agilite","esprit","volonte","charisme","force"],
+    stratege:["esprit","volonte","charisme","agilite","force"],
+    diplomate:["charisme","esprit","volonte","agilite","force"],
+    arcaniste:usesMana?["mana","esprit","volonte","agilite","charisme","force"]:["esprit","volonte","agilite","charisme","force"],
+    survivant:["volonte","esprit","agilite","charisme","force"]
+  };
+  var prio=priorityMap[arch]||priorityMap.survivant;
+
+  var delta=info.pointDelta;
+  if(delta>0){
+    for(var i=0;i<delta;i++){
+      var k=prio[i%prio.length];
+      base[k]=Math.min(20,(base[k]||5)+1);
+    }
+  }else if(delta<0){
+    var rev=prio.slice().reverse();
+    var toCut=Math.abs(delta);
+    for(var j=0;j<toCut;j++){
+      var ck=rev[j%rev.length];
+      base[ck]=Math.max(2,(base[ck]||5)-1);
+    }
+  }
+
+  if(!usesMana)base.mana=0;
+  return base;
+}
+
+function generateRoleSkills(s, rollNum){
+  if(!isDndMode(s))return [];
+  var usesMana=hasManaContext(s);
+  var arch=detectRoleArchetype(s,usesMana);
+  var info=getRollTierInfo(rollNum);
+  var bVal=Math.max(1,info.modDelta);
+  var roleName=(s&&s.role&&s.role.trim())?s.role.trim():"Rôle";
+
+  if(arch==="combattant"){
     return [
-      {id:"b1",branch:tierLabel,name:"Canalisation d'origine",bonusStat:"mana",bonusVal:r>=14?2:1,unlocked:true,desc:"Compétence D&D ("+r+"/20) : +"+(r>=14?2:1)+" Mana ; stabilise l'afflux magique."},
-      {id:"b2",branch:tierLabel,name:"Trame & lecture arcanique",bonusStat:"esprit",bonusVal:r>=10?1:0,unlocked:r>=6,desc:"Compétence D&D : perçoit mieux les sorts et failles magiques."},
-      {id:"b3",branch:tierLabel,name:"Cœur d'épreuve",bonusStat:"volonte",bonusVal:r>=18?2:1,unlocked:r>=12,desc:"Compétence D&D : résiste aux contrecoups d'énergie."}
+      {id:"sk_1",branch:roleName,name:"Garde & impact ("+roleName+")",bonusStat:"force",bonusVal:bVal,unlocked:true,desc:"Liée à ton rôle : renforce tes actions physiques et tenues de front (+"+bVal+" mod Force)."},
+      {id:"sk_2",branch:roleName,name:"Lecture de distance",bonusStat:"agilite",bonusVal:1,unlocked:info.unlockedCount>=2,desc:"Liée à ton rôle : ajuste ton placement face à l'adversaire (+1 mod Agilité)."},
+      {id:"sk_3",branch:roleName,name:"Refus de céder",bonusStat:"volonte",bonusVal:1,unlocked:info.unlockedCount>=3,desc:"Liée à ton rôle : encaisse les coups durs sans perdre pied (+1 mod Volonté)."}
+    ];
+  }
+  if(arch==="eclaireur"){
+    return [
+      {id:"sk_1",branch:roleName,name:"Pas feutré & réflexes",bonusStat:"agilite",bonusVal:bVal,unlocked:true,desc:"Liée à ton rôle : favorise discrétion, esquive et réactivité (+"+bVal+" mod Agilité)."},
+      {id:"sk_2",branch:roleName,name:"Œil sur les angles morts",bonusStat:"esprit",bonusVal:1,unlocked:info.unlockedCount>=2,desc:"Liée à ton rôle : repère issues, pièges et détails utiles (+1 mod Esprit)."},
+      {id:"sk_3",branch:roleName,name:"Sang-froid en embuscade",bonusStat:"volonte",bonusVal:1,unlocked:info.unlockedCount>=3,desc:"Liée à ton rôle : garde la tête froide quand la situation tourne mal (+1 mod Volonté)."}
+    ];
+  }
+  if(arch==="stratege"){
+    return [
+      {id:"sk_1",branch:roleName,name:"Analyse de situation",bonusStat:"esprit",bonusVal:bVal,unlocked:true,desc:"Liée à ton rôle : déduit intentions, failles et options concrètes (+"+bVal+" mod Esprit)."},
+      {id:"sk_2",branch:roleName,name:"Anticipation calme",bonusStat:"volonte",bonusVal:1,unlocked:info.unlockedCount>=2,desc:"Liée à ton rôle : maintient ton plan sous pression (+1 mod Volonté)."},
+      {id:"sk_3",branch:roleName,name:"Art de convaincre",bonusStat:"charisme",bonusVal:1,unlocked:info.unlockedCount>=3,desc:"Liée à ton rôle : oriente les échanges et alliances (+1 mod Charisme)."}
+    ];
+  }
+  if(arch==="diplomate"){
+    return [
+      {id:"sk_1",branch:roleName,name:"Présence & persuasion",bonusStat:"charisme",bonusVal:bVal,unlocked:true,desc:"Liée à ton rôle : pèse dans les dialogues, pactes et tensions (+"+bVal+" mod Charisme)."},
+      {id:"sk_2",branch:roleName,name:"Lecture des non-dits",bonusStat:"esprit",bonusVal:1,unlocked:info.unlockedCount>=2,desc:"Liée à ton rôle : capte les arrière-pensées des autres (+1 mod Esprit)."},
+      {id:"sk_3",branch:roleName,name:"Aplomb face à l'hostilité",bonusStat:"volonte",bonusVal:1,unlocked:info.unlockedCount>=3,desc:"Liée à ton rôle : ne plie pas face aux intimidations (+1 mod Volonté)."}
+    ];
+  }
+  if(arch==="arcaniste"&&usesMana){
+    return [
+      {id:"sk_1",branch:roleName,name:"Maîtrise du flux",bonusStat:"mana",bonusVal:bVal,unlocked:true,desc:"Liée à ton rôle et à l'univers : stabilise l'usage du mana (+"+bVal+" mod Mana)."},
+      {id:"sk_2",branch:roleName,name:"Précision de trame",bonusStat:"esprit",bonusVal:1,unlocked:info.unlockedCount>=2,desc:"Liée à ton rôle : affûte le contrôle de tes effets (+1 mod Esprit)."},
+      {id:"sk_3",branch:roleName,name:"Résistance au contrecoup",bonusStat:"volonte",bonusVal:1,unlocked:info.unlockedCount>=3,desc:"Liée à ton rôle : limite l'usure après un effort intense (+1 mod Volonté)."}
     ];
   }
   return [
-    {id:"b1",branch:tierLabel,name:"Instinct d'engagement",bonusStat:"agilite",bonusVal:r>=14?2:1,unlocked:true,desc:"Compétence D&D ("+r+"/20) : +"+(r>=14?2:1)+" Agilité sur les réflexes et esquives."},
-    {id:"b2",branch:tierLabel,name:"Frappe d'ouverture",bonusStat:"force",bonusVal:r>=10?1:0,unlocked:r>=6,desc:"Compétence D&D : appuie les impacts directs et brise-gardes."},
-    {id:"b3",branch:tierLabel,name:"Résilience tenace",bonusStat:"volonte",bonusVal:r>=18?2:1,unlocked:r>=12,desc:"Compétence D&D : tient bon face à la pression."}
+    {id:"sk_1",branch:roleName,name:"Instinct de survie ("+roleName+")",bonusStat:"volonte",bonusVal:bVal,unlocked:true,desc:"Liée à ton rôle : tiens bon face aux imprévus de l'univers (+"+bVal+" mod Volonté)."},
+    {id:"sk_2",branch:roleName,name:"Observation pragmatique",bonusStat:"esprit",bonusVal:1,unlocked:info.unlockedCount>=2,desc:"Liée à ton rôle : tire parti du décor et des opportunités (+1 mod Esprit)."},
+    {id:"sk_3",branch:roleName,name:"Mobilité opportuniste",bonusStat:"agilite",bonusVal:1,unlocked:info.unlockedCount>=3,desc:"Liée à ton rôle : réagis vite quand l'action s'emballe (+1 mod Agilité)."}
   ];
 }
 
 function getDefaultBag(s){
   if(!isDndMode(s))return [];
   var usesMana=hasManaContext(s);
-  if(usesMana){
-    return [
-      {id:"it_1",name:"Bâton ou Lame d'initiation",category:"Arme",rarity:"Commun",equipped:true,edgePct:5,statBoosts:{esprit:1},manaBoost:10,manaRestore:0,dmgPct:0,desc:"Arête initiale (+5 % tranchant) et légère réserve d'énergie."},
-      {id:"it_2",name:"Collier de cristal",category:"Collier",rarity:"Magique",equipped:true,edgePct:0,statBoosts:{mana:1},manaBoost:20,manaRestore:0,dmgPct:0,desc:"Amplifie la réserve de Mana et la résonance magique."},
-      {id:"it_3",name:"Fiole de Mana",category:"Consommable Mana",rarity:"Commun",equipped:false,edgePct:0,statBoosts:{},manaBoost:0,manaRestore:35,dmgPct:0,desc:"Restaure 35 Mana immédiatement lorsqu'utilisée depuis le sac."}
-    ];
+  var arch=detectRoleArchetype(s,usesMana);
+  var items=[];
+
+  if(arch==="combattant"){
+    items.push({id:"it_1",name:"Lame usée de voyage",category:"Équipement",rarity:"Commun",equipped:true,statBoosts:{force:1},manaBoost:0,manaRestore:0,desc:"Conforme à ton rôle : +1 Force en action physique."});
+  }else if(arch==="eclaireur"){
+    items.push({id:"it_1",name:"Cape sombre légère",category:"Équipement",rarity:"Commun",equipped:true,statBoosts:{agilite:1},manaBoost:0,manaRestore:0,desc:"Conforme à ton rôle : +1 Agilité pour te déplacer et esquiver."});
+  }else if(arch==="stratege"){
+    items.push({id:"it_1",name:"Carnet & instruments d'observation",category:"Équipement",rarity:"Commun",equipped:true,statBoosts:{esprit:1},manaBoost:0,manaRestore:0,desc:"Conforme à ton rôle : +1 Esprit pour l'analyse et l'enquête."});
+  }else if(arch==="diplomate"){
+    items.push({id:"it_1",name:"Insigne ou tenue soignée",category:"Équipement",rarity:"Commun",equipped:true,statBoosts:{charisme:1},manaBoost:0,manaRestore:0,desc:"Conforme à ton rôle : +1 Charisme dans les échanges."});
+  }else if(arch==="arcaniste"&&usesMana){
+    items.push({id:"it_1",name:"Catalyseur de canalisation",category:"Équipement",rarity:"Magique",equipped:true,statBoosts:{mana:1},manaBoost:15,manaRestore:0,desc:"Conforme à ton rôle : +1 Mana et +15 Mana max."});
+  }else{
+    items.push({id:"it_1",name:"Besace de route",category:"Équipement",rarity:"Commun",equipped:true,statBoosts:{volonte:1},manaBoost:0,manaRestore:0,desc:"Conforme à ton rôle : +1 Volonté pour tenir dans la durée."});
   }
-  return [
-    {id:"it_1",name:"Lame d'entraînement",category:"Arme",rarity:"Commun",equipped:true,edgePct:5,statBoosts:{force:1},manaBoost:0,manaRestore:0,dmgPct:0,desc:"Arête initiale (+5 % tranchant) pour les frappes directes."},
-    {id:"it_2",name:"Bottes de marche",category:"Chaussures",rarity:"Commun",equipped:true,edgePct:0,statBoosts:{agilite:1},manaBoost:0,manaRestore:0,dmgPct:0,desc:"Appuis sûrs et déplacements réactifs."},
-    {id:"it_3",name:"Talisman de garde",category:"Talisman",rarity:"Rare",equipped:false,edgePct:0,statBoosts:{volonte:1},manaBoost:0,manaRestore:0,dmgPct:0,desc:"Soutien mental face à la pression."}
-  ];
+
+  if(usesMana){
+    items.push({id:"it_2",name:"Fiole de Mana",category:"Consommable",rarity:"Commun",equipped:false,statBoosts:{},manaBoost:0,manaRestore:30,desc:"Restaure 30 Mana lorsque tu la bois."});
+  }
+
+  return items;
 }
 
 function getDefaultRpg(s){
@@ -463,41 +595,34 @@ function getDefaultRpg(s){
       maxMana:0,
       stats:{force:0,agilite:0,esprit:0,charisme:0,volonte:0,mana:0},
       baseRoll:10,
-      rerollsLeft:0,
+      rerollsLeft:5,
       rerollsUsed:0,
-      rollLocked:true,
+      rollLocked:false,
       skills:[],
       bag:[],
       evolutions:[]
     };
   }
   var usesMana=hasManaContext(s);
-  var baseMana=usesMana?10:0;
-  var maxManaBase=usesMana?120:0;
   var rollInit=10;
+  var statsInit=buildStatsFromRoll(rollInit,s);
+  var maxManaBase=usesMana?80:0;
   return {
     level:1,
     xp:0,
     sp:1,
     mana:maxManaBase,
     maxMana:maxManaBase,
-    stats:{
-      force:6,
-      agilite:6,
-      esprit:6,
-      charisme:5,
-      volonte:6,
-      mana:baseMana
-    },
+    stats:statsInit,
     baseRoll:rollInit,
     rerollsLeft:5,
     rerollsUsed:0,
     rollLocked:false,
-    skills:generateBaseSkillsFromRoll(rollInit,s),
+    skills:generateRoleSkills(s,rollInit),
     bag:getDefaultBag(s),
-    evolutions:["Éveil initial"]
+    evolutions:["Départ lié au rôle"]
   };
-}
+  }
 
 function normalizeRpg(rawRpg, s){
   if(!isDndMode(s))return getDefaultRpg(s);
@@ -507,7 +632,7 @@ function normalizeRpg(rawRpg, s){
   var lvl=Math.max(1,Math.min(99,Math.round(Number(src.level)||def.level)));
   var xp=Math.max(0,Math.round(Number(src.xp)||0));
   var sp=Math.max(0,Math.round(Number(src.sp)||0));
-  var maxMana=usesMana?Math.max(20,Math.round(Number(src.maxMana)||120)):0;
+  var maxMana=usesMana?Math.max(20,Math.round(Number(src.maxMana)||80)):0;
   var mana=usesMana?Math.max(0,Math.min(maxMana,Math.round(Number(src.mana!==undefined?src.mana:maxMana)))):0;
 
   var stObj={};
@@ -532,7 +657,7 @@ function normalizeRpg(rawRpg, s){
       if(bStat==="mana"&&!usesMana)bStat="volonte";
       return {
         id:sk.id||("sk_"+idx),
-        branch:typeof sk.branch==="string"?sk.branch:"Base",
+        branch:typeof sk.branch==="string"?sk.branch:((s&&s.role)||"Rôle"),
         name:typeof sk.name==="string"?sk.name:"Compétence",
         bonusStat:bStat,
         bonusVal:Math.max(0,Math.min(5,Math.round(Number(sk.bonusVal)||0))),
@@ -556,14 +681,12 @@ function normalizeRpg(rawRpg, s){
       return {
         id:it.id||("it_"+idx+"_"+Math.random().toString(36).slice(2,5)),
         name:typeof it.name==="string"&&it.name.trim()?it.name.trim():"Objet",
-        category:typeof it.category==="string"&&it.category.trim()?it.category.trim():"Accessoire",
+        category:typeof it.category==="string"&&it.category.trim()?it.category.trim():"Équipement",
         rarity:typeof it.rarity==="string"&&it.rarity.trim()?it.rarity.trim():"Commun",
         equipped:Boolean(it.equipped),
-        edgePct:Math.max(0,Math.min(40,Math.round(Number(it.edgePct)||0))),
         statBoosts:sb,
         manaBoost:mBoost,
         manaRestore:mRest,
-        dmgPct:Math.max(0,Math.min(40,Math.round(Number(it.dmgPct)||0))),
         desc:typeof it.desc==="string"?it.desc:""
       };
     }).filter(Boolean)
@@ -588,7 +711,7 @@ function normalizeRpg(rawRpg, s){
     bag:bagList,
     evolutions:evList
   };
-  }
+}
 
 function getXpNeededForLevel(level){
   var lv=Math.max(1,Number(level)||1);
@@ -597,15 +720,11 @@ function getXpNeededForLevel(level){
 
 function getEquippedBonuses(rpg){
   var statBonuses={force:0,agilite:0,esprit:0,charisme:0,volonte:0,mana:0};
-  var edgePctTotal=0;
-  var dmgPctTotal=0;
   var manaMaxBonus=0;
-  if(!rpg||!Array.isArray(rpg.bag))return {statBonuses:statBonuses,edgePctTotal:0,dmgPctTotal:0,manaMaxBonus:0};
+  if(!rpg||!Array.isArray(rpg.bag))return {statBonuses:statBonuses,manaMaxBonus:0};
 
   rpg.bag.forEach(function(it){
     if(!it||!it.equipped)return;
-    edgePctTotal+=(Number(it.edgePct)||0);
-    dmgPctTotal+=(Number(it.dmgPct)||0);
     manaMaxBonus+=(Number(it.manaBoost)||0);
     if(it.statBoosts){
       STAT_KEYS.forEach(function(k){
@@ -614,12 +733,8 @@ function getEquippedBonuses(rpg){
     }
   });
 
-  edgePctTotal=Math.min(45,edgePctTotal);
-  dmgPctTotal=Math.min(45,dmgPctTotal);
   return {
     statBonuses:statBonuses,
-    edgePctTotal:edgePctTotal,
-    dmgPctTotal:dmgPctTotal,
     manaMaxBonus:manaMaxBonus
   };
 }
@@ -650,19 +765,17 @@ function getEffectiveMaxMana(rpg, s){
   var eq=getEquippedBonuses(rpg);
   var lvlBonus=((rpg.level||1)-1)*8;
   var manaStatBonus=Math.max(0,(getEffectiveStat(rpg,"mana")-5)*5);
-  return Math.max(20,(Number(rpg.maxMana)||120)+eq.manaMaxBonus+lvlBonus+manaStatBonus);
+  return Math.max(20,(Number(rpg.maxMana)||80)+eq.manaMaxBonus+lvlBonus+manaStatBonus);
 }
 
 function calculateBalancedDamage(s, statKey, roll){
   if(!isDndMode(s))return 0;
   var rpg=s.rpg||getDefaultRpg(s);
-  var eq=getEquippedBonuses(rpg);
   var mod=getStatMod(rpg,statKey);
   var levelBonus=Math.round(((rpg.level||1)-1)*1.4);
   var dieRoll=Math.floor(Math.random()*8)+1;
   var raw=(dieRoll+mod+levelBonus)*1.25;
-  var pctFactor=1+((eq.edgePctTotal+eq.dmgPctTotal)/100);
-  var dmg=Math.max(4,Math.round(raw*pctFactor));
+  var dmg=Math.max(4,Math.round(raw));
 
   if(roll&&roll.crit==="crit-fail")return 0;
   if(roll&&roll.crit==="crit-ok")return Math.round(dmg*1.85);
@@ -810,7 +923,7 @@ function normalizeSave(raw){
         moments:mList
       };
     });
-  }
+    }
 
   var enemyObj=null;
   if(raw.enemy&&typeof raw.enemy==="object"&&raw.enemy.name){
@@ -856,7 +969,11 @@ function normalizeSave(raw){
     baseObj.rpg=getDefaultRpg(baseObj);
     baseObj.enemy=null;
     baseObj.turns.forEach(function(tr){tr.roll=null;});
-}
+  }else if(!hasManaContext(baseObj)){
+    baseObj.rpg.mana=0;
+    baseObj.rpg.maxMana=0;
+    baseObj.rpg.stats.mana=0;
+  }
   return baseObj;
 }
 
@@ -1104,7 +1221,7 @@ function getDifficultyRule(s){
     :(s.mediaType==="jeu"
       ?" Adapte cette difficulté aux enjeux de l'univers et du jeu (tactique, tension, conséquences narratives) sans système RPG, dés, compétences ni sac d'équipement."
       :(s.mediaType==="dnd"
-        ?" Applique cette difficulté à une campagne Donjons & Dragons : jets d20, compétences, sac d'équipement, classes/sorts, donjons, pièges, rencontres, XP et niveaux."
+        ?" Applique cette difficulté à une campagne Donjons & Dragons : jets d20, compétences liées au rôle et aux choix, sac d'équipement, rencontres, XP et niveaux."
         :" Applique cette difficulté à l'intensité de la scène, aux affrontements/magie et à la mise en scène de l'anime, sans système RPG, dés, compétences ni sac d'équipement."));
 
   return "Niveau de difficulté ["+diff+"] : "+baseRules[diff]+domainNote;
@@ -1138,7 +1255,6 @@ function prompt_(actionText, rewriteAngle, roll){
   var dnd=isDndMode(s);
   var usesMana=hasManaContext(s);
   var rpg=s.rpg||getDefaultRpg(s);
-  var eq=getEquippedBonuses(rpg);
   var effMaxMana=getEffectiveMaxMana(rpg,s);
   var recentTurns=(Array.isArray(s.turns)?s.turns.slice(-10):[]).map(function(item){
     var who=(item.w==="y")?(s.name||"Joueur"):"Némésis";
@@ -1156,7 +1272,7 @@ function prompt_(actionText, rewriteAngle, roll){
   var modeLine=(s.mediaType==="jeu")
     ?"Mode Jeu vidéo : gère zones, quêtes, atmosphère et cohérence d'univers. Aucun jet de dé, arbre/compétences RPG ni sac d'équipement."
     :(dnd
-      ?"Mode Donjons & Dragons : maître du jeu JDR sur table, jets d20, compétences, sac d'équipement, classes/sorts, donjons, pièges, rencontres, XP et niveaux."
+      ?"Mode Donjons & Dragons : maître du jeu JDR sur table, jets d20, compétences liées au rôle et aux choix, sac d'équipement, rencontres, XP et niveaux."
       :"Mode Anime / Manga : gère scènes, émotions, pouvoirs/magie, arcs et mise en scène. Aucun jet de dé, arbre/compétences RPG ni sac d'équipement.");
 
   var manaRule=usesMana
@@ -1168,9 +1284,7 @@ function prompt_(actionText, rewriteAngle, roll){
   var dndBlock="";
   if(dnd){
     var activeStats=getActiveStatKeys(s);
-    var eqItems=Array.isArray(rpg.bag)?rpg.bag.filter(function(x){return x.equipped;}).map(function(x){
-      return x.name+(x.edgePct?(" [Arête +"+x.edgePct+"%]"):"");
-    }).join(", "):"";
+    var eqItems=Array.isArray(rpg.bag)?rpg.bag.filter(function(x){return x.equipped;}).map(function(x){return x.name;}).join(", "):"";
     var skSummary=(Array.isArray(rpg.skills)?rpg.skills.filter(function(x){return x.unlocked;}).map(function(x){return x.name;}).join(", "):"");
     var statsStr=activeStats.map(function(k){
       return STAT_LABELS[k]+" "+getEffectiveStat(rpg,k)+" (mod "+getStatMod(rpg,k)+")";
@@ -1179,9 +1293,10 @@ function prompt_(actionText, rewriteAngle, roll){
       ?("Adversaire actif : "+s.enemy.name+" (Rang "+getThreatConfig(s.enemy.tier).label+", "+s.enemy.hp+"/"+s.enemy.hpMax+" PV)")
       :"Aucun adversaire actif en combat.";
     var rollBlock=roll
-      ?("RÉSULTAT DU JET DE DÉ : "+roll.statLabel+" -> d20("+roll.d20+") "+(roll.mod>=0?("+"+roll.mod):roll.mod)+" = "+roll.total+" / Seuil "+roll.dc+" -> "+roll.outcome+" (dégâts estimés : "+roll.estDamage+", arête/dégâts bonus : +"+(eq.edgePctTotal+eq.dmgPctTotal)+"%).")
+      ?("RÉSULTAT DU JET DE DÉ : "+roll.statLabel+" -> d20("+roll.d20+") "+(roll.mod>=0?("+"+roll.mod):roll.mod)+" = "+roll.total+" / Seuil "+roll.dc+" -> "+roll.outcome+" (dégâts estimés : "+roll.estDamage+").")
       :"Aucun jet de dé tiré pour cette entrée.";
     dndBlock=[
+      "Rôle du joueur : "+(s.role||"Non précisé")+(s.desc?(" ("+s.desc+")"):""),
       "Rangs de menace possibles : sbire, notable, commandant, fleau, mythique. Si une action inflige des dégâts ou affronte un ennemi/boss, indique enemy_name, enemy_tier et enemy_hp_delta.",
       "Fiche RPG ("+(s.name||"Inconnu")+", Niv."+rpg.level+") : "+statsStr,
       manaRule,
@@ -1390,6 +1505,7 @@ function applyResult(res, roll){
     }else{
       S.rpg.mana=0;
       S.rpg.maxMana=0;
+      S.rpg.stats.mana=0;
     }
 
     if(typeof obj.enemy_name==="string"&&obj.enemy_name.trim()){
@@ -1423,8 +1539,8 @@ function applyResult(res, roll){
           metaNotes.push(S.enemy.name+" vaincu !");
           S.enemy=null;
         }
-  }
       }
+    }
 
     if(typeof obj.evolution_unlocked==="string"&&obj.evolution_unlocked.trim()){
       var evName=obj.evolution_unlocked.trim();
@@ -1433,7 +1549,21 @@ function applyResult(res, roll){
         S.rpg.evolutions.push(evName);
         if(S.rpg.evolutions.length>12)S.rpg.evolutions=S.rpg.evolutions.slice(-12);
       }
-    }
+      var skStat=(roll&&roll.statKey&&roll.statKey!=="mana")?roll.statKey:(usesMana?"esprit":"volonte");
+      var existsSk=Array.isArray(S.rpg.skills)&&S.rpg.skills.some(function(x){return x.name.toLowerCase()===evName.toLowerCase();});
+      if(!existsSk){
+        if(!Array.isArray(S.rpg.skills))S.rpg.skills=[];
+        S.rpg.skills.push({
+          id:"ev_"+Date.now(),
+          branch:(S.role||"Choix en jeu"),
+          name:evName,
+          bonusStat:skStat,
+          bonusVal:1,
+          unlocked:true,
+          desc:"Acquise par tes choix en jeu (+1 mod "+STAT_LABELS[skStat]+")."
+        });
+  }
+      }
 
     var tierForXp=(S.enemy&&S.enemy.tier)?S.enemy.tier:(obj.enemy_tier||obj.threat_tier||"notable");
     var xpGain=computeXpGain(S,obj.xp_event,tierForXp,roll);
@@ -1675,13 +1805,17 @@ function renderRpg(){
   if(!S.rpg)S.rpg=normalizeRpg(null,S);
   var rpg=S.rpg;
   var usesMana=hasManaContext(S);
+  if(!usesMana){
+    rpg.mana=0;
+    rpg.maxMana=0;
+    rpg.stats.mana=0;
+  }
   var activeStats=getActiveStatKeys(S);
   var need=getXpNeededForLevel(rpg.level);
   var effMaxMana=getEffectiveMaxMana(rpg,S);
-  var eqBonuses=getEquippedBonuses(rpg);
 
   var top=document.createElement("h3");
-  top.textContent=S.name+" · Niv."+rpg.level+" ("+rpg.xp+"/"+need+" XP)"+(usesMana?(" · Mana "+rpg.mana+"/"+effMaxMana):"")+" · "+rpg.sp+" pt(s)";
+  top.textContent=S.name+(S.role?(" · "+S.role):"")+" · Niv."+rpg.level+" ("+rpg.xp+"/"+need+" XP)"+(usesMana?(" · Mana "+rpg.mana+"/"+effMaxMana):"")+" · "+rpg.sp+" pt(s)";
   box.appendChild(top);
 
   var xpBar=document.createElement("div");xpBar.className="bar";
@@ -1715,16 +1849,17 @@ function renderRpg(){
         saveDB();renderRpg();
       };
       cell.appendChild(upB);
-      }
+    }
     stGrid.appendChild(cell);
   });
   box.appendChild(stGrid);
 
   var rollBox=document.createElement("div");rollBox.className="r";rollBox.style.marginTop="12px";
+  var rollInfo=getRollTierInfo(rpg.baseRoll);
   var rollTitle=document.createElement("b");
-  rollTitle.textContent="Tirage initial des compétences de base (Dé 1–20 · "+rpg.rerollsLeft+"/5 relance(s))";
+  rollTitle.textContent="Tirage de départ (Dé 1–20 · "+rpg.rerollsLeft+"/5 relance(s))";
   var rollSub=document.createElement("small");
-  rollSub.textContent="Dé actuel : "+rpg.baseRoll+"/20 · Arête/dégâts bonus équipés : +"+(eqBonuses.edgePctTotal+eqBonuses.dmgPctTotal)+"%"+(rpg.rollLocked?" · Verrouillé (5 relances atteintes)":"");
+  rollSub.textContent="Dé : "+rpg.baseRoll+"/20 ("+rollInfo.label+", ajustement stats "+(rollInfo.pointDelta>=0?("+"+rollInfo.pointDelta):rollInfo.pointDelta)+")"+(rpg.rollLocked?" · Verrouillé":"");
 
   var rollBtn=document.createElement("button");
   rollBtn.className="sm p";
@@ -1737,38 +1872,88 @@ function renderRpg(){
     if(rpg.rollLocked)return;
     var nextRoll=Math.floor(Math.random()*20)+1;
     rpg.baseRoll=nextRoll;
+    rpg.stats=buildStatsFromRoll(nextRoll,S);
+    if(usesMana){
+      rpg.maxMana=getEffectiveMaxMana(rpg,S);
+      rpg.mana=rpg.maxMana;
+    }
     if(rpg.rerollsUsed<5){
       rpg.rerollsUsed+=1;
       rpg.rerollsLeft=Math.max(0,5-rpg.rerollsUsed);
       if(rpg.rerollsUsed>=5)rpg.rollLocked=true;
     }
-    rpg.skills=generateBaseSkillsFromRoll(nextRoll,S);
+    rpg.skills=generateRoleSkills(S,nextRoll);
     saveDB();renderRpg();
   };
   rollBox.appendChild(rollTitle);rollBox.appendChild(rollSub);rollBox.appendChild(rollBtn);
   box.appendChild(rollBox);
 
-  var hSk=document.createElement("h3");hSk.textContent="Compétences de base ("+S.uni+")";box.appendChild(hSk);
-  (rpg.skills||[]).forEach(function(sk){
+  var hSk=document.createElement("h3");hSk.textContent="Arbre de compétences ("+(S.role||"Rôle")+")";box.appendChild(hSk);
+  (rpg.skills||[]).forEach(function(sk,sIdx){
     var card=document.createElement("div");
     card.className="skill-card"+(sk.unlocked?" unlocked":"");
+    var topSk=document.createElement("div");
+    topSk.style.display="flex";topSk.style.justifyContent="space-between";topSk.style.alignItems="center";topSk.style.gap="8px";
     var bName=document.createElement("strong");
     bName.textContent=sk.name+" ("+sk.branch+")";
+    topSk.appendChild(bName);
+
+    if(!sk.unlocked&&rpg.sp>0){
+      var unlBtn=document.createElement("button");
+      unlBtn.className="sm p";
+      unlBtn.textContent="Choisir (1 pt)";
+      unlBtn.onclick=function(){
+        rpg.skills[sIdx].unlocked=true;
+        rpg.sp=Math.max(0,rpg.sp-1);
+        saveDB();renderRpg();
+      };
+      topSk.appendChild(unlBtn);
+    }
+    card.appendChild(topSk);
+
     var desc=document.createElement("small");
     desc.style.display="block";desc.style.marginTop="3px";desc.style.color="var(--mu)";
-    desc.textContent=sk.desc+(sk.unlocked?" · Actif":" · Débloqué au tirage supérieur");
-    card.appendChild(bName);card.appendChild(desc);
+    desc.textContent=sk.desc+(sk.unlocked?" · Actif":" · Choisissable avec 1 point ou tirage supérieur");
+    card.appendChild(desc);
     box.appendChild(card);
   });
 
-  var hBag=document.createElement("h3");hBag.textContent="Sac d'équipement & Arêtes (%)";box.appendChild(hBag);
+  var addSkBox=document.createElement("div");addSkBox.className="r";
+  var addSkRow=document.createElement("div");addSkRow.className="inline-row";
+  var skNameIn=document.createElement("input");skNameIn.placeholder="Nouvelle compétence liée à ton rôle ou choix...";
+  var skStatSel=document.createElement("select");
+  activeStats.forEach(function(k){
+    var op=document.createElement("option");op.value=k;op.textContent="Mod "+STAT_LABELS[k];skStatSel.appendChild(op);
+  });
+  var addSkBtn=document.createElement("button");addSkBtn.className="sm p";addSkBtn.textContent="+ Ajouter compétence";
+  addSkBtn.onclick=function(){
+    var sName=(skNameIn.value||"").trim();
+    if(!sName)return;
+    if(!Array.isArray(rpg.skills))rpg.skills=[];
+    rpg.skills.push({
+      id:"csk_"+Date.now(),
+      branch:(S.role||"Choix personnel"),
+      name:sName,
+      bonusStat:skStatSel.value,
+      bonusVal:1,
+      unlocked:true,
+      desc:"Compétence choisie pour "+(S.role||"ton rôle")+" (+1 mod "+STAT_LABELS[skStatSel.value]+")."
+    });
+    saveDB();renderRpg();
+  };
+  addSkRow.appendChild(skNameIn);addSkRow.appendChild(skStatSel);addSkRow.appendChild(addSkBtn);
+  addSkBox.appendChild(addSkRow);
+  box.appendChild(addSkBox);
+
+  var hBag=document.createElement("h3");hBag.textContent="Sac d'équipement";box.appendChild(hBag);
   (rpg.bag||[]).forEach(function(it,idx){
+    if(!usesMana&&it.manaRestore>0)return;
     var card=document.createElement("div");
     card.className="bag-card"+(it.equipped?" equipped":"");
     var topRow=document.createElement("div");
     topRow.style.display="flex";topRow.style.justifyContent="space-between";topRow.style.alignItems="center";topRow.style.gap="8px";
     var nm=document.createElement("strong");
-    nm.textContent=it.name+" · "+it.category+(it.edgePct>0?(" [Arête +"+it.edgePct+"%]"):"");
+    nm.textContent=it.name+" · "+it.category;
     topRow.appendChild(nm);
 
     var actRow=document.createElement("div");actRow.style.display="flex";actRow.style.gap="6px";
@@ -1783,8 +1968,6 @@ function renderRpg(){
         saveDB();renderRpg();
       };
       actRow.appendChild(useBtn);
-    }else if(!usesMana&&it.manaRestore>0){
-      // Pas de mana dans ce contexte
     }else{
       var eqBtn=document.createElement("button");
       eqBtn.className=it.equipped?"sm":"sm p";
@@ -1799,18 +1982,19 @@ function renderRpg(){
       };
       actRow.appendChild(eqBtn);
     }
+    var delItBtn=document.createElement("button");
+    delItBtn.className="sm dg";
+    delItBtn.textContent="✕";
+    delItBtn.onclick=function(){
+      rpg.bag.splice(idx,1);
+      if(usesMana){
+        rpg.maxMana=getEffectiveMaxMana(rpg,S);
+        rpg.mana=Math.min(rpg.maxMana,rpg.mana);
+      }
+      saveDB();renderRpg();
+    };
+    actRow.appendChild(delItBtn);
 
-    if(it.category==="Arme"){
-      var sharpBtn=document.createElement("button");
-      sharpBtn.className="sm";
-      sharpBtn.textContent="Affûter +5%";
-      sharpBtn.disabled=(it.edgePct||0)>=40;
-      sharpBtn.onclick=function(){
-        it.edgePct=Math.min(40,(it.edgePct||0)+5);
-        saveDB();renderRpg();
-      };
-      actRow.appendChild(sharpBtn);
-    }
     topRow.appendChild(actRow);
     card.appendChild(topRow);
 
@@ -1821,7 +2005,6 @@ function renderRpg(){
       });
     }
     if(usesMana&&it.manaBoost)boostParts.push("+"+it.manaBoost+" Mana max");
-    if(it.dmgPct)boostParts.push("+"+it.dmgPct+"% dégâts");
     var sub=document.createElement("small");
     sub.style.display="block";sub.style.marginTop="4px";sub.style.color="var(--mu)";
     sub.textContent=(boostParts.length?boostParts.join(" · ")+" — ":"")+it.desc;
@@ -1831,15 +2014,15 @@ function renderRpg(){
 
   var addBox=document.createElement("div");addBox.className="r";
   var addRow1=document.createElement("div");addRow1.className="inline-row";
-  var nIn=document.createElement("input");nIn.placeholder="Nom (ex : Cape d'ombre, Talisman...)";
+  var nIn=document.createElement("input");nIn.placeholder="Objet trouvé ou porté (ex : Journal, Fiole, Clé...)";
   var cSel=document.createElement("select");
-  ["Arme","Cape","Gants","Chaussures","Écharpe","Collier","Talisman","Bague"].forEach(function(cat){
+  ["Équipement","Outil","Objet de quête","Consommable"].forEach(function(cat){
     var op=document.createElement("option");op.value=cat;op.textContent=cat;cSel.appendChild(op);
   });
   var addRow2=document.createElement("div");addRow2.className="inline-row";
   var sSel=document.createElement("select");
   activeStats.forEach(function(k){
-    var op=document.createElement("option");op.value=k;op.textContent="Boost +1 "+STAT_LABELS[k];sSel.appendChild(op);
+    var op=document.createElement("option");op.value=k;op.textContent="Stat +1 "+STAT_LABELS[k];sSel.appendChild(op);
   });
   var addItemBtn=document.createElement("button");addItemBtn.className="sm p";addItemBtn.textContent="+ Ajouter au sac";
   addItemBtn.onclick=function(){
@@ -1853,13 +2036,11 @@ function renderRpg(){
       name:itemName,
       category:catVal,
       rarity:"Personnalisé",
-      equipped:true,
-      edgePct:catVal==="Arme"?5:0,
+      equipped:catVal!=="Consommable",
       statBoosts:sb,
       manaBoost:0,
       manaRestore:0,
-      dmgPct:0,
-      desc:"Objet ajouté dans "+S.uni+"."
+      desc:"Objet ajouté dans ton sac."
     });
     saveDB();renderRpg();
   };
@@ -2054,7 +2235,7 @@ function exportSavesJson(){
   }catch(e){
     alert("Impossible d'exporter les sauvegardes.");
   }
-  }
+}
 
 function importSavesJsonFile(file){
   if(!file)return;
@@ -2146,7 +2327,7 @@ function renderSaves(){
 
     var items=groups[uniName].slice().sort(function(a,b){
       return a.title.localeCompare(b.title,"fr",{sensitivity:"base"});
-    });
+      });
 
     items.forEach(function(item){
       var card=document.createElement("div");
@@ -2353,7 +2534,7 @@ $("bpg").onclick=function(){
   }else{
     $("log").scrollTop=1e9;
   }
-  };
+};
 
 $("bm").onclick=function(){
   if(!S)return;
@@ -2479,7 +2660,7 @@ showView("home");
   }catch(e){}
 
   if("serviceWorker"in navigator&&(location.protocol==="http:"||location.protocol==="https:")){
-    var swCode="var C='nemesis-v8';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
+    var swCode="var C='nemesis-v10';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
     try{
       var swBlob=new Blob([swCode],{type:"application/javascript"});
       navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function(){});
