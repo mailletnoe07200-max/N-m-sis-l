@@ -42,8 +42,7 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
   background-position:center top;
   background-attachment:local;
 }
-#setup{display:none}
-#setup{padding:18px 16px;overflow:auto;flex:1;background-image:linear-gradient(180deg,rgba(14,10,26,.55),rgba(14,10,26,.72)),url("./Sky des mondes en ruines.png");background-size:cover;background-position:center top;background-attachment:local}
+#setup{display:none;padding:18px 16px;overflow:auto;flex:1;background-image:linear-gradient(180deg,rgba(14,10,26,.55),rgba(14,10,26,.72)),url("./Sky des mondes en ruines.png");background-size:cover;background-position:center top;background-attachment:local}
 #setup.mode-game{background-image:linear-gradient(180deg,rgba(14,10,26,.55),rgba(14,10,26,.78)),url("./IMG_20261212_163327.jpg");background-size:cover;background-position:center}
 #setup.mode-dnd{background-image:linear-gradient(180deg,rgba(14,10,26,.52),rgba(14,10,26,.76)),url("./IMG_20261213_011025.jpg");background-size:cover;background-position:center}
 #home p,#setup p{color:var(--mu)}
@@ -51,7 +50,7 @@ label{display:block;margin:14px 0 4px;color:var(--mu);font-size:14px}
 .mode-switch button{flex:1;min-width:96px;padding:9px 10px;border-radius:10px;background:rgba(24,24,34,.75);border:1px solid rgba(192,132,252,.22);font-size:13px}
 .mode-switch button.active{background:var(--ac);color:#fff;border-color:rgba(255,165,180,.4);font-weight:700}
 .hero-logo{display:none}
-.home-kicker{text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#f5eaff;text-shadow:0 2px 16px rgba(168,85,247,.85);margin:270px auto 3px}
+.home-kicker{text-align:center;font-size:11.5px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:#f5eaff;text-shadow:0 2px 16px rgba(168,85,247,.85);margin:215px auto 3px}
 .home-sub{text-align:center;max-width:440px;margin:0 auto 4px;font-size:12.5px;line-height:1.25;color:rgba(248,245,255,.94);text-shadow:0 2px 12px rgba(0,0,0,.82)}
 .home-actions{display:flex;flex-direction:column;gap:4px;max-width:460px;margin:0 auto 5px}
 .home-actions button{width:100%;padding:8px 14px;font-weight:700;border-radius:12px}
@@ -164,22 +163,22 @@ li{margin-bottom:6px;font-size:14px}
 <div id="app">
 <header>
   <h1 id="logo-home" style="cursor:pointer" title="Accueil">NÉMÉ<span>SIS</span></h1>
-  <button id="bs">Parties</button>
-  <button id="bn">+ Nouvelle</button>
-  <button id="bk">Clé</button>
-  <button id="bpg" style="display:none">Fiche RPG</button>
-  <button id="bm" style="display:none">Mémoire</button>
-  <button id="br" style="display:none">Reset</button>
+  <button type="button" id="bs">Parties</button>
+  <button type="button" id="bn">+ Nouvelle</button>
+  <button type="button" id="bk">Clé</button>
+  <button type="button" id="bpg" style="display:none">Fiche RPG</button>
+  <button type="button" id="bm" style="display:none">Mémoire</button>
+  <button type="button" id="br" style="display:none">Reset</button>
 </header>
 
 <div id="home">
-  <img class="hero-logo" src="./IMG_20261204_22...">
+  <img class="hero-logo" src="./IMG_20261204_221959.jpg" alt="">
   <div class="home-kicker">RÉÉCRITURE NARRATIVE INTERACTIVE</div>
   <p class="home-sub">Les personnages réagissent selon leur vraie personnalité et gardent la trace de tes choix.</p>
   <div class="home-actions">
-    <button class="p" id="btn-resume">Reprendre l'histoire</button>
-    <div class="home-resume-meta" id="home-resume-meta">Dernière partie : Fairy tail 1 · 461 messages</div>
-    <button id="btn-new-home">+ Nouvelle histoire</button>
+    <button type="button" class="p" id="btn-resume">Reprendre l'histoire</button>
+    <div class="home-resume-meta" id="home-resume-meta">Aucune histoire commencée pour le moment.</div>
+    <button type="button" id="btn-new-home">+ Nouvelle histoire</button>
   </div>
   <div class="intro-tip">
     <strong>Comment ça marche :</strong>
@@ -258,7 +257,7 @@ li{margin-bottom:6px;font-size:14px}
 </div>
 <label>Clé API Gemini (gratuite, reste sur ton téléphone)</label><input id="k" type="password" placeholder="AIza...">
 <label>Modèle</label><input id="md" value="gemini-3.5-flash-lite">
-<p style="margin-top:20px"><button class="p" id="go" style="width:100%">Entrer dans l'histoire</button></p>
+<p style="margin-top:20px"><button type="button" class="p" id="go" style="width:100%">Entrer dans l'histoire</button></p>
 </div>
 
 <div id="game">
@@ -318,7 +317,7 @@ li{margin-bottom:6px;font-size:14px}
   <button type="button" data-open="— " data-close=" —">— Aparté —</button>
   <button type="button" data-open="[HRP : " data-close="]">[HRP]</button>
 </div>
-<div id="bar"><textarea id="in" placeholder="Que fais-tu ? Que dis-tu ? (ou laisse vide pour Continuer)"></textarea><button class="p" id="sd">Envoyer</button></div>
+<div id="bar"><textarea id="in" placeholder="Que fais-tu ? Que dis-tu ? (ou laisse vide pour Continuer)"></textarea><button type="button" class="p" id="sd">Envoyer</button></div>
 </div>
 
 <div id="saves"></div>
@@ -595,7 +594,7 @@ function generateRoleSkills(s, rollNum){
       {id:"sk_2",branch:roleName,kind:"passif",category:"defense",name:"Écran de stabilité",bonusStat:"volonte",bonusVal:1,unlocked:info.unlockedCount>=2,desc:"Contient les contrecoups et chocs (+1 mod Volonté)."},
       {id:"sk_3",branch:roleName,kind:"actif",category:"soin",name:"Flux réparateur",bonusStat:"esprit",bonusVal:1,unlocked:info.unlockedCount>=3,desc:"Favorise le soin et l'apaisement (+1 mod Esprit)."}
     ];
-  }
+    }
   return [
     {id:"sk_1",branch:roleName,kind:"actif",category:"attaque",name:"Riposte opportuniste",bonusStat:"volonte",bonusVal:bVal,unlocked:true,desc:"Action directe adaptée au contexte (+"+bVal+" mod Volonté)."},
     {id:"sk_2",branch:roleName,kind:"passif",category:"defense",name:"Instinct de sauvegarde",bonusStat:"esprit",bonusVal:1,unlocked:info.unlockedCount>=2,desc:"Réflexe de survie et de prudence (+1 mod Esprit)."},
@@ -643,23 +642,12 @@ function getEffectiveMaxHp(rpg, s){
 function getDefaultRpg(s){
   if(!isDndMode(s)){
     return {
-      level:1,
-      xp:0,
-      sp:0,
-      hp:0,
-      maxHp:0,
-      mana:0,
-      maxMana:0,
+      level:1,xp:0,sp:0,hp:0,maxHp:0,mana:0,maxMana:0,
       stats:{force:0,agilite:0,esprit:0,charisme:0,volonte:0,mana:0},
-      baseRoll:10,
-      rerollsLeft:5,
-      rerollsUsed:0,
-      rollLocked:false,
-      skills:[],
-      bag:[],
-      evolutions:[]
+      baseRoll:10,rerollsLeft:5,rerollsUsed:0,rollLocked:false,
+      skills:[],bag:[],evolutions:[]
     };
-    }
+  }
   var usesMana=hasManaContext(s);
   var romance=isRomanceContext(s);
   var rollInit=10;
@@ -667,21 +655,9 @@ function getDefaultRpg(s){
   var maxHpBase=romance?0:getEffectiveMaxHp({level:1,stats:statsInit},s);
   var maxManaBase=usesMana?80:0;
   return {
-    level:1,
-    xp:0,
-    sp:1,
-    hp:maxHpBase,
-    maxHp:maxHpBase,
-    mana:maxManaBase,
-    maxMana:maxManaBase,
-    stats:statsInit,
-    baseRoll:rollInit,
-    rerollsLeft:5,
-    rerollsUsed:0,
-    rollLocked:false,
-    skills:generateRoleSkills(s,rollInit),
-    bag:getDefaultBag(s),
-    evolutions:["Départ lié au rôle"]
+    level:1,xp:0,sp:1,hp:maxHpBase,maxHp:maxHpBase,mana:maxManaBase,maxMana:maxManaBase,
+    stats:statsInit,baseRoll:rollInit,rerollsLeft:5,rerollsUsed:0,rollLocked:false,
+    skills:generateRoleSkills(s,rollInit),bag:getDefaultBag(s),evolutions:["Départ lié au rôle"]
   };
 }
 
@@ -699,10 +675,7 @@ function normalizeRpg(rawRpg, s){
 
   var stObj={};
   STAT_KEYS.forEach(function(k){
-    if(k==="mana"&&!usesMana){
-      stObj[k]=0;
-      return;
-    }
+    if(k==="mana"&&!usesMana){stObj[k]=0;return;}
     var v=Number(src.stats&&src.stats[k]);
     stObj[k]=(!isNaN(v)&&isFinite(v))?Math.max(1,Math.min(40,Math.round(v))):def.stats[k];
   });
@@ -727,13 +700,9 @@ function normalizeRpg(rawRpg, s){
       return {
         id:sk.id||("sk_"+idx),
         branch:typeof sk.branch==="string"?sk.branch:((s&&s.role)||"Rôle"),
-        kind:kind,
-        category:cat,
-        name:skName,
-        bonusStat:bStat,
+        kind:kind,category:cat,name:skName,bonusStat:bStat,
         bonusVal:Math.max(0,Math.min(5,Math.round(Number(sk.bonusVal)||0))),
-        unlocked:Boolean(sk.unlocked),
-        desc:skDesc
+        unlocked:Boolean(sk.unlocked),desc:skDesc
       };
     }).filter(Boolean)
     :def.skills;
@@ -747,17 +716,14 @@ function normalizeRpg(rawRpg, s){
         var bv=Number(it.statBoosts&&it.statBoosts[k]);
         if(!isNaN(bv)&&isFinite(bv)&&bv!==0)sb[k]=Math.max(-10,Math.min(15,Math.round(bv)));
       });
-      var mBoost=usesMana?Math.max(0,Math.min(200,Math.round(Number(it.manaBoost)||0))):0;
-      var mRest=usesMana?Math.max(0,Math.min(200,Math.round(Number(it.manaRestore)||0))):0;
       return {
         id:it.id||("it_"+idx+"_"+Math.random().toString(36).slice(2,5)),
         name:typeof it.name==="string"&&it.name.trim()?it.name.trim():"Objet",
         category:typeof it.category==="string"&&it.category.trim()?it.category.trim():"Équipement",
         rarity:typeof it.rarity==="string"&&it.rarity.trim()?it.rarity.trim():"Commun",
-        equipped:Boolean(it.equipped),
-        statBoosts:sb,
-        manaBoost:mBoost,
-        manaRestore:mRest,
+        equipped:Boolean(it.equipped),statBoosts:sb,
+        manaBoost:usesMana?Math.max(0,Math.min(200,Math.round(Number(it.manaBoost)||0))):0,
+        manaRestore:usesMana?Math.max(0,Math.min(200,Math.round(Number(it.manaRestore)||0))):0,
         desc:typeof it.desc==="string"?it.desc:""
       };
     }).filter(Boolean)
@@ -768,21 +734,9 @@ function normalizeRpg(rawRpg, s){
     :def.evolutions.slice();
 
   return {
-    level:lvl,
-    xp:xp,
-    sp:sp,
-    hp:hp,
-    maxHp:maxHp,
-    mana:mana,
-    maxMana:maxMana,
-    stats:stObj,
-    baseRoll:baseRoll,
-    rerollsLeft:rerollsLeft,
-    rerollsUsed:rerollsUsed,
-    rollLocked:rollLocked,
-    skills:skList,
-    bag:bagList,
-    evolutions:evList
+    level:lvl,xp:xp,sp:sp,hp:hp,maxHp:maxHp,mana:mana,maxMana:maxMana,
+    stats:stObj,baseRoll:baseRoll,rerollsLeft:rerollsLeft,rerollsUsed:rerollsUsed,
+    rollLocked:rollLocked,skills:skList,bag:bagList,evolutions:evList
   };
 }
 
@@ -797,21 +751,14 @@ function getEquippedBonuses(rpg){
   var statBonuses={force:0,agilite:0,esprit:0,charisme:0,volonte:0,mana:0};
   var manaMaxBonus=0;
   if(!rpg||!Array.isArray(rpg.bag))return {statBonuses:statBonuses,manaMaxBonus:0};
-
   rpg.bag.forEach(function(it){
     if(!it||!it.equipped)return;
     manaMaxBonus+=(Number(it.manaBoost)||0);
     if(it.statBoosts){
-      STAT_KEYS.forEach(function(k){
-        statBonuses[k]+=(Number(it.statBoosts[k])||0);
-      });
+      STAT_KEYS.forEach(function(k){statBonuses[k]+=(Number(it.statBoosts[k])||0);});
     }
   });
-
-  return {
-    statBonuses:statBonuses,
-    manaMaxBonus:manaMaxBonus
-  };
+  return {statBonuses:statBonuses,manaMaxBonus:manaMaxBonus};
 }
 
 function getEffectiveStat(rpg, statKey){
@@ -827,9 +774,7 @@ function getStatMod(rpg, statKey){
   var skMod=0;
   if(rpg&&Array.isArray(rpg.skills)){
     rpg.skills.forEach(function(sk){
-      if(sk.unlocked&&sk.bonusStat===statKey){
-        skMod+=(Number(sk.bonusVal)||0);
-      }
+      if(sk.unlocked&&sk.bonusStat===statKey)skMod+=(Number(sk.bonusVal)||0);
     });
   }
   return baseMod+skMod;
@@ -849,9 +794,7 @@ function calculateBalancedDamage(s, statKey, roll){
   var mod=getStatMod(rpg,statKey);
   var levelBonus=Math.round(((rpg.level||1)-1)*1.4);
   var dieRoll=Math.floor(Math.random()*8)+1;
-  var raw=(dieRoll+mod+levelBonus)*1.25;
-  var dmg=Math.max(4,Math.round(raw));
-
+  var dmg=Math.max(4,Math.round((dieRoll+mod+levelBonus)*1.25));
   if(roll&&roll.crit==="crit-fail")return 0;
   if(roll&&roll.crit==="crit-ok")return Math.round(dmg*1.85);
   if(roll&&roll.outcome==="Échec")return Math.max(1,Math.round(dmg*0.25));
@@ -870,7 +813,6 @@ function isSimpleSpeechOrRoutine(text){
   var raw=(text||"").trim();
   if(!raw)return true;
   var low=raw.toLowerCase();
-
   var actionKeywords=[
     "frapp","frappe","coup","épée","epee","poing","pouss","brise","attaque","charge","combats","combat",
     "esquiv","évit","evit","saut","cours","fuis","faufil","vise","lance","grimpe","escalad","décroch","decroch",
@@ -878,17 +820,10 @@ function isSimpleSpeechOrRoutine(text){
     "incant","convainc","marchand","intimid","négoci","negoci","charme","sédui","sedui","ment","mens","cache",
     "vole","dérob","derob","tente","risqu","défi","defi","soign","guér","guer","pare","bloque"
   ];
-  var hasActionWord=actionKeywords.some(function(k){return low.indexOf(k)>=0;});
-  if(hasActionWord)return false;
-
-  var isQuotedOnly=/^["«'].*["»']\s*[.!?…]*$/.test(raw);
-  if(isQuotedOnly)return true;
-
+  if(actionKeywords.some(function(k){return low.indexOf(k)>=0;}))return false;
+  if(/^["«'].*["»']\s*[.!?…]*$/.test(raw))return true;
   var routineWords=["regarde","regardes","observe","observes","marche","marches","avance","avances","entre","entres","sors","assieds","assois","attends","attends-tu","écoute","ecoutes","soupir","souris","hoche","réponds","reponds","dis","dit","parle"];
-  var isRoutine=routineWords.some(function(k){return low.indexOf(k)>=0;});
-  if(isRoutine&&raw.length<=95)return true;
-
-  return false;
+  return routineWords.some(function(k){return low.indexOf(k)>=0;})&&raw.length<=95;
 }
 
 function detectStatForAction(text, s){
@@ -907,7 +842,6 @@ function performDiceRoll(s, actionText){
   var taskEl=$("task-diff");
   var mode=(modeEl&&modeEl.value)||"auto";
   var task=(taskEl&&taskEl.value)||"moyen";
-
   if(mode==="none")return null;
   if(mode==="auto"&&isSimpleSpeechOrRoutine(actionText))return null;
 
@@ -920,35 +854,18 @@ function performDiceRoll(s, actionText){
   var dc=getTaskDc(s,task);
   var total=d20+mod;
 
-  var outcome="Réussite";
-  var crit="normal";
-  if(d20===20){
-    outcome="Réussite critique (20 naturel)";
-    crit="crit-ok";
-  }else if(d20===1){
-    outcome="Échec critique (1 naturel)";
-    crit="crit-fail";
-  }else if(total>=dc){
-    outcome="Réussite";
-  }else{
-    outcome="Échec";
-  }
-
-  var estDamage=calculateBalancedDamage(s,statKey,{outcome:outcome,crit:crit});
+  var outcome="Réussite",crit="normal";
+  if(d20===20){outcome="Réussite critique (20 naturel)";crit="crit-ok";}
+  else if(d20===1){outcome="Échec critique (1 naturel)";crit="crit-fail";}
+  else if(total>=dc){outcome="Réussite";}
+  else{outcome="Échec";}
 
   return {
-    statKey:statKey,
-    statLabel:STAT_LABELS[statKey]||statKey,
-    d20:d20,
-    mod:mod,
-    total:total,
-    dc:dc,
-    task:task,
-    outcome:outcome,
-    crit:crit,
-    estDamage:estDamage
+    statKey:statKey,statLabel:STAT_LABELS[statKey]||statKey,d20:d20,mod:mod,
+    total:total,dc:dc,task:task,outcome:outcome,crit:crit,
+    estDamage:calculateBalancedDamage(s,statKey,{outcome:outcome,crit:crit})
   };
-  }
+}
 
 function computeXpGain(s, xpEvent, threatTier, roll){
   if(!isDndMode(s))return 0;
@@ -957,9 +874,7 @@ function computeXpGain(s, xpEvent, threatTier, roll){
   var rankMult=isSideQuest?(QUEST_RANK_MULT[s.sideQuest.rank]||1.0):1.0;
 
   var ev=(xpEvent||"none").toLowerCase();
-  if(ev==="none"||ev==="aucun"){
-    return romance?8:(isSideQuest?Math.round(10*rankMult):0);
-  }
+  if(ev==="none"||ev==="aucun")return romance?8:(isSideQuest?Math.round(10*rankMult):0);
 
   var tier=getThreatConfig(threatTier);
   var base=romance?16:tier.xpBase;
@@ -967,22 +882,13 @@ function computeXpGain(s, xpEvent, threatTier, roll){
   else if(ev==="major"||ev==="milestone")base=romance?26:Math.round(tier.xpBase*1.25);
   else if(ev==="boss"||ev==="climax")base=romance?34:Math.max(tier.xpBase,Math.round(tier.xpBase*1.6));
 
-  var diffMultMap={"Facile":0.9,"Normal":1.0,"Difficile":1.2,"Démon":1.45};
-  var dMult=diffMultMap[normalizeDiff(s.difficulty)]||1.0;
-
+  var dMult={"Facile":0.9,"Normal":1.0,"Difficile":1.2,"Démon":1.45}[normalizeDiff(s.difficulty)]||1.0;
   var lvl=(s.rpg&&s.rpg.level)||1;
   var turnCount=Array.isArray(s.turns)?s.turns.length:0;
   var arcBonus=romance?1:1+((lvl-1)*0.12)+(Math.floor(turnCount/60)*0.1);
+  var rollMult=roll?(roll.crit==="crit-ok"?1.25:(roll.crit==="crit-fail"?0.6:(roll.outcome==="Échec"?0.75:1.0))):1.0;
 
-  var rollMult=1.0;
-  if(roll){
-    if(roll.crit==="crit-ok")rollMult=1.25;
-    else if(roll.crit==="crit-fail")rollMult=0.6;
-    else if(roll.outcome==="Échec")rollMult=0.75;
-  }
-
-  var mult=(romance?1:tier.xpMult)*dMult*arcBonus*rollMult*rankMult;
-  return Math.max(romance?6:5,Math.round(base*mult));
+  return Math.max(romance?6:5,Math.round(base*(romance?1:tier.xpMult)*dMult*arcBonus*rollMult*rankMult));
 }
 
 function grantXp(s, amount){
@@ -1013,8 +919,7 @@ function normalizeSave(raw){
   var uni=(raw.uni||"Sans univers").trim()||"Sans univers";
   var entry=(raw.entry||"").trim();
   var title=(raw.title||"").trim()||(entry?uni+" — "+entry.slice(0,36):uni);
-  var rawTurns=Array.isArray(raw.turns)?raw.turns:[];
-  var normTurns=rawTurns.map(function(item){
+  var normTurns=(Array.isArray(raw.turns)?raw.turns:[]).map(function(item){
     if(!item||typeof item!=="object")return null;
     var text=typeof item.t==="string"?item.t:(typeof item.txt==="string"?item.txt:"");
     return {w:item.w==="y"?"y":"n",t:text,roll:item.roll||null};
@@ -1026,44 +931,29 @@ function normalizeSave(raw){
       var val=raw.rel[k];
       if(!k||!val||typeof val!=="object")return;
       var cNum=Number(val.confiance);
-      var mList=Array.isArray(val.moments)
-        ?val.moments.map(function(m){return typeof m==="string"?m.trim():"";}).filter(Boolean).slice(0,12)
-        :[];
       cleanRel[k]={
         confiance:(!isNaN(cNum)&&isFinite(cNum))?Math.max(-100,Math.min(100,Math.round(cNum))):0,
         avis:typeof val.avis==="string"?val.avis:"",
         statut:typeof val.statut==="string"?val.statut:"",
         present:typeof val.present==="boolean"?val.present:true,
-        moments:mList
+        moments:Array.isArray(val.moments)?val.moments.map(function(m){return typeof m==="string"?m.trim():"";}).filter(Boolean).slice(0,12):[]
       };
     });
-  }
+    }
 
   var enemyObj=null;
   if(raw.enemy&&typeof raw.enemy==="object"&&raw.enemy.name){
     var eHpMax=Math.max(10,Math.round(Number(raw.enemy.hpMax)||100));
     var eHp=Math.max(0,Math.min(eHpMax,Math.round(Number(raw.enemy.hp!==undefined?raw.enemy.hp:eHpMax))));
-    enemyObj={
-      name:String(raw.enemy.name).trim(),
-      tier:getThreatConfig(raw.enemy.tier).key,
-      hp:eHp,
-      hpMax:eHpMax
-    };
+    enemyObj={name:String(raw.enemy.name).trim(),tier:getThreatConfig(raw.enemy.tier).key,hp:eHp,hpMax:eHpMax};
   }
 
   var qRank=(raw.sideQuest&&QUEST_RANKS.indexOf(raw.sideQuest.rank)>=0)?raw.sideQuest.rank:"E";
-  var sideQuestObj={
-    active:Boolean(raw.sideQuest&&raw.sideQuest.active),
-    rank:qRank,
-    missionStartIdx:Math.max(0,Math.round(Number((raw.sideQuest&&raw.sideQuest.missionStartIdx)||0)))
-  };
-
   var baseObj={
     id:raw.id||makeId(),
     title:title,
     mediaType:normalizeMediaMode(raw.mediaType),
-    uni:uni,
-    entry:entry,
+    uni:uni,entry:entry,
     role:(raw.role||"").trim(),
     desc:(raw.desc||"").trim(),
     name:(raw.name||"Inconnu").trim()||"Inconnu",
@@ -1084,29 +974,24 @@ function normalizeSave(raw){
     journal:Array.isArray(raw.journal)?raw.journal.filter(function(j){return typeof j==="string"&&j.trim()}):[],
     world:typeof raw.world==="string"?raw.world:"",
     enemy:enemyObj,
-    sideQuest:sideQuestObj,
+    sideQuest:{
+      active:Boolean(raw.sideQuest&&raw.sideQuest.active),
+      rank:qRank,
+      missionStartIdx:Math.max(0,Math.round(Number((raw.sideQuest&&raw.sideQuest.missionStartIdx)||0)))
+    },
     survivalTurnsLeft:Math.max(0,Math.round(Number(raw.survivalTurnsLeft)||0)),
     forcedLossActive:Boolean(raw.forcedLossActive),
     playerDead:Boolean(raw.playerDead)
   };
   if(isRomanceContext(baseObj)){
-    baseObj.enemy=null;
-    baseObj.survivalTurnsLeft=0;
-    baseObj.forcedLossActive=false;
-    baseObj.playerDead=false;
+    baseObj.enemy=null;baseObj.survivalTurnsLeft=0;baseObj.forcedLossActive=false;baseObj.playerDead=false;
   }
   baseObj.rpg=normalizeRpg(raw.rpg,baseObj);
   if(!isDndMode(baseObj)){
-    baseObj.rpg=getDefaultRpg(baseObj);
-    baseObj.enemy=null;
-    baseObj.survivalTurnsLeft=0;
-    baseObj.forcedLossActive=false;
-    baseObj.playerDead=false;
+    baseObj.rpg=getDefaultRpg(baseObj);baseObj.enemy=null;baseObj.survivalTurnsLeft=0;baseObj.forcedLossActive=false;baseObj.playerDead=false;
     baseObj.turns.forEach(function(tr){tr.roll=null;});
   }else if(!hasManaContext(baseObj)){
-    baseObj.rpg.mana=0;
-    baseObj.rpg.maxMana=0;
-    baseObj.rpg.stats.mana=0;
+    baseObj.rpg.mana=0;baseObj.rpg.maxMana=0;baseObj.rpg.stats.mana=0;
   }
   return baseObj;
 }
@@ -1145,33 +1030,25 @@ function applyGameBg(){
   var g=$("game");
   if(!g)return;
   var bgUrl="./IMG_20261213_011534.jpg";
-  if(isBgDimmed()){
-    g.style.backgroundImage='linear-gradient(180deg,rgba(14,10,26,.78),rgba(14,10,26,.90)),url("'+bgUrl+'")';
-  }else{
-    g.style.backgroundImage='linear-gradient(180deg,rgba(14,10,26,.55),rgba(14,10,26,.78)),url("'+bgUrl+'")';
-  }
+  g.style.backgroundImage=isBgDimmed()
+    ?'linear-gradient(180deg,rgba(14,10,26,.78),rgba(14,10,26,.90)),url("'+bgUrl+'")'
+    :'linear-gradient(180deg,rgba(14,10,26,.55),rgba(14,10,26,.78)),url("'+bgUrl+'")';
 }
 
 function syncGameModeUI(){
   var dnd=isDndMode(S);
   var usesMana=dnd&&hasManaContext(S);
   $("bpg").style.display=(viewMode==="game"&&dnd)?"inline-block":"none";
-  if($("dice-bar")){
-    $("dice-bar").classList.toggle("active",viewMode==="game"&&dnd);
-  }
+  if($("dice-bar"))$("dice-bar").classList.toggle("active",viewMode==="game"&&dnd);
   if($("opt-roll-mana")){
     $("opt-roll-mana").style.display=usesMana?"":"none";
-    if(!usesMana&&$("roll-mode")&&$("roll-mode").value==="mana"){
-      $("roll-mode").value="auto";
-    }
+    if(!usesMana&&$("roll-mode")&&$("roll-mode").value==="mana")$("roll-mode").value="auto";
   }
   if(S&&S.sideQuest){
     if($("quest-mode"))$("quest-mode").value=S.sideQuest.active?"side":"main";
     if($("quest-rank"))$("quest-rank").value=S.sideQuest.rank||"E";
   }
-  if(!dnd&&$("rpg").style.display==="block"){
-    hideGameSubPanels();
-  }
+  if(!dnd&&$("rpg").style.display==="block")hideGameSubPanels();
 }
 
 function renderSceneSub(){
@@ -1232,23 +1109,15 @@ function renderSceneSub(){
     }
   }
 
-  var pDiff=document.createElement("span");
-  pDiff.className="pill";
-  pDiff.textContent="Diff : "+(S.difficulty||"Normal");
-
-  var pLoc=document.createElement("span");
-  pLoc.className="pill";
-  pLoc.textContent="Lieu : "+(S.location||S.entry||"Non défini");
-
-  sub.appendChild(pDiff);
-  sub.appendChild(pLoc);
+  var pDiff=document.createElement("span");pDiff.className="pill";pDiff.textContent="Diff : "+(S.difficulty||"Normal");
+  var pLoc=document.createElement("span");pLoc.className="pill";pLoc.textContent="Lieu : "+(S.location||S.entry||"Non défini");
+  sub.appendChild(pDiff);sub.appendChild(pLoc);
 }
 
 function syncSendLabel(){
   var sd=$("sd"),inEl=$("in");
   if(!sd||!inEl)return;
-  var hasTxt=((inEl.value||"").trim().length>0);
-  sd.textContent=hasTxt?"Envoyer":"Continuer";
+  sd.textContent=((inEl.value||"").trim().length>0)?"Envoyer":"Continuer";
 }
 
 function loadDB(){
@@ -1262,27 +1131,19 @@ function loadDB(){
           var n=normalizeSave(item);
           if(n)list.push(n);
         });
-  }
-   }
+      }
     }
     var legacy=localStorage.getItem(LEGACY_KEY);
     if(legacy){
       var legObj=normalizeSave(JSON.parse(legacy));
-      if(legObj&&!list.some(function(x){return x.id===legObj.id})){
-        list.push(legObj);
-      }
+      if(legObj&&!list.some(function(x){return x.id===legObj.id}))list.push(legObj);
       localStorage.removeItem(LEGACY_KEY);
     }
   }catch(e){}
   DB.saves=list;
   var activeId=null;
   try{activeId=localStorage.getItem(ACTIVE_KEY)}catch(e){}
-  if(activeId){
-    S=DB.saves.find(function(x){return x.id===activeId})||null;
-  }
-  if(!S&&DB.saves.length){
-    S=DB.saves[0];
-  }
+  S=(activeId&&DB.saves.find(function(x){return x.id===activeId}))||DB.saves[0]||null;
 }
 
 function saveDB(){
@@ -1296,12 +1157,8 @@ function saveDB(){
   try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e){
     if(DB.saves.length>1){
       DB.saves=DB.saves.slice(0,Math.max(1,DB.saves.length-2));
-      try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e2){
-        alert("Stockage saturé : supprime quelques anciennes parties.");
-      }
-    }else{
-      alert("Stockage saturé : supprime quelques anciennes parties.");
-    }
+      try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e2){alert("Stockage saturé.");}
+    }else{alert("Stockage saturé.");}
   }
   refreshHome();
   renderSceneSub();
@@ -1334,7 +1191,7 @@ function hideGameSubPanels(){
 
 function showView(mode){
   viewMode=mode;
-    $("home").style.display=(mode==="home")?"block":"none";
+  $("home").style.display=(mode==="home")?"block":"none";
   $("setup").style.display=(mode==="setup")?"block":"none";
   $("game").style.display=(mode==="game")?"flex":"none";
   $("saves").style.display=(mode==="saves")?"block":"none";
@@ -1371,14 +1228,12 @@ function openSavesTab(tab){
 function getDifficultyRule(s){
   var diff=normalizeDiff(s.difficulty);
   var rom=isRomanceContext(s);
-
   var baseRules={
     "Facile":"Réactions accessibles, ouvertures visibles et revers modérés ; progression fluide.",
     "Normal":"Réactions réalistes et cohérentes : chaque personnage agit selon sa logique, son rang, le décor et la difficulté.",
     "Difficile":"IA tactique et exigeante : exploite ouvertures, erreurs et environnement ; les menaces et enjeux pèsent davantage.",
     "Démon":"IA impitoyable et redoutable : pression constante, anticipation rapide et conséquences lourdes."
   };
-
   var domainNote=rom
     ?" Adapte cette difficulté à un univers romance/social : pression émotionnelle, jalousies, quiproquos et résistance des personnages, sans PV ni combat de boss."
     :(s.mediaType==="jeu"
@@ -1386,7 +1241,6 @@ function getDifficultyRule(s){
       :(s.mediaType==="dnd"
         ?" Applique cette difficulté à une partie RPG : jets d20 uniquement sur les actions à enjeu/risque, PV liés au niveau (sauf romance), quêtes E à SS, compétences, sac d'équipement, XP et niveaux."
         :" Applique cette difficulté à l'intensité de la scène, aux affrontements/magie et à la mise en scène de l'anime, sans système RPG, dés, compétences ni sac d'équipement."));
-
   return "Niveau de difficulté ["+diff+"] : "+baseRules[diff]+domainNote;
 }
 
@@ -1406,12 +1260,10 @@ function buildRelContext(s, actionText){
     var o=rel[k]||{};
     var pres=(o.present===false)?"absent":"présent";
     var st=o.statut?(" · "+o.statut):"";
-    var mom=(Array.isArray(o.moments)&&o.moments.length)
-      ?" | Promesses/Moments : "+o.moments.slice(-4).join(" ; ")
-      :"";
+    var mom=(Array.isArray(o.moments)&&o.moments.length)?" | Promesses/Moments : "+o.moments.slice(-4).join(" ; "):"";
     return k+" ["+pres+st+", confiance "+(o.confiance||0)+"]: "+(o.avis||"")+mom;
   }).join(" || ");
-}
+  }
 
 function prompt_(actionText, rewriteAngle, roll){
   var s=S||{};
@@ -1422,17 +1274,13 @@ function prompt_(actionText, rewriteAngle, roll){
   var effMaxMana=getEffectiveMaxMana(rpg,s);
   var effMaxHp=rom?0:getEffectiveMaxHp(rpg,s);
   var recentTurns=(Array.isArray(s.turns)?s.turns.slice(-10):[]).map(function(item){
-    var who=(item.w==="y")?(s.name||"Joueur"):"Némésis";
-    return who+" : "+turnText(item);
+    return ((item.w==="y")?(s.name||"Joueur"):"Némésis")+" : "+turnText(item);
   }).join("\n");
 
   var journalSummary=(Array.isArray(s.journal)?s.journal.slice(-6):[]).join(" | ");
   var flagsSummary=(Array.isArray(s.flags)&&s.flags.length)?s.flags.join(", "):"Aucun état particulier.";
   var secretsSummary=(Array.isArray(s.secrets)&&s.secrets.length)?s.secrets.join(" | "):"Aucun secret verrouillé.";
-
-  var rewriteInstruction=rewriteAngle
-    ?("MODE RÉÉCRITURE CIBLÉE : réécris cette suite avec l'angle suivant -> "+rewriteAngle+".")
-    :"";
+  var rewriteInstruction=rewriteAngle?("MODE RÉÉCRITURE CIBLÉE : réécris cette suite avec l'angle suivant -> "+rewriteAngle+"."):"";
 
   var modeLine=(s.mediaType==="jeu")
     ?"Mode Jeu vidéo : gère zones, quêtes, atmosphère et cohérence d'univers. Aucun jet de dé, arbre/compétences RPG ni sac d'équipement."
@@ -1441,17 +1289,14 @@ function prompt_(actionText, rewriteAngle, roll){
       :"Mode Anime / Manga : gère scènes, émotions, pouvoirs/magie, arcs et mise en scène. Aucun jet de dé, arbre/compétences RPG ni sac d'équipement.");
 
   var manaRule=usesMana
-    ?(dnd
-      ?("Le mana existe dans ce contexte (Mana actuel : "+rpg.mana+"/"+effMaxMana+").")
-      :"Le mana existe dans ce contexte narratif ; gère-le de façon narrative sans jauge/stat RPG.")
+    ?(dnd?("Le mana existe dans ce contexte (Mana actuel : "+rpg.mana+"/"+effMaxMana+")."):"Le mana existe dans ce contexte narratif ; gère-le de façon narrative sans jauge/stat RPG.")
     :"Pas de mana dans ce contexte (n'invente pas de mana pour l'univers ou le rôle).";
 
   var identityRule="Identité des personnages : si un personnage anonyme (ex. 'Jeune fille mystérieuse', 'Inconnu') révèle son vrai prénom/nom (ex. 'Aiko'), mets à jour la relation sous son vrai nom et indique 'previous_name' dans rel_updates afin de fusionner les entrées.";
 
-  var questRule="";
-  if(dnd&&s.sideQuest&&s.sideQuest.active){
-    questRule="QUÊTE ANNEXE ACTIVE [Rang "+(s.sideQuest.rank||"E")+"] : le joueur fait une mission annexe de rang "+(s.sideQuest.rank||"E")+" pour gagner de l'XP et progresser avant de poursuivre l'histoire principale. Calibre la difficulté sur le rang "+(s.sideQuest.rank||"E")+".";
-  }
+  var questRule=(dnd&&s.sideQuest&&s.sideQuest.active)
+    ?("QUÊTE ANNEXE ACTIVE [Rang "+(s.sideQuest.rank||"E")+"] : le joueur fait une mission annexe de rang "+(s.sideQuest.rank||"E")+" pour gagner de l'XP et progresser avant de poursuivre l'histoire principale.")
+    :"";
 
   var survivalRule="";
   if(dnd&&!rom){
@@ -1469,25 +1314,18 @@ function prompt_(actionText, rewriteAngle, roll){
     var activeStats=getActiveStatKeys(s);
     var eqItems=Array.isArray(rpg.bag)?rpg.bag.filter(function(x){return x.equipped;}).map(function(x){return x.name;}).join(", "):"";
     var skSummary=(Array.isArray(rpg.skills)?rpg.skills.filter(function(x){return x.unlocked;}).map(function(x){return x.name;}).join(", "):"");
-    var statsStr=activeStats.map(function(k){
-      return STAT_LABELS[k]+" "+getEffectiveStat(rpg,k)+" (mod "+getStatMod(rpg,k)+")";
-    }).join(", ");
+    var statsStr=activeStats.map(function(k){return STAT_LABELS[k]+" "+getEffectiveStat(rpg,k)+" (mod "+getStatMod(rpg,k)+")";}).join(", ");
     var hpStr=rom?"Contexte romance : pas de points de vie.":("PV : "+rpg.hp+"/"+effMaxHp);
-    var enemyStr=(!rom&&s.enemy)
-      ?("Adversaire actif : "+s.enemy.name+" (Rang "+getThreatConfig(s.enemy.tier).label+", "+s.enemy.hp+"/"+s.enemy.hpMax+" PV)")
-      :(rom?"Contexte romance : pas d'adversaire/boss de combat.":"Aucun adversaire actif en combat.");
+    var enemyStr=(!rom&&s.enemy)?("Adversaire actif : "+s.enemy.name+" (Rang "+getThreatConfig(s.enemy.tier).label+", "+s.enemy.hp+"/"+s.enemy.hpMax+" PV)"):(rom?"Contexte romance : pas d'adversaire/boss de combat.":"Aucun adversaire actif en combat.");
     var rollBlock=roll
-      ?("RÉSULTAT DU JET DE DÉ : "+roll.statLabel+" -> d20("+roll.d20+") "+(roll.mod>=0?("+"+roll.mod):roll.mod)+" = "+roll.total+" / Seuil "+roll.dc+" -> "+roll.outcome+" (si Échec, fais sentir concrètement la difficulté ou l'obstacle sans bloquer l'histoire).")
+      ?("RÉSULTAT DU JET DE DÉ : "+roll.statLabel+" -> d20("+roll.d20+") "+(roll.mod>=0?("+"+roll.mod):roll.mod)+" = "+roll.total+" / Seuil "+roll.dc+" -> "+roll.outcome)
       :"Aucun jet de dé tiré pour cette entrée (action libre / parole / routine).";
     dndBlock=[
       "Rôle du joueur : "+(s.role||"Non précisé")+(s.desc?(" ("+s.desc+")"):""),
-      hpStr,
-      questRule,
-      survivalRule,
+      hpStr,questRule,survivalRule,
       rom?"Progression romance : accorde de l'XP (xp_event 'minor' ou 'normal') sur les interactions marquantes, confidences et moments clés.":"Rangs de menace possibles : sbire, notable, commandant, fleau, mythique. Si une action inflige des dégâts ou affronte un ennemi, indique enemy_name, enemy_tier et enemy_hp_delta.",
       "Fiche RPG ("+(s.name||"Inconnu")+", Niv."+rpg.level+") : "+statsStr,
-      manaRule,
-      enemyStr,
+      manaRule,enemyStr,
       "Équipement porté : "+(eqItems||"Aucun")+(skSummary?(" | Compétences : "+skSummary):""),
       rollBlock
     ].filter(Boolean).join("\n");
@@ -1495,10 +1333,7 @@ function prompt_(actionText, rewriteAngle, roll){
 
   return [
     "Tu es Némésis, moteur narratif interactif en français.",
-    modeLine,
-    manaRule,
-    identityRule,
-    getDifficultyRule(s),
+    modeLine,manaRule,identityRule,getDifficultyRule(s),
     "Rythme de scène : "+(s.rhythm||"Évolutif (suit la scène et l'univers)")+".",
     "Moteur narratif : résistance psychologique crédible, conséquences concrètes sur le décor et l'état, anti-clichés, jamais de paroles/choix imposés au joueur.",
     "Conventions : *astérisques* = gestes/actions ; guillemets = paroles ; [HRP : ...] = consigne hors-RP.",
@@ -1523,8 +1358,7 @@ function prompt_(actionText, rewriteAngle, roll){
 
 function parseJsonLoose(rawText){
   if(!rawText||typeof rawText!=="string")return {narration:"La scène se poursuit..."};
-  var clean=rawText.trim();
-  clean=clean.replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
+  var clean=rawText.trim().replace(/^```(?:json)?\s*/i,"").replace(/\s*```$/,"").trim();
   try{
     var direct=JSON.parse(clean);
     if(direct&&typeof direct==="object"&&!Array.isArray(direct))return direct;
@@ -1539,28 +1373,18 @@ function parseJsonLoose(rawText){
     }
     var matchNarr=clean.match(/"narration"\s*:\s*"((?:\\.|[^"\\])*)"/);
     if(matchNarr&&matchNarr[1]){
-      try{
-        return {narration:JSON.parse('"'+matchNarr[1]+'"')};
-      }catch(e3){
-        return {narration:matchNarr[1]};
-      }
+      try{return {narration:JSON.parse('"'+matchNarr[1]+'"')};}catch(e3){return {narration:matchNarr[1]};}
+    }
   }
-   }
   return {narration:clean||"La scène se poursuit..."};
 }
 
 function formatApiError(err){
   if(!err)return "Erreur inconnue";
   var msg=(typeof err==="string")?err:(err.message||String(err));
-  if(/400|403|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg)){
-    return "Clé API invalide ou refusée — vérifie le bouton Clé ("+msg+")";
-  }
-  if(/429|RESOURCE_EXHAUSTED|quota/i.test(msg)){
-    return "Limite de requêtes atteinte — bascule auto en cours ou réessaie dans quelques secondes";
-  }
-  if(/500|502|503|504|overloaded/i.test(msg)){
-    return "Serveur Gemini temporairement surchargé — réessaie dans un instant";
-  }
+  if(/400|403|API_KEY_INVALID|PERMISSION_DENIED/i.test(msg))return "Clé API invalide ou refusée ("+msg+")";
+  if(/429|RESOURCE_EXHAUSTED|quota/i.test(msg))return "Limite de requêtes atteinte — réessaie dans quelques secondes";
+  if(/500|502|503|504|overloaded/i.test(msg))return "Serveur Gemini temporairement surchargé";
   return msg;
 }
 
@@ -1568,27 +1392,20 @@ async function fetchWithTimeout(url,options,timeoutMs){
   if(typeof AbortController==="undefined")return fetch(url,options);
   var ctrl=new AbortController();
   var timer=setTimeout(function(){ctrl.abort()},timeoutMs);
-  try{
-    return await fetch(url,Object.assign({},options,{signal:ctrl.signal}));
-  }finally{
-    clearTimeout(timer);
-  }
+  try{return await fetch(url,Object.assign({},options,{signal:ctrl.signal}));}
+  finally{clearTimeout(timer);}
 }
 
 async function ask(fullPrompt){
   var apiKey=(localStorage.getItem(KK)||"").trim();
   if(!apiKey)throw new Error("Clé API manquante");
-
   var prefModel=((localStorage.getItem(KM)||"").trim())||"gemini-3.5-flash-lite";
   var candidates=[];
-  [prefModel].concat(FALLBACK_MODELS).forEach(function(m){
-    if(m&&candidates.indexOf(m)===-1)candidates.push(m);
-  });
-
+  [prefModel].concat(FALLBACK_MODELS).forEach(function(m){if(m&&candidates.indexOf(m)===-1)candidates.push(m);});
   var available=candidates.filter(function(m){return !isCoolingDown(m)});
   var listToTry=available.length?available:candidates;
-
   var lastErr=null;
+
   for(var i=0;i<listToTry.length;i++){
     var model=listToTry[i];
     var url="https://generativelanguage.googleapis.com/v1beta/models/"+encodeURIComponent(model)+":generateContent?key="+encodeURIComponent(apiKey);
@@ -1596,32 +1413,20 @@ async function ask(fullPrompt){
       var resp=await fetchWithTimeout(url,{
         method:"POST",
         headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({
-          contents:[{role:"user",parts:[{text:fullPrompt}]}],
-          generationConfig:{temperature:0.82,responseMimeType:"application/json"}
-        })
+        body:JSON.stringify({contents:[{role:"user",parts:[{text:fullPrompt}]}],generationConfig:{temperature:0.82,responseMimeType:"application/json"}})
       },REQUEST_TIMEOUT_MS);
       if(!resp.ok){
         var errBody=await resp.text().catch(function(){return ""});
-        if(resp.status===429||resp.status>=500){
-          modelCooldowns.set(model,Date.now()+COOLDOWN_MS);
-        }
+        if(resp.status===429||resp.status>=500)modelCooldowns.set(model,Date.now()+COOLDOWN_MS);
         lastErr=new Error("HTTP "+resp.status+" ("+model+")"+(errBody?": "+errBody.slice(0,120):""));
         continue;
       }
       var data=await resp.json();
-      if(data&&data.error){
-        lastErr=new Error("API ("+model+") : "+(data.error.message||"erreur"));
-        continue;
-      }
+      if(data&&data.error){lastErr=new Error("API ("+model+") : "+(data.error.message||"erreur"));continue;}
       var cand=Array.isArray(data&&data.candidates)?data.candidates[0]:null;
       var parts=(cand&&cand.content&&Array.isArray(cand.content.parts))?cand.content.parts:[];
       var text=parts.map(function(p){return (p&&typeof p.text==="string")?p.text:"";}).join("").trim();
-      if(!text){
-        var reason=(cand&&cand.finishReason)?cand.finishReason:(data&&data.promptFeedback&&data.promptFeedback.blockReason)||"vide";
-        lastErr=new Error("Réponse vide ("+model+" : "+reason+")");
-        continue;
-      }
+      if(!text){lastErr=new Error("Réponse vide ("+model+")");continue;}
       return parseJsonLoose(text);
     }catch(err){
       lastErr=(err&&err.name==="AbortError")?new Error("Délai dépassé ("+model+")"):err;
@@ -1637,12 +1442,7 @@ async function maybeUpdateRecap(){
   }).join("\n");
   if(!sliceToSum)return;
   try{
-    var recapPrompt=[
-      "Résume en 4 à 6 lignes maximum, de façon factuelle et concise en français, les événements clés de cet extrait en fusionnant avec le résumé existant.",
-      S.recap?("Résumé existant : "+S.recap):"",
-      "Extrait à intégrer :\n"+sliceToSum
-    ].filter(Boolean).join("\n\n");
-    var res=await ask(recapPrompt);
+    var res=await ask(["Résume en 4 à 6 lignes maximum en français les événements clés en fusionnant avec le résumé existant.",S.recap?("Résumé existant : "+S.recap):"", "Extrait :\n"+sliceToSum].filter(Boolean).join("\n\n"));
     if(res&&typeof res.narration==="string"&&res.narration.trim()){
       S.recap=res.narration.trim().slice(0,900);
       saveDB();
@@ -1652,25 +1452,18 @@ async function maybeUpdateRecap(){
 
 function isAnonymousAlias(name){
   var low=(name||"").trim().toLowerCase();
-  return ["mystérieuse","mysterieuse","inconnu","inconnue","anonyme","étranger","etranger","étrangère","etrangere","silhouette","personnage"].some(function(k){
-    return low.indexOf(k)>=0;
-  });
+  return ["mystérieuse","mysterieuse","inconnu","inconnue","anonyme","étranger","etranger","étrangère","etrangere","silhouette","personnage"].some(function(k){return low.indexOf(k)>=0;});
 }
 
 function mergeRelationEntries(targetKey, prevKey){
   if(!S||!S.rel||!prevKey||prevKey===targetKey||!S.rel[prevKey])return;
   var oldEntry=S.rel[prevKey];
   var curEntry=S.rel[targetKey]||{confiance:0,avis:"",statut:"",present:true,moments:[]};
-
   var mergedMoments=[];
   (Array.isArray(oldEntry.moments)?oldEntry.moments:[]).concat(Array.isArray(curEntry.moments)?curEntry.moments:[]).forEach(function(m){
     if(m&&mergedMoments.indexOf(m)===-1)mergedMoments.push(m);
   });
-
-  var bestConf=(Math.abs(Number(curEntry.confiance||0))>=Math.abs(Number(oldEntry.confiance||0)))
-    ?Number(curEntry.confiance||0)
-    :Number(oldEntry.confiance||0);
-
+  var bestConf=(Math.abs(Number(curEntry.confiance||0))>=Math.abs(Number(oldEntry.confiance||0)))?Number(curEntry.confiance||0):Number(oldEntry.confiance||0);
   S.rel[targetKey]={
     confiance:Math.max(-100,Math.min(100,Math.round(bestConf))),
     avis:curEntry.avis||oldEntry.avis||"",
@@ -1691,12 +1484,8 @@ function applyResult(res, roll){
   var obj=(res&&typeof res==="object"&&!Array.isArray(res))?res:{narration:String(res||"")};
   var narr=(typeof obj.narration==="string"&&obj.narration.trim())?obj.narration.trim():"La scène se poursuit...";
 
-  if(typeof obj.location==="string"&&obj.location.trim()){
-    S.location=obj.location.trim();
-  }
-  if(typeof obj.stakes==="string"&&obj.stakes.trim()){
-    S.stakes=obj.stakes.trim();
-  }
+  if(typeof obj.location==="string"&&obj.location.trim())S.location=obj.location.trim();
+  if(typeof obj.stakes==="string"&&obj.stakes.trim())S.stakes=obj.stakes.trim();
   if(typeof obj.secret_update==="string"&&obj.secret_update.trim()){
     var secClean=obj.secret_update.trim();
     if(!Array.isArray(S.secrets))S.secrets=[];
@@ -1713,34 +1502,24 @@ function applyResult(res, roll){
   var metaNotes=[];
 
   if(dnd){
-    if(obj.forced_loss){
-      S.forcedLossActive=true;
-    }
+    if(obj.forced_loss)S.forcedLossActive=true;
     var survReq=Math.max(0,Math.round(Number(obj.survival_turns)||0));
-    if(survReq>0&&(S.survivalTurnsLeft||0)===0){
-      S.survivalTurnsLeft=survReq;
-    }
+    if(survReq>0&&(S.survivalTurnsLeft||0)===0)S.survivalTurnsLeft=survReq;
 
     if(usesMana){
       var effMaxMana=getEffectiveMaxMana(S.rpg,S);
       var mDelta=Number(obj.mana_delta);
       if(!isNaN(mDelta)&&isFinite(mDelta)&&mDelta!==0){
-        var clampedMana=Math.max(-45,Math.min(45,Math.round(mDelta)));
-        S.rpg.mana=Math.max(0,Math.min(effMaxMana,(S.rpg.mana||effMaxMana)+clampedMana));
+        S.rpg.mana=Math.max(0,Math.min(effMaxMana,(S.rpg.mana||effMaxMana)+Math.max(-45,Math.min(45,Math.round(mDelta)))));
       }else if(roll&&roll.statKey==="mana"&&roll.outcome.indexOf("Réussite")===0){
         S.rpg.mana=Math.max(0,S.rpg.mana-8);
       }
     }else{
-      S.rpg.mana=0;
-      S.rpg.maxMana=0;
-      S.rpg.stats.mana=0;
+      S.rpg.mana=0;S.rpg.maxMana=0;S.rpg.stats.mana=0;
     }
 
     if(rom){
-      S.enemy=null;
-      S.survivalTurnsLeft=0;
-      S.forcedLossActive=false;
-      S.playerDead=false;
+      S.enemy=null;S.survivalTurnsLeft=0;S.forcedLossActive=false;S.playerDead=false;
     }else{
       var effMaxHp=getEffectiveMaxHp(S.rpg,S);
       S.rpg.maxHp=effMaxHp;
@@ -1762,17 +1541,14 @@ function applyResult(res, roll){
         }
       }else if(S.rpg.hp<=0&&!S.playerDead){
         if(S.forcedLossActive){
-          S.rpg.hp=1;
-          S.forcedLossActive=false;
+          S.rpg.hp=1;S.forcedLossActive=false;
           metaNotes.push("Défaite scriptée -> poursuite de l'histoire");
         }else if(isLethalDeathContext(S)){
           S.playerDead=true;
           metaNotes.push("0 PV -> Mort définitive");
         }else{
           var mIdx=(S.sideQuest&&S.sideQuest.missionStartIdx)||0;
-          if(mIdx>0&&mIdx<S.turns.length){
-            S.turns=S.turns.slice(0,mIdx);
-          }
+          if(mIdx>0&&mIdx<S.turns.length)S.turns=S.turns.slice(0,mIdx);
           S.location="Infirmerie de la guilde";
           S.rpg.hp=Math.max(1,Math.round(effMaxHp*0.6));
           metaNotes.push("0 PV -> Évanouissement, réveil à l'infirmerie & reprise de la mission");
@@ -1786,22 +1562,14 @@ function applyResult(res, roll){
         var computedMaxHp=Math.max(20,Math.round(tCfg.hpBase*diffHpMult));
 
         if(!S.enemy||S.enemy.name.toLowerCase()!==eName.toLowerCase()){
-          S.enemy={
-            name:eName,
-            tier:tCfg.key,
-            hpMax:computedMaxHp,
-            hp:computedMaxHp
-          };
+          S.enemy={name:eName,tier:tCfg.key,hpMax:computedMaxHp,hp:computedMaxHp};
         }else{
           S.enemy.tier=tCfg.key;
           S.enemy.hpMax=Math.max(S.enemy.hpMax||computedMaxHp,computedMaxHp);
         }
 
         var eHpDelta=Number(obj.enemy_hp_delta);
-        var dmgApplied=(!isNaN(eHpDelta)&&isFinite(eHpDelta)&&eHpDelta<0)
-          ?Math.abs(Math.round(eHpDelta))
-          :(roll?roll.estDamage:0);
-
+        var dmgApplied=(!isNaN(eHpDelta)&&isFinite(eHpDelta)&&eHpDelta<0)?Math.abs(Math.round(eHpDelta)):(roll?roll.estDamage:0);
         if(dmgApplied>0){
           var capDmg=Math.min(dmgApplied,Math.max(6,Math.round(S.enemy.hpMax*0.55)));
           S.enemy.hp=Math.max(0,S.enemy.hp-capDmg);
@@ -1825,35 +1593,21 @@ function applyResult(res, roll){
       var existsSk=Array.isArray(S.rpg.skills)&&S.rpg.skills.some(function(x){return x.name.toLowerCase()===evName.toLowerCase();});
       if(!existsSk){
         if(!Array.isArray(S.rpg.skills))S.rpg.skills=[];
-        var evCat=(obj.evolution_category==="attaque"||obj.evolution_category==="soin"||obj.evolution_category==="defense")
-          ?obj.evolution_category
-          :classifySkillCategory(evName);
-        var evKind=(obj.evolution_kind==="actif"||obj.evolution_kind==="passif")
-          ?obj.evolution_kind
-          :(evCat==="defense"?"passif":"actif");
+        var evCat=(obj.evolution_category==="attaque"||obj.evolution_category==="soin"||obj.evolution_category==="defense")?obj.evolution_category:classifySkillCategory(evName);
+        var evKind=(obj.evolution_kind==="actif"||obj.evolution_kind==="passif")?obj.evolution_kind:(evCat==="defense"?"passif":"actif");
         S.rpg.skills.push({
-          id:"ev_"+Date.now(),
-          branch:(S.role||"Choix en jeu"),
-          kind:evKind,
-          category:evCat,
-          name:evName,
-          bonusStat:skStat,
-          bonusVal:1,
-          unlocked:true,
-          desc:"Débloquée en jeu ("+evKind+" · "+evCat+", +1 mod "+STAT_LABELS[skStat]+")."
+          id:"ev_"+Date.now(),branch:(S.role||"Choix en jeu"),kind:evKind,category:evCat,name:evName,
+          bonusStat:skStat,bonusVal:1,unlocked:true,desc:"Débloquée en jeu ("+evKind+" · "+evCat+", +1 mod "+STAT_LABELS[skStat]+")."
         });
-  }
+                                                        }
       }
 
     var tierForXp=(S.enemy&&S.enemy.tier)?S.enemy.tier:(obj.enemy_tier||obj.threat_tier||"notable");
     var xpGain=computeXpGain(S,obj.xp_event,tierForXp,roll);
     var levelsGained=grantXp(S,xpGain);
-
     if(xpGain>0)metaNotes.push("+"+xpGain+" XP");
     if(levelsGained.length)metaNotes.push("Niveau "+levelsGained[levelsGained.length-1]+" atteint (+1 pt de compétence)");
-    if(metaNotes.length){
-      narr=narr+"\n\n["+metaNotes.join(" · ")+"]";
-    }
+    if(metaNotes.length)narr=narr+"\n\n["+metaNotes.join(" · ")+"]";
   }else{
     S.enemy=null;
   }
@@ -1875,21 +1629,14 @@ function applyResult(res, roll){
           var newStatut=((upd.statut)||"").toLowerCase();
           var sameRole=(oldStatut&&newStatut&&(oldStatut.split(",")[0].trim()===newStatut.split(",")[0].trim()));
           var mentionedInNarr=narr.toLowerCase().indexOf(cleanName.toLowerCase())>=0;
-          if(sameRole||mentionedInNarr){
-            prevName=anonCandidate;
-          }
+          if(sameRole||mentionedInNarr)prevName=anonCandidate;
         }
       }
 
       var prev=S.rel[cleanName]||(prevName&&S.rel[prevName])||{confiance:0,avis:"",statut:"",present:true,moments:[]};
       var prevMoments=Array.isArray(prev.moments)?prev.moments.slice():[];
       var rawConf=Number(upd.confiance);
-      var nextConf=(!isNaN(rawConf)&&isFinite(rawConf))
-        ?Math.max(-100,Math.min(100,Math.round(rawConf)))
-        :prev.confiance;
-      var nextAvis=(typeof upd.avis==="string"&&upd.avis.trim())?upd.avis.trim():prev.avis;
-      var nextStatut=(typeof upd.statut==="string"&&upd.statut.trim())?upd.statut.trim():prev.statut;
-      var nextPresent=(typeof upd.present==="boolean")?upd.present:prev.present;
+      var nextConf=(!isNaN(rawConf)&&isFinite(rawConf))?Math.max(-100,Math.min(100,Math.round(rawConf))):prev.confiance;
       if(typeof upd.moment_cle==="string"&&upd.moment_cle.trim()){
         var mc=upd.moment_cle.trim();
         if(prevMoments[prevMoments.length-1]!==mc){
@@ -1899,30 +1646,22 @@ function applyResult(res, roll){
       }
       S.rel[cleanName]={
         confiance:nextConf,
-        avis:nextAvis,
-        statut:nextStatut,
-        present:nextPresent,
+        avis:(typeof upd.avis==="string"&&upd.avis.trim())?upd.avis.trim():prev.avis,
+        statut:(typeof upd.statut==="string"&&upd.statut.trim())?upd.statut.trim():prev.statut,
+        present:(typeof upd.present==="boolean")?upd.present:prev.present,
         moments:prevMoments
       };
-      if(prevName&&prevName!==cleanName){
-        mergeRelationEntries(cleanName,prevName);
-      }
+      if(prevName&&prevName!==cleanName)mergeRelationEntries(cleanName,prevName);
     });
   }
 
-  if(typeof obj.world==="string"&&obj.world.trim()){
-    S.world=obj.world.trim();
-  }
-
+  if(typeof obj.world==="string"&&obj.world.trim())S.world=obj.world.trim();
   if(typeof obj.journal_entry==="string"&&obj.journal_entry.trim()){
     var entryClean=obj.journal_entry.trim();
-    if(S.journal[S.journal.length-1]!==entryClean){
-      S.journal.push(entryClean);
-    }
+    if(S.journal[S.journal.length-1]!==entryClean)S.journal.push(entryClean);
   }
 
-  var turnObj={w:"n",t:narr,roll:null};
-  S.turns.push(turnObj);
+  S.turns.push({w:"n",t:narr,roll:null});
   saveDB();
   renderLog();
   maybeUpdateRecap();
@@ -1935,10 +1674,7 @@ async function regenerateLastTurn(rewriteAngle){
 
   var prevUserTurn=null;
   for(var i=S.turns.length-2;i>=0;i--){
-    if(S.turns[i].w==="y"){
-      prevUserTurn=S.turns[i];
-      break;
-    }
+    if(S.turns[i].w==="y"){prevUserTurn=S.turns[i];break;}
   }
   var actionForPrompt=prevUserTurn?turnText(prevUserTurn):"Poursuis la scène de façon alternative et cohérente.";
   var prevRoll=(isDndMode(S)&&prevUserTurn&&prevUserTurn.roll)?prevUserTurn.roll:null;
@@ -1948,10 +1684,7 @@ async function regenerateLastTurn(rewriteAngle){
   renderLog();
 
   var k=(localStorage.getItem(KK)||"").trim();
-  if(!k){
-    add("t","Renseigne ta clé API Gemini via Clé.");
-    return;
-  }
+  if(!k){add("t","Renseigne ta clé API Gemini via Clé.");return;}
 
   busy=true;
   var wait=add("t",rewriteAngle?("Némésis réécrit ("+rewriteAngle+").."):("Némésis tente une autre suite.."));
@@ -1962,9 +1695,7 @@ async function regenerateLastTurn(rewriteAngle){
   }catch(err){
     if(wait&&wait.remove)wait.remove();
     add("t","Erreur lors de la régénération ("+formatApiError(err)+")");
-  }finally{
-    busy=false;
-  }
+  }finally{busy=false;}
 }
 
 function add(kind,text,turnObj){
@@ -1987,73 +1718,40 @@ function add(kind,text,turnObj){
   if(kind==="y"&&turnObj&&S){
     var idx=S.turns.indexOf(turnObj);
     if(idx>=0){
-      var actsBar=document.createElement("div");
-      actsBar.className="turn-acts";
-      var eb=document.createElement("button");
-      eb.type="button";
-      eb.className="edit-btn";
-      eb.textContent="Modifier";
+      var actsBar=document.createElement("div");actsBar.className="turn-acts";
+      var eb=document.createElement("button");eb.type="button";eb.className="edit-btn";eb.textContent="Modifier";
       eb.onclick=function(){
         if(busy||d.querySelector(".edit-box"))return;
-        var box=document.createElement("div");
-        box.className="edit-box";
-
-        var ta=document.createElement("textarea");
-        ta.value=turnText(turnObj);
-
-        var acts=document.createElement("div");
-        acts.className="edit-actions";
-
-        var cancelBtn=document.createElement("button");
-        cancelBtn.type="button";
-        cancelBtn.className="sm";
-        cancelBtn.textContent="Annuler";
+        var box=document.createElement("div");box.className="edit-box";
+        var ta=document.createElement("textarea");ta.value=turnText(turnObj);
+        var acts=document.createElement("div");acts.className="edit-actions";
+        var cancelBtn=document.createElement("button");cancelBtn.type="button";cancelBtn.className="sm";cancelBtn.textContent="Annuler";
         cancelBtn.onclick=function(){box.remove()};
-
-        var saveBtn=document.createElement("button");
-        saveBtn.type="button";
-        saveBtn.className="p sm";
-        saveBtn.textContent="Valider et réécrire";
+        var saveBtn=document.createElement("button");saveBtn.type="button";saveBtn.className="p sm";saveBtn.textContent="Valider et réécrire";
         saveBtn.onclick=function(){
           var nextClean=(ta.value||"").trim();
-          if(!nextClean)return;
-          editTurnAt(idx,nextClean);
+          if(nextClean)editTurnAt(idx,nextClean);
         };
-
-        acts.appendChild(cancelBtn);
-        acts.appendChild(saveBtn);
-        box.appendChild(ta);
-        box.appendChild(acts);
-        d.appendChild(box);
-        ta.focus();
+        acts.appendChild(cancelBtn);acts.appendChild(saveBtn);
+        box.appendChild(ta);box.appendChild(acts);
+        d.appendChild(box);ta.focus();
       };
-      actsBar.appendChild(eb);
-      d.appendChild(actsBar);
+      actsBar.appendChild(eb);d.appendChild(actsBar);
     }
   }else if(kind==="n"&&turnObj&&S&&S.turns[S.turns.length-1]===turnObj){
-    var nBar=document.createElement("div");
-    nBar.className="turn-acts";
-
-    var regenBtn=document.createElement("button");
-    regenBtn.type="button";
-    regenBtn.className="edit-btn";
-    regenBtn.textContent="Régénérer";
+    var nBar=document.createElement("div");nBar.className="turn-acts";
+    var regenBtn=document.createElement("button");regenBtn.type="button";regenBtn.className="edit-btn";regenBtn.textContent="Régénérer";
     regenBtn.onclick=function(){regenerateLastTurn("")};
     nBar.appendChild(regenBtn);
-
     [
       {label:"Plus tendu",angle:"Plus tendu, pression accrue et conséquences immédiates"},
       {label:"Plus psychologique",angle:"Plus psychologique, sous-texte, résistance mentale et non-dits"},
       {label:"Plus incisif",angle:"Plus incisif, phrases plus tranchantes et zéro remplissage"}
     ].forEach(function(opt){
-      var b=document.createElement("button");
-      b.type="button";
-      b.className="edit-btn";
-      b.textContent=opt.label;
+      var b=document.createElement("button");b.type="button";b.className="edit-btn";b.textContent=opt.label;
       b.onclick=function(){regenerateLastTurn(opt.angle)};
       nBar.appendChild(b);
     });
-
     d.appendChild(nBar);
   }
 
@@ -2064,7 +1762,6 @@ function add(kind,text,turnObj){
 
 async function editTurnAt(index,newText){
   if(!S||busy||index<0||index>=S.turns.length)return;
-
   S.turns=S.turns.slice(0,index);
   var editedTurn={w:"y",t:newText,roll:null};
   S.turns.push(editedTurn);
@@ -2072,10 +1769,7 @@ async function editTurnAt(index,newText){
   renderLog();
 
   var k=(localStorage.getItem(KK)||"").trim();
-  if(!k){
-    add("t","Renseigne ta clé API Gemini via Clé.");
-    return;
-  }
+  if(!k){add("t","Renseigne ta clé API Gemini via Clé.");return;}
 
   busy=true;
   var wait=add("t","Némésis réécrit la suite..");
@@ -2086,17 +1780,13 @@ async function editTurnAt(index,newText){
   }catch(err){
     if(wait&&wait.remove)wait.remove();
     add("t","Erreur lors de la réécriture ("+formatApiError(err)+")");
-  }finally{
-    busy=false;
-  }
+  }finally{busy=false;}
 }
 
 function renderLog(){
   $("log").innerHTML="";
   if(!S)return;
-  S.turns.forEach(function(t){
-    add(t.w==="y"?"y":"n",turnText(t),t);
-  });
+  S.turns.forEach(function(t){add(t.w==="y"?"y":"n",turnText(t),t);});
 }
 
 function renderRpg(){
@@ -2106,11 +1796,7 @@ function renderRpg(){
   var rpg=S.rpg;
   var romance=isRomanceContext(S);
   var usesMana=hasManaContext(S);
-  if(!usesMana){
-    rpg.mana=0;
-    rpg.maxMana=0;
-    rpg.stats.mana=0;
-  }
+  if(!usesMana){rpg.mana=0;rpg.maxMana=0;rpg.stats.mana=0;}
   var activeStats=getActiveStatKeys(S);
   var need=getXpNeededForLevel(rpg.level,S);
   var effMaxHp=romance?0:getEffectiveMaxHp(rpg,S);
@@ -2127,16 +1813,11 @@ function renderRpg(){
   box.appendChild(xpBar);
 
   var qBox=document.createElement("div");qBox.className="r";qBox.style.marginTop="10px";
-  var qTitle=document.createElement("b");
-  qTitle.textContent="Aventure principale & Quêtes annexes (Rangs E à SS)";
-  var qSub=document.createElement("small");
-  qSub.textContent="Passe en Quête annexe (rang E à SS) pour gagner de l'XP à ton rythme avant d'avancer dans l'histoire principale.";
+  var qTitle=document.createElement("b");qTitle.textContent="Aventure principale & Quêtes annexes (Rangs E à SS)";
+  var qSub=document.createElement("small");qSub.textContent="Passe en Quête annexe (rang E à SS) pour gagner de l'XP à ton rythme avant d'avancer dans l'histoire principale.";
   var qRow=document.createElement("div");qRow.className="inline-row";
   var qModeSel=document.createElement("select");
-  [
-    {v:"main",l:"Aventure principale"},
-    {v:"side",l:"Quête annexe (XP)"}
-  ].forEach(function(opt){
+  [{v:"main",l:"Aventure principale"},{v:"side",l:"Quête annexe (XP)"}].forEach(function(opt){
     var op=document.createElement("option");op.value=opt.v;op.textContent=opt.l;
     if(S.sideQuest&&S.sideQuest.active===(opt.v==="side"))op.selected=true;
     qModeSel.appendChild(op);
@@ -2147,13 +1828,11 @@ function renderRpg(){
     if(S.sideQuest&&S.sideQuest.rank===rk)op.selected=true;
     qRankSel.appendChild(op);
   });
-  var qApplyBtn=document.createElement("button");qApplyBtn.className="sm p";qApplyBtn.textContent="Appliquer";
+  var qApplyBtn=document.createElement("button");qApplyBtn.type="button";qApplyBtn.className="sm p";qApplyBtn.textContent="Appliquer";
   qApplyBtn.onclick=function(){
     var isSide=(qModeSel.value==="side");
     if(!S.sideQuest)S.sideQuest={active:false,rank:"E",missionStartIdx:0};
-    if(isSide&&!S.sideQuest.active){
-      S.sideQuest.missionStartIdx=S.turns.length;
-    }
+    if(isSide&&!S.sideQuest.active)S.sideQuest.missionStartIdx=S.turns.length;
     S.sideQuest.active=isSide;
     S.sideQuest.rank=qRankSel.value||"E";
     if($("quest-mode"))$("quest-mode").value=isSide?"side":"main";
@@ -2174,12 +1853,8 @@ function renderRpg(){
     valB.textContent=eff+" ("+(mod>=0?("+"+mod):mod)+")";
     cell.appendChild(sm);cell.appendChild(valB);
     if(rpg.sp>0){
-      var upB=document.createElement("button");
-      upB.className="sm p";
-      upB.style.marginTop="4px";
-      upB.style.padding="2px 6px";
-      upB.style.fontSize="11px";
-      upB.textContent="+1";
+      var upB=document.createElement("button");upB.type="button";upB.className="sm p";
+      upB.style.marginTop="4px";upB.style.padding="2px 6px";upB.style.fontSize="11px";upB.textContent="+1";
       upB.onclick=function(){
         rpg.stats[sk]=(rpg.stats[sk]||5)+1;
         rpg.sp=Math.max(0,rpg.sp-1);
@@ -2187,9 +1862,7 @@ function renderRpg(){
           rpg.maxHp=getEffectiveMaxHp(rpg,S);
           rpg.hp=Math.min(rpg.maxHp,(rpg.hp||rpg.maxHp)+4);
         }
-        if(usesMana){
-          rpg.maxMana=getEffectiveMaxMana(rpg,S);
-  }
+        if(usesMana)rpg.maxMana=getEffectiveMaxMana(rpg,S);
         saveDB();renderRpg();
       };
       cell.appendChild(upB);
@@ -2200,31 +1873,18 @@ function renderRpg(){
 
   var rollBox=document.createElement("div");rollBox.className="r";rollBox.style.marginTop="12px";
   var rollInfo=getRollTierInfo(rpg.baseRoll);
-  var rollTitle=document.createElement("b");
-  rollTitle.textContent="Tirage de départ (Dé 1–20 · "+rpg.rerollsLeft+"/5 relance(s))";
-  var rollSub=document.createElement("small");
-  rollSub.textContent="Dé : "+rpg.baseRoll+"/20 ("+rollInfo.label+", ajustement stats "+(rollInfo.pointDelta>=0?("+"+rollInfo.pointDelta):rollInfo.pointDelta)+")"+(rpg.rollLocked?" · Verrouillé":"");
-
-  var rollBtn=document.createElement("button");
-  rollBtn.className="sm p";
-  rollBtn.style.marginTop="8px";
+  var rollTitle=document.createElement("b");rollTitle.textContent="Tirage de départ (Dé 1–20 · "+rpg.rerollsLeft+"/5 relance(s))";
+  var rollSub=document.createElement("small");rollSub.textContent="Dé : "+rpg.baseRoll+"/20 ("+rollInfo.label+", ajustement stats "+(rollInfo.pointDelta>=0?("+"+rollInfo.pointDelta):rollInfo.pointDelta)+")"+(rpg.rollLocked?" · Verrouillé":"");
+  var rollBtn=document.createElement("button");rollBtn.type="button";rollBtn.className="sm p";rollBtn.style.marginTop="8px";
   rollBtn.disabled=Boolean(rpg.rollLocked);
-  rollBtn.textContent=rpg.rollLocked
-    ?"Tirage verrouillé (5/5 relances)"
-    :(rpg.rerollsUsed===0?"Lancer le dé (1–20)":"Relancer le dé ("+rpg.rerollsLeft+" restante(s))");
+  rollBtn.textContent=rpg.rollLocked?"Tirage verrouillé (5/5 relances)":(rpg.rerollsUsed===0?"Lancer le dé (1–20)":"Relancer le dé ("+rpg.rerollsLeft+" restante(s))");
   rollBtn.onclick=function(){
     if(rpg.rollLocked)return;
     var nextRoll=Math.floor(Math.random()*20)+1;
     rpg.baseRoll=nextRoll;
     rpg.stats=buildStatsFromRoll(nextRoll,S);
-    if(!romance){
-      rpg.maxHp=getEffectiveMaxHp(rpg,S);
-      rpg.hp=rpg.maxHp;
-    }
-    if(usesMana){
-      rpg.maxMana=getEffectiveMaxMana(rpg,S);
-      rpg.mana=rpg.maxMana;
-    }
+    if(!romance){rpg.maxHp=getEffectiveMaxHp(rpg,S);rpg.hp=rpg.maxHp;}
+    if(usesMana){rpg.maxMana=getEffectiveMaxMana(rpg,S);rpg.mana=rpg.maxMana;}
     if(rpg.rerollsUsed<5){
       rpg.rerollsUsed+=1;
       rpg.rerollsLeft=Math.max(0,5-rpg.rerollsUsed);
@@ -2236,34 +1896,19 @@ function renderRpg(){
   rollBox.appendChild(rollTitle);rollBox.appendChild(rollSub);rollBox.appendChild(rollBtn);
   box.appendChild(rollBox);
 
-  var hSk=document.createElement("h3");
-  hSk.textContent="Compétences débloquées ("+(S.role||"Rôle")+")";
-  box.appendChild(hSk);
+  var hSk=document.createElement("h3");hSk.textContent="Compétences débloquées ("+(S.role||"Rôle")+")";box.appendChild(hSk);
 
   var tabBar=document.createElement("div");tabBar.className="skill-tabs";
-  [
-    {id:"passif",label:"Passif"},
-    {id:"actif",label:"Actif"}
-  ].forEach(function(tb){
-    var b=document.createElement("button");
-    b.type="button";
+  [{id:"passif",label:"Passif"},{id:"actif",label:"Actif"}].forEach(function(tb){
+    var b=document.createElement("button");b.type="button";
     b.className=(skillTabMode===tb.id)?"active":"";
     b.textContent=tb.label;
-    b.onclick=function(){
-      skillTabMode=tb.id;
-      renderRpg();
-    };
+    b.onclick=function(){skillTabMode=tb.id;renderRpg();};
     tabBar.appendChild(b);
   });
   box.appendChild(tabBar);
 
-  var catDefs=[
-    {key:"attaque",label:"Attaque"},
-    {key:"soin",label:"Soin"},
-    {key:"defense",label:"Défense"}
-  ];
-
-  catDefs.forEach(function(cd){
+  [{key:"attaque",label:"Attaque"},{key:"soin",label:"Soin"},{key:"defense",label:"Défense"}].forEach(function(cd){
     var list=(rpg.skills||[]).filter(function(sk){
       var k=(sk.kind==="actif"||sk.kind==="passif")?sk.kind:"actif";
       var c=(sk.category==="attaque"||sk.category==="soin"||sk.category==="defense")?sk.category:classifySkillCategory(sk.name+" "+sk.desc);
@@ -2273,87 +1918,58 @@ function renderRpg(){
     var acc=document.createElement("div");acc.className="cat-acc";
     var head=document.createElement("div");head.className="cat-acc-head";
     var isOpen=Boolean(skillCatOpen[cd.key]);
-    var arrow=isOpen?"▾":"▸";
-    head.innerHTML="<span>"+cd.label+" ("+list.length+")</span><span>"+arrow+"</span>";
-    head.onclick=function(){
-      skillCatOpen[cd.key]=!skillCatOpen[cd.key];
-      renderRpg();
-    };
+    head.innerHTML="<span>"+cd.label+" ("+list.length+")</span><span>"+(isOpen?"▾":"▸")+"</span>";
+    head.onclick=function(){skillCatOpen[cd.key]=!skillCatOpen[cd.key];renderRpg();};
     acc.appendChild(head);
 
     if(isOpen){
       var body=document.createElement("div");body.className="cat-acc-body";
       if(!list.length){
-        var emptySk=document.createElement("p");
-        emptySk.className="t";
-        emptySk.style.margin="4px 0 10px";
-        emptySk.style.fontSize="12.5px";
+        var emptySk=document.createElement("p");emptySk.className="t";emptySk.style.margin="4px 0 10px";emptySk.style.fontSize="12.5px";
         emptySk.textContent="Aucune compétence "+cd.label.toLowerCase()+" ("+skillTabMode+") pour le moment.";
         body.appendChild(emptySk);
       }else{
         list.forEach(function(sk){
           var realIdx=rpg.skills.indexOf(sk);
-          var card=document.createElement("div");
-          card.className="skill-card"+(sk.unlocked?" unlocked":"");
-          var topSk=document.createElement("div");
-          topSk.style.display="flex";topSk.style.justifyContent="space-between";topSk.style.alignItems="center";topSk.style.gap="8px";
-          var bName=document.createElement("strong");
-          bName.textContent=sk.name;
+          var card=document.createElement("div");card.className="skill-card"+(sk.unlocked?" unlocked":"");
+          var topSk=document.createElement("div");topSk.style.display="flex";topSk.style.justifyContent="space-between";topSk.style.alignItems="center";topSk.style.gap="8px";
+          var bName=document.createElement("strong");bName.textContent=sk.name;
           topSk.appendChild(bName);
-
           if(!sk.unlocked&&rpg.sp>0&&realIdx>=0){
-            var unlBtn=document.createElement("button");
-            unlBtn.className="sm p";
-            unlBtn.textContent="Débloquer (1 pt)";
-            unlBtn.onclick=function(){
-              rpg.skills[realIdx].unlocked=true;
-              rpg.sp=Math.max(0,rpg.sp-1);
-              saveDB();renderRpg();
-            };
+            var unlBtn=document.createElement("button");unlBtn.type="button";unlBtn.className="sm p";unlBtn.textContent="Débloquer (1 pt)";
+            unlBtn.onclick=function(){rpg.skills[realIdx].unlocked=true;rpg.sp=Math.max(0,rpg.sp-1);saveDB();renderRpg();};
             topSk.appendChild(unlBtn);
           }
           card.appendChild(topSk);
-
-          var desc=document.createElement("small");
-          desc.style.display="block";desc.style.marginTop="3px";desc.style.color="var(--mu)";
+          var desc=document.createElement("small");desc.style.display="block";desc.style.marginTop="3px";desc.style.color="var(--mu)";
           desc.textContent=sk.desc+(sk.unlocked?" · Débloquée":" · Déblocable en jeu ou avec 1 pt");
           card.appendChild(desc);
           body.appendChild(card);
         });
-      }
+        }
       acc.appendChild(body);
     }
-
     box.appendChild(acc);
   });
 
   var hBag=document.createElement("h3");hBag.textContent="Sac d'équipement";box.appendChild(hBag);
   (rpg.bag||[]).forEach(function(it,idx){
     if(!usesMana&&it.manaRestore>0)return;
-    var card=document.createElement("div");
-    card.className="bag-card"+(it.equipped?" equipped":"");
-    var topRow=document.createElement("div");
-    topRow.style.display="flex";topRow.style.justifyContent="space-between";topRow.style.alignItems="center";topRow.style.gap="8px";
-    var nm=document.createElement("strong");
-    nm.textContent=it.name+" · "+it.category;
+    var card=document.createElement("div");card.className="bag-card"+(it.equipped?" equipped":"");
+    var topRow=document.createElement("div");topRow.style.display="flex";topRow.style.justifyContent="space-between";topRow.style.alignItems="center";topRow.style.gap="8px";
+    var nm=document.createElement("strong");nm.textContent=it.name+" · "+it.category;
     topRow.appendChild(nm);
 
     var actRow=document.createElement("div");actRow.style.display="flex";actRow.style.gap="6px";
     if(usesMana&&it.manaRestore>0){
-      var useBtn=document.createElement("button");
-      useBtn.className="sm p";
-      useBtn.textContent="Boire (+"+it.manaRestore+" Mana)";
+      var useBtn=document.createElement("button");useBtn.type="button";useBtn.className="sm p";useBtn.textContent="Boire (+"+it.manaRestore+" Mana)";
       useBtn.onclick=function(){
-        var curMax=getEffectiveMaxMana(rpg,S);
-        rpg.mana=Math.min(curMax,(rpg.mana||0)+it.manaRestore);
-        rpg.bag.splice(idx,1);
-        saveDB();renderRpg();
+        rpg.mana=Math.min(getEffectiveMaxMana(rpg,S),(rpg.mana||0)+it.manaRestore);
+        rpg.bag.splice(idx,1);saveDB();renderRpg();
       };
       actRow.appendChild(useBtn);
     }else{
-      var eqBtn=document.createElement("button");
-      eqBtn.className=it.equipped?"sm":"sm p";
-      eqBtn.textContent=it.equipped?"Retirer":"Équiper";
+      var eqBtn=document.createElement("button");eqBtn.type="button";eqBtn.className=it.equipped?"sm":"sm p";eqBtn.textContent=it.equipped?"Retirer":"Équiper";
       eqBtn.onclick=function(){
         it.equipped=!it.equipped;
         if(!romance){
@@ -2362,43 +1978,28 @@ function renderRpg(){
           rpg.maxHp=nextMax;
           rpg.hp=Math.max(0,Math.min(nextMax,(rpg.hp||prevMax)+Math.max(0,nextMax-prevMax)));
         }
-        if(usesMana){
-          rpg.maxMana=getEffectiveMaxMana(rpg,S);
-          rpg.mana=Math.min(rpg.maxMana,rpg.mana);
-        }
+        if(usesMana){rpg.maxMana=getEffectiveMaxMana(rpg,S);rpg.mana=Math.min(rpg.maxMana,rpg.mana);}
         saveDB();renderRpg();
       };
       actRow.appendChild(eqBtn);
     }
-    var delItBtn=document.createElement("button");
-    delItBtn.className="sm dg";
-    delItBtn.textContent="✕";
+    var delItBtn=document.createElement("button");delItBtn.type="button";delItBtn.className="sm dg";delItBtn.textContent="✕";
     delItBtn.onclick=function(){
       rpg.bag.splice(idx,1);
-      if(!romance){
-        rpg.maxHp=getEffectiveMaxHp(rpg,S);
-        rpg.hp=Math.min(rpg.maxHp,rpg.hp);
-      }
-      if(usesMana){
-        rpg.maxMana=getEffectiveMaxMana(rpg,S);
-        rpg.mana=Math.min(rpg.maxMana,rpg.mana);
-      }
+      if(!romance){rpg.maxHp=getEffectiveMaxHp(rpg,S);rpg.hp=Math.min(rpg.maxHp,rpg.hp);}
+      if(usesMana){rpg.maxMana=getEffectiveMaxMana(rpg,S);rpg.mana=Math.min(rpg.maxMana,rpg.mana);}
       saveDB();renderRpg();
     };
     actRow.appendChild(delItBtn);
-
     topRow.appendChild(actRow);
     card.appendChild(topRow);
 
     var boostParts=[];
     if(it.statBoosts){
-      activeStats.forEach(function(k){
-        if(it.statBoosts[k])boostParts.push((it.statBoosts[k]>0?"+":"")+it.statBoosts[k]+" "+STAT_LABELS[k]);
-      });
+      activeStats.forEach(function(k){if(it.statBoosts[k])boostParts.push((it.statBoosts[k]>0?"+":"")+it.statBoosts[k]+" "+STAT_LABELS[k]);});
     }
     if(usesMana&&it.manaBoost)boostParts.push("+"+it.manaBoost+" Mana max");
-    var sub=document.createElement("small");
-    sub.style.display="block";sub.style.marginTop="4px";sub.style.color="var(--mu)";
+    var sub=document.createElement("small");sub.style.display="block";sub.style.marginTop="4px";sub.style.color="var(--mu)";
     sub.textContent=(boostParts.length?boostParts.join(" · ")+" — ":"")+it.desc;
     card.appendChild(sub);
     box.appendChild(card);
@@ -2416,24 +2017,12 @@ function renderRpg(){
   activeStats.forEach(function(k){
     var op=document.createElement("option");op.value=k;op.textContent="Stat +1 "+STAT_LABELS[k];sSel.appendChild(op);
   });
-  var addItemBtn=document.createElement("button");addItemBtn.className="sm p";addItemBtn.textContent="+ Ajouter au sac";
+  var addItemBtn=document.createElement("button");addItemBtn.type="button";addItemBtn.className="sm p";addItemBtn.textContent="+ Ajouter au sac";
   addItemBtn.onclick=function(){
     var itemName=(nIn.value||"").trim();
     if(!itemName)return;
-    var catVal=cSel.value;
-    var sb={};
-    sb[sSel.value]=1;
-    rpg.bag.push({
-      id:"it_"+Date.now(),
-      name:itemName,
-      category:catVal,
-      rarity:"Personnalisé",
-      equipped:catVal!=="Consommable",
-      statBoosts:sb,
-      manaBoost:0,
-      manaRestore:0,
-      desc:"Objet ajouté dans ton sac."
-    });
+    var sb={};sb[sSel.value]=1;
+    rpg.bag.push({id:"it_"+Date.now(),name:itemName,category:cSel.value,rarity:"Personnalisé",equipped:cSel.value!=="Consommable",statBoosts:sb,manaBoost:0,manaRestore:0,desc:"Objet ajouté dans ton sac."});
     saveDB();renderRpg();
   };
   addRow1.appendChild(nIn);addRow1.appendChild(cSel);
@@ -2453,19 +2042,14 @@ function renderMem(){
   if(isDndMode(S)&&!rom){
     var hEnm=document.createElement("h3");hEnm.textContent="Adversaire / Boss actif (5 rangs de menace)";m.appendChild(hEnm);
     var enmBox=document.createElement("div");enmBox.className="r";
-    var enmNameIn=document.createElement("input");
-    enmNameIn.value=(S.enemy&&S.enemy.name)||"";
-    enmNameIn.placeholder="Ex : Dragon rouge, Liche, Gobelin chef...";
+    var enmNameIn=document.createElement("input");enmNameIn.value=(S.enemy&&S.enemy.name)||"";enmNameIn.placeholder="Ex : Dragon rouge, Liche, Gobelin chef...";
     var enmTierSel=document.createElement("select");enmTierSel.style.marginTop="8px";
     THREAT_TIERS.forEach(function(t){
-      var op=document.createElement("option");
-      op.value=t.key;
-      op.textContent=t.label+" (base "+t.hpBase+" PV)";
+      var op=document.createElement("option");op.value=t.key;op.textContent=t.label+" (base "+t.hpBase+" PV)";
       if(S.enemy&&S.enemy.tier===t.key)op.selected=true;
       enmTierSel.appendChild(op);
     });
-    var enmSaveBtn=document.createElement("button");enmSaveBtn.className="sm p";enmSaveBtn.style.marginTop="8px";
-    enmSaveBtn.textContent="Définir / Mettre à jour l'adversaire";
+    var enmSaveBtn=document.createElement("button");enmSaveBtn.type="button";enmSaveBtn.className="sm p";enmSaveBtn.style.marginTop="8px";enmSaveBtn.textContent="Définir / Mettre à jour l'adversaire";
     enmSaveBtn.onclick=function(){
       var nmVal=(enmNameIn.value||"").trim();
       if(!nmVal){S.enemy=null;saveDB();renderMem();return;}
@@ -2484,13 +2068,12 @@ function renderMem(){
   var locIn=document.createElement("input");locIn.value=S.location||"";locIn.placeholder="Lieu actuel...";
   var stInMain=document.createElement("input");stInMain.style.marginTop="8px";stInMain.value=S.stakes||"";stInMain.placeholder="Enjeu immédiat de la scène...";
   var flIn=document.createElement("input");flIn.style.marginTop="8px";flIn.value=(S.flags||[]).join(", ");flIn.placeholder="Blessures / états / contraintes (séparés par virgule)";
-  var locSave=document.createElement("button");locSave.className="sm p";locSave.style.marginTop="8px";locSave.textContent="Enregistrer scène & états";
+  var locSave=document.createElement("button");locSave.type="button";locSave.className="sm p";locSave.style.marginTop="8px";locSave.textContent="Enregistrer scène & états";
   locSave.onclick=function(){
     S.location=(locIn.value||"").trim();
     S.stakes=(stInMain.value||"").trim();
     S.flags=(flIn.value||"").split(",").map(function(x){return x.trim()}).filter(Boolean);
-    saveDB();
-    renderMem();
+    saveDB();renderMem();
   };
   locBox.appendChild(locIn);locBox.appendChild(stInMain);locBox.appendChild(flIn);locBox.appendChild(locSave);m.appendChild(locBox);
 
@@ -2498,24 +2081,19 @@ function renderMem(){
   var secBox=document.createElement("div");secBox.className="r";
   var ulSec=document.createElement("ul");ulSec.className="moments-list";
   (S.secrets||[]).forEach(function(secTxt,sIdx){
-    var liS=document.createElement("li");
-    liS.textContent=secTxt+" ";
-    var delS=document.createElement("button");delS.className="sm dg";delS.textContent="✕";
-    delS.onclick=function(){
-      S.secrets.splice(sIdx,1);
-      saveDB();renderMem();
-    };
+    var liS=document.createElement("li");liS.textContent=secTxt+" ";
+    var delS=document.createElement("button");delS.type="button";delS.className="sm dg";delS.textContent="✕";
+    delS.onclick=function(){S.secrets.splice(sIdx,1);saveDB();renderMem();};
     liS.appendChild(delS);ulSec.appendChild(liS);
   });
   var addSecRow=document.createElement("div");addSecRow.className="inline-row";
   var secIn=document.createElement("input");secIn.placeholder="Ajouter un secret, indice ou dette...";
-  var secBtn=document.createElement("button");secBtn.className="sm";secBtn.textContent="+ Secret";
+  var secBtn=document.createElement("button");secBtn.type="button";secBtn.className="sm";secBtn.textContent="+ Secret";
   secBtn.onclick=function(){
     var v=(secIn.value||"").trim();
     if(!v)return;
     if(!Array.isArray(S.secrets))S.secrets=[];
-    S.secrets.push(v);
-    saveDB();renderMem();
+    S.secrets.push(v);saveDB();renderMem();
   };
   addSecRow.appendChild(secIn);addSecRow.appendChild(secBtn);
   secBox.appendChild(ulSec);secBox.appendChild(addSecRow);m.appendChild(secBox);
@@ -2529,8 +2107,7 @@ function renderMem(){
     var c=isNaN(rawC)?0:Math.max(-100,Math.min(100,Math.round(rawC)));
     var moments=Array.isArray(o.moments)?o.moments:[];
     var d=document.createElement("div");d.className="r";
-    var b=document.createElement("b");
-    b.textContent=k+"  ("+c+")"+(o.statut?" · "+o.statut:"")+(o.present===false?" · Absent":"");
+    var b=document.createElement("b");b.textContent=k+"  ("+c+")"+(o.statut?" · "+o.statut:"")+(o.present===false?" · Absent":"");
     var bar=document.createElement("div");bar.className="bar";var i=document.createElement("i");i.style.width=((c+100)/2)+"%";i.style.background=c<0?"var(--ac)":"var(--ok)";bar.appendChild(i);
     var s=document.createElement("small");s.textContent=o.avis||"";
 
@@ -2538,36 +2115,22 @@ function renderMem(){
     var cIn=document.createElement("input");cIn.type="number";cIn.min="-100";cIn.max="100";cIn.style.maxWidth="76px";cIn.value=String(c);
     var stIn=document.createElement("input");stIn.value=o.statut||"";stIn.placeholder="Statut";
     var avIn=document.createElement("input");avIn.value=o.avis||"";avIn.placeholder="Avis";
-    var okB=document.createElement("button");okB.className="sm";okB.textContent="OK";
+    var okB=document.createElement("button");okB.type="button";okB.className="sm";okB.textContent="OK";
     okB.onclick=function(){
-      var nc=Math.max(-100,Math.min(100,Math.round(Number(cIn.value)||0)));
-      S.rel[k]={
-        confiance:nc,
-        avis:(avIn.value||"").trim(),
-        statut:(stIn.value||"").trim(),
-        present:o.present!==false,
-        moments:moments.slice()
-      };
+      S.rel[k]={confiance:Math.max(-100,Math.min(100,Math.round(Number(cIn.value)||0))),avis:(avIn.value||"").trim(),statut:(stIn.value||"").trim(),present:o.present!==false,moments:moments.slice()};
       saveDB();renderMem();
-       };
-    var rmB=document.createElement("button");rmB.className="sm dg";rmB.textContent="✕";
+    };
+    var rmB=document.createElement("button");rmB.type="button";rmB.className="sm dg";rmB.textContent="✕";
     rmB.onclick=function(){delete S.rel[k];saveDB();renderMem();};
     row.appendChild(cIn);row.appendChild(stIn);row.appendChild(avIn);row.appendChild(okB);row.appendChild(rmB);
-
     d.appendChild(b);d.appendChild(bar);d.appendChild(s);d.appendChild(row);
 
     if(moments.length){
       var ulM=document.createElement("ul");ulM.className="moments-list";
       moments.forEach(function(momText,mIdx){
-        var liM=document.createElement("li");
-        liM.textContent=momText+" ";
-        var delM=document.createElement("button");delM.className="sm dg";delM.textContent="✕";
-        delM.onclick=function(){
-          var nextM=moments.slice();
-          nextM.splice(mIdx,1);
-          S.rel[k].moments=nextM;
-          saveDB();renderMem();
-        };
+        var liM=document.createElement("li");liM.textContent=momText+" ";
+        var delM=document.createElement("button");delM.type="button";delM.className="sm dg";delM.textContent="✕";
+        delM.onclick=function(){var nextM=moments.slice();nextM.splice(mIdx,1);S.rel[k].moments=nextM;saveDB();renderMem();};
         liM.appendChild(delM);ulM.appendChild(liM);
       });
       d.appendChild(ulM);
@@ -2575,17 +2138,15 @@ function renderMem(){
 
     var addMRow=document.createElement("div");addMRow.className="inline-row";
     var mIn=document.createElement("input");mIn.placeholder="Ajouter une promesse, secret ou moment clé avec "+k+"...";
-    var addMBtn=document.createElement("button");addMBtn.className="sm";addMBtn.textContent="+ Moment";
+    var addMBtn=document.createElement("button");addMBtn.type="button";addMBtn.className="sm";addMBtn.textContent="+ Moment";
     addMBtn.onclick=function(){
       var txt=(mIn.value||"").trim();
       if(!txt)return;
       if(!Array.isArray(S.rel[k].moments))S.rel[k].moments=[];
-      S.rel[k].moments.push(txt);
-      saveDB();renderMem();
+      S.rel[k].moments.push(txt);saveDB();renderMem();
     };
     addMRow.appendChild(mIn);addMRow.appendChild(addMBtn);
     d.appendChild(addMRow);
-
     m.appendChild(d);
   });
 
@@ -2593,16 +2154,15 @@ function renderMem(){
   var wBox=document.createElement("div");wBox.className="r";
   var wTa=document.createElement("textarea");wTa.rows=2;wTa.value=S.world||"";wTa.placeholder="État du monde...";
   var recTa=document.createElement("textarea");recTa.rows=2;recTa.style.marginTop="8px";recTa.value=S.recap||"";recTa.placeholder="Résumé des scènes anciennes...";
-  var wBtn=document.createElement("button");wBtn.className="sm p";wBtn.style.marginTop="8px";wBtn.textContent="Sauvegarder monde & résumé";
+  var wBtn=document.createElement("button");wBtn.type="button";wBtn.className="sm p";wBtn.style.marginTop="8px";wBtn.textContent="Sauvegarder monde & résumé";
   wBtn.onclick=function(){S.world=(wTa.value||"").trim();S.recap=(recTa.value||"").trim();saveDB();renderMem();};
   wBox.appendChild(wTa);wBox.appendChild(recTa);wBox.appendChild(wBtn);m.appendChild(wBox);
 
   var h3=document.createElement("h3");h3.textContent="Journal";m.appendChild(h3);
   var ul=document.createElement("ul");
   S.journal.forEach(function(j,idx){
-    var li=document.createElement("li");
-    li.textContent=j+" ";
-    var delJ=document.createElement("button");delJ.className="sm dg";delJ.textContent="Suppr.";
+    var li=document.createElement("li");li.textContent=j+" ";
+    var delJ=document.createElement("button");delJ.type="button";delJ.className="sm dg";delJ.textContent="Suppr.";
     delJ.onclick=function(){S.journal.splice(idx,1);saveDB();renderMem();};
     li.appendChild(delJ);ul.appendChild(li);
   });
@@ -2611,23 +2171,14 @@ function renderMem(){
 
 function exportSavesJson(){
   try{
-    var payload=JSON.stringify({
-      app:"nemesis",
-      exportedAt:new Date().toISOString(),
-      saves:DB.saves
-    },null,2);
+    var payload=JSON.stringify({app:"nemesis",exportedAt:new Date().toISOString(),saves:DB.saves},null,2);
     var blob=new Blob([payload],{type:"application/json"});
     var url=URL.createObjectURL(blob);
     var a=document.createElement("a");
-    a.href=url;
-    a.download="nemesis-sauvegardes-"+new Date().toISOString().slice(0,10)+".json";
-    document.body.appendChild(a);
-    a.click();
-    a.remove();
+    a.href=url;a.download="nemesis-sauvegardes-"+new Date().toISOString().slice(0,10)+".json";
+    document.body.appendChild(a);a.click();a.remove();
     setTimeout(function(){URL.revokeObjectURL(url)},1000);
-  }catch(e){
-    alert("Impossible d'exporter les sauvegardes.");
-  }
+  }catch(e){alert("Impossible d'exporter les sauvegardes.");}
 }
 
 function importSavesJsonFile(file){
@@ -2642,18 +2193,14 @@ function importSavesJsonFile(file){
         var norm=normalizeSave(raw);
         if(!norm)return;
         if(DB.saves.some(function(x){return x.id===norm.id}))norm.id=makeId();
-        DB.saves.unshift(norm);
-        added++;
+        DB.saves.unshift(norm);added++;
       });
       if(!added){alert("Aucune histoire valide trouvée.");return;}
       if(!S)S=DB.saves[0];
       try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e){}
-      refreshHome();
-      renderSaves();
+      refreshHome();renderSaves();
       alert(added+" histoire(s) importée(s).");
-    }catch(e){
-      alert("Fichier JSON invalide.");
-    }
+    }catch(e){alert("Fichier JSON invalide.");}
   };
   reader.readAsText(file);
 }
@@ -2662,24 +2209,22 @@ function renderSaves(){
   var box=$("saves");box.innerHTML="";
   var head=document.createElement("div");
   head.style.display="flex";head.style.justifyContent="space-between";head.style.alignItems="center";head.style.gap="8px";head.style.marginBottom="10px";head.style.flexWrap="wrap";
-  var title=document.createElement("h3");title.style.margin="0";title.style.color="var(--tx)";
-  title.textContent="Salon "+getMediaLabel(saveTab);
+  var title=document.createElement("h3");title.style.margin="0";title.style.color="var(--tx)";title.textContent="Salon "+getMediaLabel(saveTab);
 
   var tools=document.createElement("div");tools.style.display="flex";tools.style.gap="6px";tools.style.flexWrap="wrap";
-  var expBtn=document.createElement("button");expBtn.className="sm";expBtn.textContent="Exporter JSON";expBtn.onclick=exportSavesJson;
-  var impBtn=document.createElement("button");impBtn.className="sm";impBtn.textContent="Importer JSON";
+  var expBtn=document.createElement("button");expBtn.type="button";expBtn.className="sm";expBtn.textContent="Exporter JSON";expBtn.onclick=exportSavesJson;
+  var impBtn=document.createElement("button");impBtn.type="button";impBtn.className="sm";impBtn.textContent="Importer JSON";
   var fileIn=document.createElement("input");fileIn.type="file";fileIn.accept="application/json,.json";fileIn.style.display="none";
   fileIn.onchange=function(){if(fileIn.files&&fileIn.files[0])importSavesJsonFile(fileIn.files[0]);};
   impBtn.onclick=function(){fileIn.click()};
-  var closeBtn=document.createElement("button");closeBtn.className="sm";closeBtn.textContent="Fermer";closeBtn.onclick=function(){showView("home")};
+  var closeBtn=document.createElement("button");closeBtn.type="button";closeBtn.className="sm";closeBtn.textContent="Fermer";closeBtn.onclick=function(){showView("home")};
 
   tools.appendChild(expBtn);tools.appendChild(impBtn);tools.appendChild(fileIn);tools.appendChild(closeBtn);
   head.appendChild(title);head.appendChild(tools);box.appendChild(head);
 
   var switchBar=document.createElement("div");switchBar.className="mode-switch";
   ["anime","jeu","dnd"].forEach(function(mKey){
-    var tabBtn=document.createElement("button");
-    tabBtn.type="button";
+    var tabBtn=document.createElement("button");tabBtn.type="button";
     tabBtn.className=(saveTab===mKey)?"active":"";
     tabBtn.textContent=getMediaLabel(mKey);
     tabBtn.onclick=function(){openSavesTab(mKey);};
@@ -2687,10 +2232,7 @@ function renderSaves(){
   });
   box.appendChild(switchBar);
 
-  var filtered=DB.saves.filter(function(item){
-    return normalizeMediaMode(item.mediaType)===saveTab;
-  });
-
+  var filtered=DB.saves.filter(function(item){return normalizeMediaMode(item.mediaType)===saveTab;});
   var info=document.createElement("p");info.className="t";info.style.marginTop="4px";info.style.fontSize="13px";
   info.textContent=filtered.length+" histoire(s) · Classées par ordre alphabétique d'univers.";
   box.appendChild(info);
@@ -2708,65 +2250,41 @@ function renderSaves(){
     groups[key].push(item);
   });
 
-  var sortedUnis=Object.keys(groups).sort(function(a,b){
-    return a.localeCompare(b,"fr",{sensitivity:"base"});
-  });
-
-  sortedUnis.forEach(function(uniName){
+  Object.keys(groups).sort(function(a,b){return a.localeCompare(b,"fr",{sensitivity:"base"});}).forEach(function(uniName){
     var cat=document.createElement("div");cat.className="cat-title";
     var cName=document.createElement("span");cName.style.color="var(--tx)";cName.style.fontSize="15px";cName.style.fontWeight="700";cName.textContent=uniName;
     var cCount=document.createElement("span");cCount.textContent=groups[uniName].length+(groups[uniName].length>1?" histoires":" histoire");
     cat.appendChild(cName);cat.appendChild(cCount);box.appendChild(cat);
 
-    var items=groups[uniName].slice().sort(function(a,b){
-      return a.title.localeCompare(b.title,"fr",{sensitivity:"base"});
-    });
-
-    items.forEach(function(item){
-      var card=document.createElement("div");
-      card.className="save-card"+(S&&S.id===item.id?" active":"");
-
+    groups[uniName].slice().sort(function(a,b){return a.title.localeCompare(b.title,"fr",{sensitivity:"base"});}).forEach(function(item){
+      var card=document.createElement("div");card.className="save-card"+(S&&S.id===item.id?" active":"");
       var top=document.createElement("div");top.className="save-top";
       var tDiv=document.createElement("div");
       var tEl=document.createElement("div");tEl.className="save-title";tEl.textContent=item.title;
-      if(S&&S.id===item.id){
-        var bdg=document.createElement("span");bdg.className="badge";bdg.textContent="Active";tEl.appendChild(bdg);
-      }
+      if(S&&S.id===item.id){var bdg=document.createElement("span");bdg.className="badge";bdg.textContent="Active";tEl.appendChild(bdg);}
       var mEl=document.createElement("div");mEl.className="save-meta";
       var lvPart=isDndMode(item)?(" · Niv."+((item.rpg&&item.rpg.level)||1)):"";
       mEl.textContent="Date : "+(item.updatedAt||item.createdAt)+lvPart+" · "+item.turns.length+" messages · "+(item.difficulty||"Normal")+" · Rôle : "+item.name;
       tDiv.appendChild(tEl);tDiv.appendChild(mEl);top.appendChild(tDiv);card.appendChild(top);
 
       var acts=document.createElement("div");acts.className="save-actions";
-      var loadBtn=document.createElement("button");loadBtn.className="p sm";loadBtn.textContent="Charger";
-      loadBtn.onclick=function(){
-        S=item;
-        try{localStorage.setItem(ACTIVE_KEY,S.id)}catch(e){}
-        start();
-      };
-
-      var delBtn=document.createElement("button");delBtn.className="dg sm";delBtn.textContent="Supprimer";
+      var loadBtn=document.createElement("button");loadBtn.type="button";loadBtn.className="p sm";loadBtn.textContent="Charger";
+      loadBtn.onclick=function(){S=item;try{localStorage.setItem(ACTIVE_KEY,S.id)}catch(e){}start();};
+      var delBtn=document.createElement("button");delBtn.type="button";delBtn.className="dg sm";delBtn.textContent="Supprimer";
       delBtn.onclick=function(){
         DB.saves=DB.saves.filter(function(x){return x.id!==item.id});
         if(S&&S.id===item.id){
           S=DB.saves[0]||null;
-          try{
-            if(S)localStorage.setItem(ACTIVE_KEY,S.id);
-            else localStorage.removeItem(ACTIVE_KEY);
-          }catch(e){}
+          try{if(S)localStorage.setItem(ACTIVE_KEY,S.id);else localStorage.removeItem(ACTIVE_KEY);}catch(e){}
         }
         try{localStorage.setItem(STORE_KEY,JSON.stringify(DB.saves))}catch(e){}
-        refreshHome();
-        renderSaves();
+        refreshHome();renderSaves();
       };
-
-      acts.appendChild(loadBtn);
-      acts.appendChild(delBtn);
-      card.appendChild(acts);
+      acts.appendChild(loadBtn);acts.appendChild(delBtn);card.appendChild(acts);
       box.appendChild(card);
     });
   });
-}
+  }
 
 async function start(){
   if(!S)return;
@@ -2776,23 +2294,18 @@ async function start(){
   renderLog();
   if(!S.turns.length){
     var k=(localStorage.getItem(KK)||"").trim();
-    if(!k){
-      add("t","Ajoute d'abord ta clé API Gemini via Clé.");
-      return;
-    }
+    if(!k){add("t","Ajoute d'abord ta clé API Gemini via Clé.");return;}
     if(busy)return;
     busy=true;
     var wait=add("t","Ouverture de l'histoire..");
     try{
-      var res=await ask(prompt_("Démarre l'histoire à l'instant d'arrivée indiqué et présente la première scène.", "", null));
+      var res=await ask(prompt_("Démarre l'histoire à l'instant d'arrivée indiqué et présente la première scène.","",null));
       if(wait&&wait.remove)wait.remove();
       applyResult(res,null);
     }catch(err){
       if(wait&&wait.remove)wait.remove();
       add("t","Impossible de démarrer l'histoire ("+formatApiError(err)+")");
-    }finally{
-      busy=false;
-    }
+    }finally{busy=false;}
   }
 }
 
@@ -2815,10 +2328,7 @@ async function sendAction(){
   }
 
   var k=(localStorage.getItem(KK)||"").trim();
-  if(!k){
-    add("t","Renseigne ta clé API Gemini via Clé.");
-    return;
-  }
+  if(!k){add("t","Renseigne ta clé API Gemini via Clé.");return;}
   busy=true;
   var wait=add("t",isContinue?"Némésis poursuit la scène..":"Némésis écrit la suite..");
   try{
@@ -2828,9 +2338,7 @@ async function sendAction(){
   }catch(err){
     if(wait&&wait.remove)wait.remove();
     add("t","Erreur lors de la réponse ("+formatApiError(err)+")");
-  }finally{
-    busy=false;
-  }
+  }finally{busy=false;}
 }
 
 function insertPair(openMark, closeMark){
@@ -2845,16 +2353,12 @@ function insertPair(openMark, closeMark){
   ta.value=val.slice(0,start)+insertText+val.slice(end);
   var cursorPos=start+spacer.length+openMark.length+selected.length;
   ta.focus();
-  if(typeof ta.setSelectionRange==="function"){
-    ta.setSelectionRange(cursorPos,cursorPos);
-  }
+  if(typeof ta.setSelectionRange==="function")ta.setSelectionRange(cursorPos,cursorPos);
   syncSendLabel();
 }
 
 document.querySelectorAll("#quick-marks button").forEach(function(btn){
-  btn.onclick=function(){
-    insertPair(btn.getAttribute("data-open")||"*",btn.getAttribute("data-close")||"*");
-  };
+  btn.onclick=function(){insertPair(btn.getAttribute("data-open")||"*",btn.getAttribute("data-close")||"*");};
 });
 
 document.querySelectorAll("#mode-switch button").forEach(function(btn){
@@ -2864,49 +2368,34 @@ if($("u"))$("u").addEventListener("input",function(){$("u").dataset.touched="1";
 if($("e"))$("e").addEventListener("input",function(){$("e").dataset.touched="1";});
 
 if($("dir-in")){
-  $("dir-in").addEventListener("input",function(){
-    if(S){S.directive=$("dir-in").value||"";saveDB();}
-  });
+  $("dir-in").addEventListener("input",function(){if(S){S.directive=$("dir-in").value||"";saveDB();}});
 }
-
 if($("diff-in")){
-  $("diff-in").addEventListener("change",function(){
-    if(S){
-      S.difficulty=normalizeDiff($("diff-in").value);
-      saveDB();
-    }
-  });
+  $("diff-in").addEventListener("change",function(){if(S){S.difficulty=normalizeDiff($("diff-in").value);saveDB();}});
 }
-
 if($("quest-mode")){
   $("quest-mode").addEventListener("change",function(){
     if(!S)return;
     var isSide=($("quest-mode").value==="side");
     if(!S.sideQuest)S.sideQuest={active:false,rank:"E",missionStartIdx:0};
-    if(isSide&&!S.sideQuest.active){
-      S.sideQuest.missionStartIdx=S.turns.length;
-    }
-    S.sideQuest.active=isSide;
-    saveDB();
+    if(isSide&&!S.sideQuest.active)S.sideQuest.missionStartIdx=S.turns.length;
+    S.sideQuest.active=isSide;saveDB();
   });
 }
-
 if($("quest-rank")){
   $("quest-rank").addEventListener("change",function(){
     if(!S)return;
     if(!S.sideQuest)S.sideQuest={active:false,rank:"E",missionStartIdx:0};
-    S.sideQuest.rank=$("quest-rank").value||"E";
-    saveDB();
+    S.sideQuest.rank=$("quest-rank").value||"E";saveDB();
   });
 }
-
 if($("bg-toggle")){
   $("bg-toggle").onclick=function(){
     var next=!isBgDimmed();
     try{localStorage.setItem(KBG,next?"1":"0");}catch(e){}
     applyGameBg();
   };
-  }
+}
 
 $("logo-home").onclick=function(){showView("home")};
 $("bs").onclick=function(){openSavesTab(saveTab)};
@@ -2941,14 +2430,9 @@ $("bpg").onclick=function(){
   hideGameSubPanels();
   if(!rpgVisible){
     renderRpg();
-    $("rpg").style.display="block";
-    $("log").style.display="none";
-    $("quick-marks").style.display="none";
-    $("bar").style.display="none";
+    $("rpg").style.display="block";$("log").style.display="none";$("quick-marks").style.display="none";$("bar").style.display="none";
     $("bpg").textContent="Histoire";
-  }else{
-    $("log").scrollTop=1e9;
-  }
+  }else{$("log").scrollTop=1e9;}
 };
 
 $("bm").onclick=function(){
@@ -2957,14 +2441,9 @@ $("bm").onclick=function(){
   hideGameSubPanels();
   if(!memVisible){
     renderMem();
-    $("mem").style.display="block";
-    $("log").style.display="none";
-    $("quick-marks").style.display="none";
-    $("bar").style.display="none";
+    $("mem").style.display="block";$("log").style.display="none";$("quick-marks").style.display="none";$("bar").style.display="none";
     $("bm").textContent="Histoire";
-  }else{
-    $("log").scrollTop=1e9;
-  }
+  }else{$("log").scrollTop=1e9;}
 };
 
 $("br").onclick=function(){
@@ -2972,41 +2451,22 @@ $("br").onclick=function(){
   if(!confirmReset){
     confirmReset=true;
     $("br").textContent="Confirmer ?";
-    setTimeout(function(){
-      if(confirmReset){
-        confirmReset=false;
-        if($("br"))$("br").textContent="Reset";
-      }
-    },4000);
+    setTimeout(function(){if(confirmReset){confirmReset=false;if($("br"))$("br").textContent="Reset";}},4000);
     return;
   }
   confirmReset=false;
   $("br").textContent="Reset";
-  S.turns=[];
-  S.rel={};
-  S.journal=[];
-  S.secrets=[];
-  S.stakes="";
-  S.world="";
-  S.recap="";
-  S.flags=[];
-  S.enemy=null;
-  S.survivalTurnsLeft=0;
-  S.forcedLossActive=false;
-  S.playerDead=false;
+  S.turns=[];S.rel={};S.journal=[];S.secrets=[];S.stakes="";S.world="";S.recap="";S.flags=[];
+  S.enemy=null;S.survivalTurnsLeft=0;S.forcedLossActive=false;S.playerDead=false;
   S.sideQuest={active:false,rank:"E",missionStartIdx:0};
   S.rpg=getDefaultRpg(S);
-  saveDB();
-  start();
+  saveDB();start();
 };
 
 $("go").onclick=function(){
   var keyVal=($("k").value||"").trim();
   var modVal=($("md").value||"gemini-3.5-flash-lite").trim()||"gemini-3.5-flash-lite";
-  try{
-    localStorage.setItem(KK,keyVal);
-    localStorage.setItem(KM,modVal);
-  }catch(e){}
+  try{localStorage.setItem(KK,keyVal);localStorage.setItem(KM,modVal);}catch(e){}
 
   var uniVal=($("u").value||"Sans univers").trim()||"Sans univers";
   var entryVal=($("e").value||"").trim();
@@ -3014,63 +2474,37 @@ $("go").onclick=function(){
   var descVal=($("desc")?$("desc").value:"").trim();
   var nameVal=($("nm").value||"Inconnu").trim()||"Inconnu";
   var titleVal=($("tt").value||"").trim()||(entryVal?uniVal+" — "+entryVal.slice(0,36):uniVal);
-  var styleVal=$("st")?$("st").value:"Immersion cinématographique équilibrée";
-  var lenVal=$("ln")?$("ln").value:"Équilibrée (1 à 2 paragraphes vivants)";
-  var diffVal=$("df")?normalizeDiff($("df").value):"Normal";
-  var rhythmVal=$("ry")?$("ry").value:"Évolutif (suit la scène et l'univers)";
 
   var created=normalizeSave({
-    id:makeId(),
-    title:titleVal,
-    mediaType:selectedMediaMode,
-    uni:uniVal,
-    entry:entryVal,
-    desc:descVal,
-    role:roleVal,
-    name:nameVal,
-    style:styleVal,
-    length:lenVal,
-    difficulty:diffVal,
-    rhythm:rhythmVal,
-    createdAt:nowLabel(),
-    updatedAt:nowLabel(),
-    turns:[],
-    rel:{},
-    journal:[],
-    secrets:[],
-    stakes:"",
-    world:""
+    id:makeId(),title:titleVal,mediaType:selectedMediaMode,uni:uniVal,entry:entryVal,desc:descVal,role:roleVal,name:nameVal,
+    style:$("st")?$("st").value:"Immersion cinématographique équilibrée",
+    length:$("ln")?$("ln").value:"Équilibrée (1 à 2 paragraphes vivants)",
+    difficulty:$("df")?normalizeDiff($("df").value):"Normal",
+    rhythm:$("ry")?$("ry").value:"Évolutif (suit la scène et l'univers)",
+    createdAt:nowLabel(),updatedAt:nowLabel(),turns:[],rel:{},journal:[],secrets:[],stakes:"",world:""
   });
   created.rpg=getDefaultRpg(created);
   S=created;
   saveTab=selectedMediaMode;
-  saveDB();
-  start();
+  saveDB();start();
 };
 
 $("sd").onclick=sendAction;
 $("in").addEventListener("input",syncSendLabel);
 $("in").addEventListener("keydown",function(e){
-  if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){
-    e.preventDefault();
-    sendAction();
-  }
+  if(e.key==="Enter"&&!e.shiftKey&&!e.isComposing){e.preventDefault();sendAction();}
 });
 
 loadDB();
 if(S)saveTab=normalizeMediaMode(S.mediaType);
-try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem(KM)||"gemini-3.5-flash-lite"}catch(e){}
+try{$("k").value=localStorage.getItem(KK)||"";$("md").value=localStorage.getItem(KM)||"gemini-3.5-flash-lite";}catch(e){}
 showView("home");
 
 (function(){
   var logoUrl="./IMG_20261204_221959.jpg";
   var manifestObj={
-    name:"Némésis",
-    short_name:"Némésis",
-    start_url:".",
-    display:"standalone",
-    background_color:"#0e0e13",
-    theme_color:"#0e0e13",
+    name:"Némésis",short_name:"Némésis",start_url:".",display:"standalone",
+    background_color:"#0e0e13",theme_color:"#0e0e13",
     icons:[{src:logoUrl,sizes:"512x512",type:"image/jpeg",purpose:"maskable"}]
   };
   try{
@@ -3079,7 +2513,7 @@ showView("home");
   }catch(e){}
 
   if("serviceWorker"in navigator&&(location.protocol==="http:"||location.protocol==="https:")){
-    var swCode="var C='nemesis-v12';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
+    var swCode="var C='nemesis-v13';self.addEventListener('install',function(e){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(clients.claim())});self.addEventListener('fetch',function(e){if(e.request.method!='GET'||new URL(e.request.url).origin!=location.origin)return;e.respondWith(fetch(e.request).then(function(r){var x=r.clone();caches.open(C).then(function(c){c.put(e.request,x)});return r}).catch(function(){return caches.match(e.request)}))});";
     try{
       var swBlob=new Blob([swCode],{type:"application/javascript"});
       navigator.serviceWorker.register(URL.createObjectURL(swBlob)).catch(function(){});
